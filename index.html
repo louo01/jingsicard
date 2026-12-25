@@ -1767,7 +1767,7 @@
     const SOUND_KEY = 'jingsi_turn_sound_v2';
     const SB_CFG_KEY = 'jingsi_supabase_cfg_v1';
 
-    const fallbackData = globalThis.JINGSI_DATA || {
+    const fallbackData = window.JINGSI_DATA || {
       TAGS: {},
       REACTION_STICKERS: [],
       AWARD_TITLES: {},
@@ -1793,9 +1793,23 @@
       mode: 'lan',
     };
 
+    // 安全存取 localStorage（避免無痕視窗或受限平板拋出 SecurityError）
+    const _memStore = {};
+    function storageGet(key) {
+      try { return window.localStorage.getItem(key); } catch (_e) { return _memStore[key] || null; }
+    }
+    function storageSet(key, val) {
+      _memStore[key] = String(val);
+      try { window.localStorage.setItem(key, String(val)); } catch (_e) {}
+    }
+    function storageRemove(key) {
+      delete _memStore[key];
+      try { window.localStorage.removeItem(key); } catch (_e) {}
+    }
+
     let homeTab = 'create';
     let selectedAvatar = '🐼';
-    let soundEnabled = localStorage.getItem(SOUND_KEY) !== '0';
+    let soundEnabled = storageGet(SOUND_KEY) !== '0';
     let eventSource = null;
     let supabaseUnsub = null;
     let roomState = null;
@@ -1810,7 +1824,8 @@
 
     // ==================== 安全工具 ====================
     function esc(str) {
-      return String(str ?? '')
+      const s = str === null || str === undefined ? '' : str;
+      return String(s)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1839,7 +1854,7 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + dur);
-      } catch {}
+      } catch (_e) {}
     }
 
     function playChime() {
@@ -1855,7 +1870,7 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0');
+      storageSet(SOUND_KEY, soundEnabled ? '1' : '0');
       updateSoundButtons();
       if (soundEnabled) playTone(640, 0.06);
     }
@@ -1887,25 +1902,25 @@
 
     // ==================== Session / Supabase 設定 ====================
     function saveSession() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch {}
+      storageSet(STORAGE_KEY, JSON.stringify(session));
     }
     function loadSavedSession() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = storageGet(STORAGE_KEY);
         return raw ? JSON.parse(raw) : null;
-      } catch { return null; }
+      } catch (_e) { return null; }
     }
     function clearSavedSession() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      storageRemove(STORAGE_KEY);
       document.getElementById('reconnect-banner').classList.add('hidden');
     }
 
     function loadSupabaseCfg() {
       try {
-        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null');
+        const saved = JSON.parse(storageGet(SB_CFG_KEY) || 'null');
         if (saved && saved.url && saved.anonKey) return saved;
-      } catch {}
-      const fileCfg = globalThis.JINGSI_CONFIG || {};
+      } catch (_e) {}
+      const fileCfg = window.JINGSI_CONFIG || {};
       if (fileCfg.SUPABASE_URL && fileCfg.SUPABASE_ANON_KEY) {
         return { url: fileCfg.SUPABASE_URL, anonKey: fileCfg.SUPABASE_ANON_KEY };
       }
@@ -1957,10 +1972,10 @@
       if (!url || !anonKey) return showToast('請填寫 Project URL 與 Anon Key', '✏️');
       try {
         showToast('正在測試 Supabase 連線⋯', '🔄', 4000);
-        await globalThis.JINGSI_SUPABASE.testConnection({ url, anonKey });
+        await window.JINGSI_SUPABASE.testConnection({ url, anonKey });
         appConfig.supabase = { url, anonKey };
         appConfig.mode = 'supabase';
-        localStorage.setItem(SB_CFG_KEY, JSON.stringify(appConfig.supabase));
+        storageSet(SB_CFG_KEY, JSON.stringify(appConfig.supabase));
         updateNetModeUI();
         playChime();
         showToast('Supabase 連線成功！可跨網路同時遊玩', '✅');
@@ -1969,7 +1984,7 @@
       }
     }
     function clearSupabaseOverride() {
-      localStorage.removeItem(SB_CFG_KEY);
+      storageRemove(SB_CFG_KEY);
       appConfig.supabase = loadSupabaseCfg();
       document.getElementById('sb-url-input').value = appConfig.supabase.url || '';
       document.getElementById('sb-key-input').value = appConfig.supabase.anonKey || '';
@@ -1994,7 +2009,7 @@
 
     async function roomAction(actionName, body = {}) {
       if (session.mode === 'supabase') {
-        return await globalThis.JINGSI_SUPABASE.action(
+        return await window.JINGSI_SUPABASE.action(
           appConfig.supabase,
           session.roomCode,
           actionName,
@@ -2044,7 +2059,7 @@
       }
       try {
         const res = appConfig.mode === 'supabase'
-          ? await globalThis.JINGSI_SUPABASE.createRoom(appConfig.supabase, { name, avatar: selectedAvatar })
+          ? await window.JINGSI_SUPABASE.createRoom(appConfig.supabase, { name, avatar: selectedAvatar })
           : await lanFetch('/api/rooms', { name, avatar: selectedAvatar });
         session = {
           roomCode: res.roomCode,
@@ -2075,7 +2090,7 @@
       try {
         const payload = { name, avatar: selectedAvatar, spectator: Boolean(isSpectator) };
         const res = appConfig.mode === 'supabase'
-          ? await globalThis.JINGSI_SUPABASE.joinRoom(appConfig.supabase, code, payload)
+          ? await window.JINGSI_SUPABASE.joinRoom(appConfig.supabase, code, payload)
           : await lanFetch(`/api/rooms/${code}/join`, payload);
         session = {
           roomCode: res.roomCode,
@@ -2104,13 +2119,13 @@
       }
       try {
         const res = mode === 'supabase'
-          ? await globalThis.JINGSI_SUPABASE.joinRoom(appConfig.supabase, saved.roomCode, { token: saved.playerToken })
+          ? await window.JINGSI_SUPABASE.joinRoom(appConfig.supabase, saved.roomCode, { token: saved.playerToken })
           : await lanFetch(`/api/rooms/${saved.roomCode}/join`, { token: saved.playerToken });
         session = { ...saved, mode, name: res.name, avatar: res.avatar, playerId: res.playerId, isSpectator: false };
         appConfig.mode = mode;
         connectStream();
         showToast('已成功回到原座位！', '🎉');
-      } catch {
+      } catch (_e) {
         clearSavedSession();
         showToast('上次的房間已關閉，請重新建立或加入', 'ℹ️');
       }
@@ -2129,7 +2144,7 @@
 
       if (session.mode === 'supabase') {
         try {
-          supabaseUnsub = await globalThis.JINGSI_SUPABASE.subscribe(appConfig.supabase, session.roomCode, {
+          supabaseUnsub = await window.JINGSI_SUPABASE.subscribe(appConfig.supabase, session.roomCode, {
             getSession: () => session,
             onState: onStateUpdate,
             onConn: ok => document.getElementById('conn-dot').classList.toggle('offline', !ok),
@@ -2149,7 +2164,7 @@
       es.onopen = () => document.getElementById('conn-dot').classList.remove('offline');
       es.onerror = () => document.getElementById('conn-dot').classList.add('offline');
       es.onmessage = ev => {
-        try { onStateUpdate(JSON.parse(ev.data)); } catch {}
+        try { onStateUpdate(JSON.parse(ev.data)); } catch (_e) {}
       };
     }
 
@@ -2298,9 +2313,10 @@
     }
 
     function getInviteUrl() {
+      const cleanPath = location.pathname.replace(/\/index\.html$/i, '/');
       const base = (session.mode === 'lan' && appConfig.lanUrls[0])
         ? appConfig.lanUrls[0]
-        : `${location.origin}${location.pathname}`;
+        : `${location.origin}${cleanPath}`;
       return `${base.replace(/\/$/, '')}/?room=${roomState.code}${session.mode === 'supabase' ? '&mode=supabase' : ''}`;
     }
 
@@ -2309,7 +2325,7 @@
       try {
         await navigator.clipboard.writeText(url);
         showToast('已複製邀請連結！貼到群組即可加入', '📋');
-      } catch {
+      } catch (_e) {
         showToast(url, '🔗', 4000);
       }
     }
@@ -2318,7 +2334,7 @@
       try {
         await navigator.clipboard.writeText(roomState.code);
         showToast(`已複製房號 ${roomState.code}`, '📋');
-      } catch {
+      } catch (_e) {
         showToast(`房號：${roomState.code}`, '🔢');
       }
     }
@@ -2736,7 +2752,7 @@
       try {
         await navigator.clipboard.writeText(lines.join('\n\n'));
         showToast('已複製整局金句紀錄！', '📋');
-      } catch {
+      } catch (_e) {
         showToast('瀏覽器不支援自動複製，請使用列印功能', 'ℹ️');
       }
     }
@@ -2753,7 +2769,7 @@
       closeLeaveModal();
       const wasPhase = roomState ? roomState.phase : null;
       if (roomState && !session.isSpectator && session.playerToken) {
-        try { await roomAction('leave', {}); } catch {}
+        try { await roomAction('leave', {}); } catch (_e) {}
       }
       disconnectStream();
       roomState = null;
@@ -2777,15 +2793,32 @@
     }
 
     // ==================== 初始化（自動偵測區網 / Supabase） ====================
+    function fetchWithTimeout(url, opts, timeoutMs) {
+      const fetchPromise = fetch(url, opts);
+      const timerPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('timeout')), timeoutMs);
+      });
+      return Promise.race([fetchPromise, timerPromise]);
+    }
+
+    function getQueryParam(key) {
+      try {
+        if (typeof URLSearchParams !== 'undefined') {
+          return new URLSearchParams(location.search).get(key) || '';
+        }
+      } catch (_e) {}
+      const m = location.search.match(new RegExp('[?&]' + key + '=([^&]*)'));
+      return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+    }
+
     async function init() {
       updateSoundButtons();
       renderAvatars();
       checkSavedBanner();
       appConfig.supabase = loadSupabaseCfg();
 
-      const params = new URLSearchParams(location.search);
-      const roomParam = (params.get('room') || '').trim().toUpperCase();
-      const modeParam = (params.get('mode') || '').trim().toLowerCase();
+      const roomParam = getQueryParam('room').trim().toUpperCase();
+      const modeParam = getQueryParam('mode').trim().toLowerCase();
 
       if (roomParam.length === 4) {
         switchHomeTab('join');
@@ -2801,9 +2834,21 @@
         }
       });
 
-      // 探測是否有 Node 區網後端（若為 GitHub Pages 純靜態，將自動切換到 Supabase 模式）
+      // 先立即決定預設模式並更新介面，避免任何平板卡在「偵測連線模式⋯」
+      const isStaticHost = /\.github\.io$/i.test(location.hostname) || location.protocol === 'file:';
+      if (isStaticHost || modeParam === 'supabase' || isSupabaseReady()) {
+        appConfig.mode = 'supabase';
+      } else {
+        appConfig.mode = 'lan';
+      }
+      updateNetModeUI();
+
+      // 若是 GitHub Pages / 本機檔案，不用浪費時間探測不存在的 /api/info
+      if (isStaticHost) return;
+
+      // 探測是否有 Node 區網後端（加 2 秒逾時防止校園網路卡住）
       try {
-        const res = await fetch('/api/info', { cache: 'no-store' });
+        const res = await fetchWithTimeout('/api/info', { cache: 'no-store' }, 2000);
         if (res.ok) {
           const info = await res.json();
           appConfig.hasLanBackend = true;
@@ -2824,7 +2869,7 @@
             box.textContent = `同區網連線網址：${appConfig.lanUrls.join(' / ')}`;
           }
         }
-      } catch {
+      } catch (_e) {
         appConfig.hasLanBackend = false;
       }
 

@@ -4,20 +4,29 @@
 // 使用同一套遊戲規則與 public/data.js，讓不同 Wi-Fi / 4G / 5G 的玩家即時同步遊玩。
 // 資料庫採樂觀鎖 (version) 避免多人同時出招覆蓋，並使用 Supabase Realtime 推送更新。
 (function () {
+  const ROOT = typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : {});
   const MAX_PLAYERS = 8;
   const HAND_SIZE = 5;
   const AVATARS = ['🐼', '🦊', '🐰', '🐻', '🐱', '🐶', '🐨', '🐯', '🦁', '🐸', '🐧', '🦄'];
   const BOT_NAMES = ['小暖機器人', '點燈夥伴', '同理小助教', '星光隊友', '向陽小幫手', '寬心學長', '微笑精靈'];
 
   function getData() {
-    if (!globalThis.JINGSI_DATA) throw new Error('找不到題庫資料（data.js）');
-    return globalThis.JINGSI_DATA;
+    if (!ROOT.JINGSI_DATA) throw new Error('找不到題庫資料（data.js）');
+    return ROOT.JINGSI_DATA;
   }
 
   function randomHex(len = 12) {
-    const arr = new Uint8Array(Math.ceil(len / 2));
-    crypto.getRandomValues(arr);
-    return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').slice(0, len);
+    const size = Math.ceil(len / 2);
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const arr = new Uint8Array(size);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').slice(0, len);
+    }
+    let out = '';
+    for (let i = 0; i < size; i++) {
+      out += Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+    }
+    return out.slice(0, len);
   }
 
   function genCode() {
@@ -507,7 +516,7 @@
   let activeConfigKey = '';
 
   function loadSdk() {
-    if (globalThis.supabase && typeof globalThis.supabase.createClient === 'function') {
+    if (ROOT.supabase && typeof ROOT.supabase.createClient === 'function') {
       return Promise.resolve();
     }
     if (!sdkPromise) {
@@ -533,7 +542,7 @@
     const key = `${url}|${anonKey}`;
     if (clientInstance && activeConfigKey === key) return clientInstance;
     await loadSdk();
-    clientInstance = globalThis.supabase.createClient(url, anonKey, {
+    clientInstance = ROOT.supabase.createClient(url, anonKey, {
       realtime: { params: { eventsPerSecond: 10 } },
     });
     activeConfigKey = key;
@@ -614,7 +623,7 @@
               autoCompleteMissing(r);
               return { ok: true };
             });
-          } catch {} finally { busy = false; }
+          } catch (_e) {} finally { busy = false; }
         }, wait);
       }
 
@@ -633,7 +642,7 @@
               emitToast(r, '秘密出招開始！請選擇最適合的靜思語與行動', '🃏');
               return { ok: true };
             });
-          } catch {}
+          } catch (_e) {}
         }, 2000);
         return;
       }
@@ -658,7 +667,7 @@
                 }
                 return submitProposal(r, bot, { cardId: card.id, presetIndex: pIdx, customText: '' }, false);
               });
-            } catch {}
+            } catch (_e) {}
           }, 1200);
         }
         return;
@@ -687,7 +696,7 @@
                 }
                 return { ok: true };
               });
-            } catch {}
+            } catch (_e) {}
           }, 1400);
         } else if (host.isBot) {
           timer = setTimeout(async () => {
@@ -704,7 +713,7 @@
                 const st = stickers[Math.floor(Math.random() * stickers.length)];
                 return chooseWinner(r, picked.id, st.id);
               });
-            } catch {}
+            } catch (_e) {}
           }, 3600);
         }
       }
@@ -714,7 +723,7 @@
   }
 
   // ==================== 對外公開 API ====================
-  globalThis.JINGSI_SUPABASE = {
+  ROOT.JINGSI_SUPABASE = {
     async testConnection(cfg) {
       const sb = await getClient(cfg);
       const { error } = await sb.from('jingsi_rooms').select('code').limit(1);
@@ -998,14 +1007,14 @@
         try {
           const row = await fetchRow(sb, upper);
           if (row) deliver(row);
-        } catch {}
+        } catch (_e) {}
       }, 2500);
 
       return () => {
         stopped = true;
         driver.clear();
         clearInterval(poll);
-        try { sb.removeChannel(channel); } catch {}
+        try { sb.removeChannel(channel); } catch (_e) {}
       };
     },
   };

@@ -31,22 +31,29 @@ create trigger trg_jingsi_rooms_updated_at
   for each row
   execute function public.jingsi_touch_updated_at();
 
+-- 授與 anon / authenticated 角色資料表權限（新版 Supabase 必須明確授權）
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on table public.jingsi_rooms to anon, authenticated;
+
 -- 啟用 Row Level Security（匿名公開房間遊戲模式）
 alter table public.jingsi_rooms enable row level security;
 
 drop policy if exists "jingsi_rooms_select" on public.jingsi_rooms;
 create policy "jingsi_rooms_select"
   on public.jingsi_rooms for select
+  to anon, authenticated
   using (true);
 
 drop policy if exists "jingsi_rooms_insert" on public.jingsi_rooms;
 create policy "jingsi_rooms_insert"
   on public.jingsi_rooms for insert
+  to anon, authenticated
   with check (char_length(code) = 4 and version = 1);
 
 drop policy if exists "jingsi_rooms_update" on public.jingsi_rooms;
 create policy "jingsi_rooms_update"
   on public.jingsi_rooms for update
+  to anon, authenticated
   using (true)
   with check (char_length(code) = 4);
 

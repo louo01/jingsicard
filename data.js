@@ -446,6 +446,6 @@ const _jingsiData = {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = _jingsiData;
 }
-if (typeof globalThis !== 'undefined') {
-  globalThis.JINGSI_DATA = _jingsiData;
-}
+(function (root) {
+  if (root) root.JINGSI_DATA = _jingsiData;
+})(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : null));

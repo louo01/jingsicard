@@ -621,6 +621,39 @@
       box-shadow: 0 0 0 3px var(--gold-glow), 0 6px 14px -6px rgba(150, 100, 22, 0.3);
     }
 
+    /* 首頁情境模式卡片 */
+    .mode-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-top: 6px;
+    }
+    @media (min-width: 520px) {
+      .mode-card-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .mode-card-btn {
+      text-align: left;
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--ink);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.18s var(--ease), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mode-card-btn:hover { transform: translate3d(0, -1.5px, 0); border-color: var(--line-strong); }
+    .mode-card-btn.selected {
+      background: var(--jade-soft);
+      border-color: var(--jade);
+      box-shadow: 0 0 0 3px var(--jade-glow), 0 6px 14px -6px rgba(31, 110, 92, 0.26);
+    }
+    .mode-card-btn .mc-top { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
+    .mode-card-btn .mc-sub { font-size: 11px; color: var(--ink-3); font-weight: 600; line-height: 1.35; }
+    .mode-card-btn.selected .mc-top { color: var(--jade-deep); }
+
     .reconnect-banner {
       background: var(--jade-soft);
       border: 1.5px solid var(--jade-border);
@@ -1252,11 +1285,11 @@
 
       <div class="hero">
         <div class="hero-kicker anim-float">
-          <span>🎴</span> 50 句靜思語 × 20 校園困境｜即時多人連線版
+          <span>🎴</span> 100 句靜思語 × 100 題四大情境｜即時多人連線版
         </div>
         <h1>心靈轉折王</h1>
         <p>
-          手機、平板、電腦同時連線開玩！用正向智慧化解校園小煩惱，透過<strong>標籤契合</strong>、<strong>心電感應押寶</strong>與<strong>雙贏真心加溫</strong>，享受溫暖又刺激的無攻擊競技！
+          用正向智慧化解校園小煩惱，透過<strong>標籤契合</strong>、<strong>心電感應押寶</strong>與<strong>雙贏真心加溫</strong>，享受溫暖又刺激的無攻擊競技！
         </p>
       </div>
 
@@ -1286,6 +1319,11 @@
           <div id="join-code-wrap" class="hidden" style="margin-bottom:18px;">
             <label class="field-label" for="input-room-code">4 碼房號</label>
             <input id="input-room-code" class="input code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+          </div>
+
+          <div id="home-mode-wrap" style="margin-bottom:20px;">
+            <label class="field-label">選擇情境模式（開房後大廳仍可調整）</label>
+            <div id="home-scenario-grid" class="mode-card-grid"></div>
           </div>
 
           <div style="margin-bottom:22px;">
@@ -1423,11 +1461,13 @@
           </div>
 
           <div class="setting-row">
-            <div class="setting-label">困境卡年段適性</div>
+            <div class="setting-label">情境模式（各模式 25 題／混合 100 題）</div>
             <div class="seg-group">
-              <button class="seg-btn" data-setting="level" data-val="all" onclick="updateSetting('level','all')">全部 20 張</button>
-              <button class="seg-btn" data-setting="level" data-val="junior" onclick="updateSetting('level','junior')">國小高年級</button>
-              <button class="seg-btn" data-setting="level" data-val="senior" onclick="updateSetting('level','senior')">國高中進階</button>
+              <button class="seg-btn" data-setting="level" data-val="elementary" onclick="updateSetting('level','elementary')">🎒 國小校園</button>
+              <button class="seg-btn" data-setting="level" data-val="secondary" onclick="updateSetting('level','secondary')">🎓 國中以上</button>
+              <button class="seg-btn" data-setting="level" data-val="family" onclick="updateSetting('level','family')">🏡 家庭情境</button>
+              <button class="seg-btn" data-setting="level" data-val="general" onclick="updateSetting('level','general')">🌍 一般大眾</button>
+              <button class="seg-btn" data-setting="level" data-val="all" onclick="updateSetting('level','all')">✨ 全部混合</button>
             </div>
           </div>
 
@@ -1769,12 +1809,14 @@
 
     const fallbackData = window.JINGSI_DATA || {
       TAGS: {},
+      SCENARIO_MODES: [],
       REACTION_STICKERS: [],
       AWARD_TITLES: {},
     };
 
     const appConfig = {
       tags: fallbackData.TAGS || {},
+      scenarioModes: fallbackData.SCENARIO_MODES || [],
       reactionStickers: fallbackData.REACTION_STICKERS || [],
       avatars: ['🐼', '🦊', '🐰', '🐻', '🐱', '🐶', '🐨', '🐯', '🦁', '🐸', '🐧', '🦄'],
       lanUrls: [],
@@ -1809,6 +1851,7 @@
 
     let homeTab = 'create';
     let selectedAvatar = '🐼';
+    let selectedScenario = 'elementary';
     let soundEnabled = storageGet(SOUND_KEY) !== '0';
     let eventSource = null;
     let supabaseUnsub = null;
@@ -2040,11 +2083,49 @@
       renderAvatars();
     }
 
+    function getScenarioMeta(levelId) {
+      const normalized = levelId === 'junior' ? 'elementary' : (levelId === 'senior' ? 'secondary' : levelId);
+      const list = appConfig.scenarioModes || [];
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].id === normalized) return list[i];
+      }
+      return { id: 'all', icon: '✨', label: '綜合混合', short: '全部題庫', desc: '100 題混合' };
+    }
+
+    function renderHomeScenarios() {
+      const grid = document.getElementById('home-scenario-grid');
+      if (!grid) return;
+      const list = (appConfig.scenarioModes && appConfig.scenarioModes.length)
+        ? appConfig.scenarioModes
+        : [
+            { id: 'elementary', icon: '🎒', short: '國小校園', desc: '25 題' },
+            { id: 'secondary', icon: '🎓', short: '國中以上', desc: '25 題' },
+            { id: 'family', icon: '🏡', short: '家庭', desc: '25 題' },
+            { id: 'general', icon: '🌍', short: '一般大眾', desc: '25 題' },
+            { id: 'all', icon: '✨', short: '全部題庫', desc: '100 題' },
+          ];
+      grid.innerHTML = list.map(m => {
+        const countLabel = m.id === 'all' ? '100 題混合' : '25 題情境';
+        return `
+          <button type="button" class="mode-card-btn ${m.id === selectedScenario ? 'selected' : ''}" onclick="pickScenario('${esc(m.id)}')">
+            <div class="mc-top"><span>${esc(m.icon)}</span><span>${esc(m.short || m.label)}</span></div>
+            <div class="mc-sub">${esc(countLabel)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+    function pickScenario(id) {
+      selectedScenario = id;
+      playTone(600, 0.05);
+      renderHomeScenarios();
+    }
+
     function switchHomeTab(tab) {
       homeTab = tab;
       document.getElementById('tab-create').classList.toggle('active', tab === 'create');
       document.getElementById('tab-join').classList.toggle('active', tab === 'join');
       document.getElementById('join-code-wrap').classList.toggle('hidden', tab !== 'join');
+      document.getElementById('home-mode-wrap').classList.toggle('hidden', tab !== 'create');
       document.getElementById('btn-create-room').classList.toggle('hidden', tab !== 'create');
       document.getElementById('btn-join-room').classList.toggle('hidden', tab !== 'join');
       document.getElementById('spectator-entry').classList.toggle('hidden', tab !== 'join');
@@ -2059,8 +2140,8 @@
       }
       try {
         const res = appConfig.mode === 'supabase'
-          ? await window.JINGSI_SUPABASE.createRoom(appConfig.supabase, { name, avatar: selectedAvatar })
-          : await lanFetch('/api/rooms', { name, avatar: selectedAvatar });
+          ? await window.JINGSI_SUPABASE.createRoom(appConfig.supabase, { name, avatar: selectedAvatar, level: selectedScenario })
+          : await lanFetch('/api/rooms', { name, avatar: selectedAvatar, level: selectedScenario });
         session = {
           roomCode: res.roomCode,
           playerToken: res.playerToken,
@@ -2360,7 +2441,8 @@
 
       document.getElementById('sa-host-name').textContent = s.hostName;
       document.getElementById('sa-id').textContent = d.id;
-      document.getElementById('sa-level').textContent = d.level === 'senior' ? '國高中進階' : '國小高年級';
+      const meta = getScenarioMeta(d.level);
+      document.getElementById('sa-level').textContent = `${meta.icon} ${meta.label}`;
       document.getElementById('sa-mood').textContent = `心情：${d.mood}`;
       document.getElementById('sa-emoji').textContent = d.emoji;
       document.getElementById('sa-title').textContent = d.title;
@@ -2813,6 +2895,7 @@
 
     async function init() {
       updateSoundButtons();
+      renderHomeScenarios();
       renderAvatars();
       checkSavedBanner();
       appConfig.supabase = loadSupabaseCfg();
@@ -2853,7 +2936,9 @@
           const info = await res.json();
           appConfig.hasLanBackend = true;
           appConfig.tags = info.tags || appConfig.tags;
+          appConfig.scenarioModes = info.scenarioModes || appConfig.scenarioModes;
           appConfig.reactionStickers = info.reactionStickers || appConfig.reactionStickers;
+          renderHomeScenarios();
           appConfig.avatars = info.avatars || appConfig.avatars;
           appConfig.lanUrls = info.lanUrls || [];
           if (!isSupabaseReady() && info.supabase && info.supabase.url && info.supabase.anonKey) {

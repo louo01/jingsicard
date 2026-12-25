@@ -96,11 +96,17 @@
     return room.aphorismDeck.pop();
   }
 
+  const VALID_LEVELS = new Set(['elementary', 'secondary', 'family', 'general', 'all']);
+  function normalizeLevel(lv) {
+    if (lv === 'junior') return 'elementary';
+    if (lv === 'senior') return 'secondary';
+    return VALID_LEVELS.has(lv) ? lv : 'all';
+  }
+
   function buildDilemmaDeck(level) {
     const { DILEMMA_CARDS } = getData();
-    let pool = DILEMMA_CARDS;
-    if (level === 'junior') pool = DILEMMA_CARDS.filter(d => d.level === 'junior');
-    if (level === 'senior') pool = DILEMMA_CARDS.filter(d => d.level === 'senior');
+    const norm = normalizeLevel(level);
+    const pool = norm === 'all' ? DILEMMA_CARDS : DILEMMA_CARDS.filter(d => d.level === norm);
     return shuffle(pool.length ? pool : DILEMMA_CARDS);
   }
 
@@ -731,12 +737,14 @@
       return true;
     },
 
-    async createRoom(cfg, { name, avatar }) {
+    async createRoom(cfg, { name, avatar, level }) {
       const sb = await getClient(cfg);
       const cleanName = cleanText(name, 10) || '房主';
       const playerId = 'p_' + randomHex(12);
       const playerToken = randomHex(28);
       const chosenAvatar = AVATARS.includes(avatar) ? avatar : AVATARS[0];
+      const settings = defaultSettings();
+      if (level) settings.level = normalizeLevel(level);
 
       for (let i = 0; i < 6; i++) {
         const code = genCode();
@@ -744,7 +752,7 @@
           code,
           ownerId: playerId,
           phase: 'lobby',
-          settings: defaultSettings(),
+          settings,
           players: [makePlayer({ id: playerId, token: playerToken, name: cleanName, avatar: chosenAvatar, isBot: false })],
           round: 0,
           totalRoundsPlanned: 0,
@@ -839,7 +847,7 @@
             if ([5, 7, 10, 12].includes(Number(body.targetScore))) s.targetScore = Number(body.targetScore);
             if ([0, 45, 60, 90].includes(Number(body.draftSeconds))) s.draftSeconds = Number(body.draftSeconds);
             if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);
-            if (['all', 'junior', 'senior'].includes(body.level)) s.level = body.level;
+            if (body.level !== undefined) s.level = normalizeLevel(body.level);
             if (['warm', 'fun'].includes(body.awardStyle)) s.awardStyle = body.awardStyle;
             return { ok: true };
           }

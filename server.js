@@ -8,11 +8,19 @@ const os = require('os');
 const { spawn } = require('child_process');
 const {
   TAGS,
+  SCENARIO_MODES,
   APHORISM_CARDS,
   DILEMMA_CARDS,
   REACTION_STICKERS,
   AWARD_TITLES,
 } = require('./data');
+
+const VALID_LEVELS = new Set(['elementary', 'secondary', 'family', 'general', 'all']);
+function normalizeLevel(lv) {
+  if (lv === 'junior') return 'elementary';
+  if (lv === 'senior') return 'secondary';
+  return VALID_LEVELS.has(lv) ? lv : 'all';
+}
 
 const PORT = Number(process.env.PORT) || 3000;
 const SHOULD_OPEN = process.argv.includes('--open');
@@ -128,7 +136,7 @@ function defaultSettings() {
   };
 }
 
-function createRoom(hostName, avatar) {
+function createRoom(hostName, avatar, level) {
   const code = generateRoomCode();
   const hostId = 'p_' + randomId(6);
   const hostToken = randomId(16);
@@ -140,13 +148,16 @@ function createRoom(hostName, avatar) {
     isBot: false,
   });
 
+  const settings = defaultSettings();
+  if (level) settings.level = normalizeLevel(level);
+
   const room = {
     code,
     createdAt: Date.now(),
     updatedAt: Date.now(),
     ownerId: hostId,
     phase: 'lobby', // lobby | stage-a | stage-b | stage-b-ready | stage-c | stage-d | end
-    settings: defaultSettings(),
+    settings,
     players: [player],
     round: 0,
     totalRoundsPlanned: 0,
@@ -226,11 +237,9 @@ function drawAphorism(room) {
 }
 
 function buildDilemmaDeck(level) {
-  let pool = DILEMMA_CARDS;
-  if (level === 'junior') pool = DILEMMA_CARDS.filter(d => d.level === 'junior');
-  if (level === 'senior') pool = DILEMMA_CARDS.filter(d => d.level === 'senior');
-  if (pool.length === 0) pool = DILEMMA_CARDS;
-  return shuffle(pool);
+  const norm = normalizeLevel(level);
+  const pool = norm === 'all' ? DILEMMA_CARDS : DILEMMA_CARDS.filter(d => d.level === norm);
+  return shuffle(pool.length ? pool : DILEMMA_CARDS);
 }
 
 function currentHost(room) {
@@ -979,6 +988,7 @@ const server = http.createServer(async (req, res) => {
         aphorismCount: APHORISM_CARDS.length,
         dilemmaCount: DILEMMA_CARDS.length,
         tags: TAGS,
+        scenarioModes: SCENARIO_MODES,
         reactionStickers: REACTION_STICKERS,
         awardTitles: AWARD_TITLES,
         avatars: AVATARS,
@@ -993,7 +1003,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && pathname === '/api/rooms') {
       const body = await readJsonBody(req);
       const name = sanitizeText(body.name, 10) || '房主';
-      const { room, player } = createRoom(name, body.avatar);
+      const { room, player } = createRoom(name, body.avatar, body.level);
       return sendJson(res, 201, {
         ok: true,
         roomCode: room.code,
@@ -1153,7 +1163,7 @@ const server = http.createServer(async (req, res) => {
         if ([5, 7, 10, 12].includes(Number(body.targetScore))) s.targetScore = Number(body.targetScore);
         if ([0, 45, 60, 90].includes(Number(body.draftSeconds))) s.draftSeconds = Number(body.draftSeconds);
         if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);
-        if (['all', 'junior', 'senior'].includes(body.level)) s.level = body.level;
+        if (body.level !== undefined) s.level = normalizeLevel(body.level);
         if (['warm', 'fun'].includes(body.awardStyle)) s.awardStyle = body.awardStyle;
         if ([2, 3].includes(Number(body.betChargesInit))) s.betChargesInit = Number(body.betChargesInit);
         touch(room);

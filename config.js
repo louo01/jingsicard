@@ -1,4 +1,4 @@
-// ==================== Supabase 跨區域網路連線設定（選填） ====================
+﻿// ==================== Supabase 跨區域網路連線設定（選填） ====================
 // 若要讓「不同 Wi-Fi／4G／5G、不同學校或家庭」的朋友同時遊玩，
 // 或是直接部署在 GitHub Pages（免架伺服器），請填入你的 Supabase 專案資訊：
 //
@@ -10,6 +10,6 @@
 // 也可以直接在遊戲首頁點「跨網路連線設定」貼上並儲存在瀏覽器。
 
 window.JINGSI_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://slmjsmktslhfjiyljsxj.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable__prjpUoYvo8pHeuQpgjcAA_KpoKvB62',
 };

@@ -85,6 +85,7 @@
       warmthReceived: 0,
       lastDrawnCardId: null,
       lastDrawnCardIds: [],
+      bestFitCardId: null,
       submitted: false,
       roundBetUsed: false,
       roundWarmthUsed: false,
@@ -163,6 +164,7 @@
       p.submitted = false;
       p.roundBetUsed = false;
       p.roundWarmthUsed = false;
+      p.bestFitCardId = null;
     });
     const host = currentHost(room);
     if (host) host.hostCount = (host.hostCount || 0) + 1;
@@ -195,6 +197,7 @@
       p.warmthReceived = 0;
       p.lastDrawnCardId = null;
       p.lastDrawnCardIds = [];
+      p.bestFitCardId = null;
       p.submitted = false;
       p.roundBetUsed = false;
       p.roundWarmthUsed = false;
@@ -251,6 +254,89 @@
     player.tricks.splice(trIdx, 1);
     player.pendingPeek = [drawAphorism(room), drawAphorism(room), drawAphorism(room)];
     return { ok: true };
+  }
+
+  function pickBestFitCardFromDeck(room, player) {
+    const { APHORISM_CARDS } = getData();
+    const d = room.currentDilemma || {};
+    const titleCtx = `${d.title || ''}`;
+    const fullCtx = `${titleCtx} ${d.mood || ''} ${d.text || ''}`;
+    const handIds = new Set((player.hand || []).map(c => c.id));
+    const rules = [
+      // 1. 家庭・孝順・長輩
+      { rx: /父母|爸媽|孝|長輩|阿公|阿嬤|獨居|公婆|岳父|教養|子女|孩子/, tags: ['#感恩', '#同理'], kw: ['父母', '孝順', '報恩', '知恩', '陪伴父母', '傳家', '對子女要放心', '家庭是永遠的學校'] },
+      // 2. 環保・惜物・浪費
+      { rx: /環保|垃圾|冷氣|寶特瓶|地球|廚餘|浪費|資源/, tags: ['#感恩', '#行動'], kw: ['環保', '垃圾變黃金', '愛護身邊物', '疼惜大地', '愛山、愛海', '惜福就會造福'] },
+      // 3. 誠實・規則・誘惑
+      { rx: /小抄|作弊|抄襲|抄\s*AI|說謊|謊|多找|弄丟|偷拿|詐騙|募款|翹課|電子煙|直銷/, tags: ['#誠實', '#行動'], kw: ['謊言', '是非要分明', '做壞事不能多我一人', '言重則信重', '對的事，做就對了', '自己做的功夫才牢靠', '不對的事'] },
+      // 4. 犯錯・道歉・負責・補救
+      { rx: /撞倒|摔破|打破|弄髒|弄壞|忘記做|忘記.*家事|傳錯訊息|犯了.*錯誤|掉棒|借東西不還/, tags: ['#誠實', '#溝通'], kw: ['不怕錯', '改過', '為自己找藉口', '學點頭，學低頭', '理直要氣和', '原諒別人', '盡本分', '言重則信重'] },
+      // 5. 怒氣・衝突・路怒・插隊・噪音・酸言
+      { rx: /亂切車道|插隊|噪音|冷戰|送錯餐|罵|脾氣|路怒|外放|酸|批評|綽號|網路上跟陌生人/, tags: ['#轉念', '#包容'], kw: ['生氣，就是拿別人的錯誤', '發脾氣', '學點頭，學低頭', '原諒別人，就是善待自己', '理直要氣和', '莫讓批評', '聽到壞話要善解', '口吐蓮花', '話多不如話少'] },
+      // 6. 團隊合作・吵架・幹部・分工
+      { rx: /吵起來|排練|意見不同|意見不合|擺爛|搶功勞|收尾苦工|跨部門|合作|室友|輪班/, tags: ['#溝通', '#包容'], kw: ['心不平、氣不和', '團體和諧', '心合、齊力', '有心，就能零距離', '身體力行做好榜樣', '理直要氣和', '縮小自己', '是非要放得下'] },
+      // 7. 挫折・失敗・考試・毅力・拖延
+      { rx: /考砸|考試|落選|失敗|作業|拖延|沒自信|怯場|撞牆|倦怠|十字路口|志願|值日生|打掃|廁所|上台|朗讀|打工|社團|甄選|不擅長|比較|學霸/, tags: ['#毅力', '#轉念'], kw: ['從失敗中站起來', '克服困難', '信心、毅力、勇氣', '不要小看自己', '滴水穿石', '善用時間', '空過一天', '甘願做，歡喜受', '盡本分', '無心做事', '不求事事如意', '守住現在', '多一個好習慣', '自己吃的飯'] },
+      // 8. 友誼・同理・孤單・離別・助人
+      { rx: /好朋友|新同學|吃醋|已讀|排擠|變故|離別|畢業|分班|羨慕|潮流|曖昧|感情|偏心|紀念日|稱讚|不熟|下雨|傘|忘記帶|毛孩|寵物|推車/, tags: ['#同理', '#感恩'], kw: ['心美看什麼都美', '計較得少', '欣賞他人', '有心，就能零距離', '幸福不是', '屋寬不如心寬', '清茶淡香', '有苦的人走不過來', '付出無所求', '帶著微笑', '面帶笑容', '增一分感恩心', '口說好話', '時時好心', '清淡生活', '歡喜心'] },
+    ];
+
+    const boostTags = {};
+    const boostKw = new Set();
+    rules.forEach(r => {
+      const titleHit = r.rx.test(titleCtx);
+      const bodyHit = r.rx.test(fullCtx);
+      if (titleHit || bodyHit) {
+        const w = titleHit ? 4 : 1;
+        r.tags.forEach(t => { boostTags[t] = (boostTags[t] || 0) + w; });
+        r.kw.forEach(k => boostKw.add(titleHit ? `T:${k}` : `B:${k}`));
+      }
+    });
+    if (d.level === 'family') boostTags['#感恩'] = (boostTags['#感恩'] || 0) + 1;
+
+    const scoreCard = card => {
+      let s = 0;
+      (card.tags || []).forEach(t => { s += boostTags[t] || 0; });
+      boostKw.forEach(entry => {
+        const isTitle = entry.startsWith('T:');
+        const kw = entry.slice(2);
+        if (card.text.includes(kw)) s += isTitle ? 12 : 3;
+      });
+      return s;
+    };
+
+    let candidates = (room.aphorismDeck || []).filter(c => !handIds.has(c.id));
+    if (!candidates.length) {
+      room.aphorismDeck = shuffle(APHORISM_CARDS);
+      candidates = room.aphorismDeck.filter(c => !handIds.has(c.id));
+    }
+    const scored = shuffle(candidates).map(c => ({ card: c, score: scoreCard(c) }));
+    scored.sort((a, b) => b.score - a.score);
+    const topPool = scored.slice(0, Math.min(3, scored.length));
+    const picked = (topPool[Math.floor(Math.random() * topPool.length)] || scored[0]).card;
+
+    const deckIdx = room.aphorismDeck.findIndex(c => c.id === picked.id);
+    if (deckIdx !== -1) room.aphorismDeck.splice(deckIdx, 1);
+    return picked;
+  }
+
+  function useBestFitTrick(room, player, { trickUid }) {
+    if (!room.settings.tricksEnabled) return { ok: false, error: '目前為經典純淨版，未啟用錦囊卡' };
+    if (room.phase !== 'stage-b') return { ok: false, error: '只能在出招階段使用錦囊卡喔！' };
+    if (player.id === currentHost(room).id) return { ok: false, error: '當事人本回合不用抽牌喔' };
+    if (player.submitted) return { ok: false, error: '你已經送出提案囉！' };
+    if (player.pendingPeek) return { ok: false, error: '請先完成眼前的三選一錦囊喔！' };
+
+    const trIdx = (player.tricks || []).findIndex(t => t.uid === trickUid && t.id === 'bestfit');
+    if (trIdx === -1) return { ok: false, error: '你沒有【智慧指引】錦囊卡' };
+
+    player.tricks.splice(trIdx, 1);
+    const picked = pickBestFitCardFromDeck(room, player);
+    player.hand.push(picked);
+    player.lastDrawnCardId = picked.id;
+    player.lastDrawnCardIds = [picked.id];
+    player.bestFitCardId = picked.id;
+    return { ok: true, cardId: picked.id };
   }
 
   function pickPeek3Card(room, player, { cardId }) {
@@ -633,6 +719,7 @@
             warmthTokens: viewer.warmthTokens, submitted: viewer.submitted,
             lastDrawnCardId: viewer.lastDrawnCardId || null,
             lastDrawnCardIds: viewer.lastDrawnCardIds || [],
+            bestFitCardId: viewer.bestFitCardId || null,
             tricks: room.settings.tricksEnabled ? (viewer.tricks || []) : [],
             pendingPeek: room.settings.tricksEnabled ? (viewer.pendingPeek || null) : null,
             hand: viewer.hand,
@@ -1029,6 +1116,8 @@
             return startPeek3Trick(room, player, body);
           case 'trick-peek-pick':
             return pickPeek3Card(room, player, body);
+          case 'trick-bestfit':
+            return useBestFitTrick(room, player, body);
           case 'force-reveal': {
             if (room.phase !== 'stage-b') return { ok: false, error: '目前不在出招階段' };
             if (!isOwner) return { ok: false, error: '只有房主可以提早結束倒數' };

@@ -1009,14 +1009,152 @@
       transform: translate3d(0, -2px, 0);
       box-shadow: 0 8px 18px -10px rgba(42, 35, 29, 0.16);
     }
-    .preset-btn.synergy {
-      border-color: var(--gold-border);
-      background: linear-gradient(160deg, #fffdf7 0%, var(--gold-soft) 100%);
-    }
     .preset-btn.selected {
       background: var(--jade-soft);
       border-color: var(--jade);
       box-shadow: 0 0 0 3px var(--jade-glow), 0 8px 18px -10px rgba(31, 110, 92, 0.28);
+    }
+
+    /* ==================== 牌堆抽牌與 3D 翻牌 ==================== */
+    .draw-deck-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 18px;
+      background: linear-gradient(155deg, #fffdf8 0%, var(--gold-soft) 100%);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--r-lg);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .draw-deck-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .deck-stack-btn {
+      position: relative;
+      width: 66px;
+      height: 86px;
+      flex-shrink: 0;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      transition: transform 0.22s var(--ease);
+    }
+    .deck-stack-btn:hover { transform: translate3d(0, -3px, 0) scale(1.03); }
+    .deck-stack-btn:active { transform: translate3d(0, 1px, 0) scale(0.97); }
+    .deck-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      border: 1.5px solid var(--gold-light);
+      background: linear-gradient(155deg, #247864 0%, var(--jade-deep) 100%);
+      box-shadow: 0 4px 10px -4px rgba(21, 78, 65, 0.45);
+    }
+    .deck-layer.l3 { transform: translate(6px, 5px) rotate(3deg); opacity: 0.7; }
+    .deck-layer.l2 { transform: translate(3px, 2.5px) rotate(1.5deg); opacity: 0.88; }
+    .deck-layer.l1 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-soft);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 20px -8px rgba(21, 78, 65, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .deck-layer.l1::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 7px;
+      border: 1px solid rgba(231, 190, 113, 0.5);
+    }
+    .deck-count-num { font-size: 19px; font-weight: 900; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+    .deck-hint-title { font-size: 15.5px; font-weight: 900; color: var(--ink); margin-bottom: 3px; }
+    .deck-hint-sub { font-size: 12.5px; font-weight: 600; color: var(--ink-2); line-height: 1.5; }
+    .draw-deck-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* 蓋牌樣式（可點擊翻開） */
+    .hand-card-back {
+      text-align: center;
+      background: linear-gradient(155deg, #257c68 0%, var(--jade-deep) 100%);
+      border: 1.5px solid var(--gold-light);
+      border-radius: var(--r-lg);
+      padding: 20px 18px;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--gold-soft);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
+    }
+    .hand-card-back::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: calc(var(--r-lg) - 7px);
+      border: 1px solid rgba(231, 190, 113, 0.45);
+      pointer-events: none;
+    }
+    .hand-card-back::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(231, 190, 113, 0.06) 0,
+        rgba(231, 190, 113, 0.06) 1px,
+        transparent 1px,
+        transparent 12px
+      );
+      pointer-events: none;
+    }
+    .hand-card-back:hover {
+      transform: translate3d(0, -5px, 0) scale(1.015);
+      box-shadow: 0 0 0 3px var(--gold-glow), var(--shadow-card-hover);
+    }
+    .hand-card-back:active { transform: translate3d(0, -1px, 0) scale(0.985); }
+    .back-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      transform: rotate(45deg);
+      border: 1.5px solid rgba(231, 190, 113, 0.72);
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
+    }
+    .back-emblem span { transform: rotate(-45deg); font-size: 20px; }
+    .back-label { font-size: 14px; font-weight: 800; color: #fff; position: relative; z-index: 1; letter-spacing: 0.03em; }
+    .back-sub { font-size: 11.5px; font-weight: 600; color: var(--gold-light); position: relative; z-index: 1; }
+
+    @keyframes cardFlipIn {
+      0% { opacity: 0.4; transform: perspective(900px) rotateY(92deg) scale(0.94); }
+      55% { opacity: 1; transform: perspective(900px) rotateY(-8deg) scale(1.02); }
+      100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
+    }
+    .anim-card-flip { animation: cardFlipIn 0.46s var(--ease) both; }
+
+    .step2-locked {
+      opacity: 0.56;
+      filter: saturate(0.7);
+      transition: opacity 0.3s ease, filter 0.3s ease;
     }
     .preset-num {
       width: 26px;
@@ -1289,7 +1427,7 @@
         </div>
         <h1>心靈轉折王</h1>
         <p>
-          用正向智慧化解校園小煩惱，透過<strong>標籤契合</strong>、<strong>心電感應押寶</strong>與<strong>雙贏真心加溫</strong>，享受溫暖又刺激的無攻擊競技！
+          用正向智慧化解生活小煩惱，透過<strong>真心分享</strong>、<strong>心電感應押寶</strong>與<strong>雙贏真心加溫</strong>，享受溫暖又刺激的無攻擊競技！
         </p>
       </div>
 
@@ -1350,8 +1488,8 @@
             <h2 style="margin:0 0 14px;font-size:17.5px;font-weight:900;letter-spacing:-0.01em;">🏆 正向競技新亮點（無攻擊、不扣分）</h2>
             <div style="font-size:14px;line-height:1.65;color:var(--ink);">
               <div class="rule-item">
-                <span class="rule-icon">✨</span>
-                <div><strong>契合閃耀 +1 分：</strong>所選靜思語與行動標籤相呼應，獲選時額外加分！</div>
+                <span class="rule-icon">🃏</span>
+                <div><strong>公平隨機抽牌：</strong>開局 5 張與每回合補牌皆由牌堆蓋牌親手抽出，隨機透明！</div>
               </div>
               <div class="rule-item">
                 <span class="rule-icon">🔥</span>
@@ -1568,10 +1706,32 @@
 
       <!-- 選牌畫面 -->
       <div id="sb-draft-panel" class="hidden">
+        <!-- 擬真抽牌堆列（有蓋牌時顯示） -->
+        <div id="draw-deck-bar" class="draw-deck-bar hidden">
+          <div class="draw-deck-left">
+            <button type="button" class="deck-stack-btn" onclick="drawNextCard()" title="點擊抽一張牌">
+              <span class="deck-layer l3"></span>
+              <span class="deck-layer l2"></span>
+              <span class="deck-layer l1">
+                <span class="deck-count-num" id="deck-remaining-num">100</span>
+                <span>剩餘</span>
+              </span>
+            </button>
+            <div>
+              <div class="deck-hint-title" id="draw-hint-title">先從牌堆親手抽牌吧！</div>
+              <div class="deck-hint-sub" id="draw-hint-sub">點擊左側牌堆或下方任一張蓋牌，一張一張隨機翻開。</div>
+            </div>
+          </div>
+          <div class="draw-deck-actions">
+            <button type="button" class="btn btn-sage btn-sm" onclick="drawNextCard()">🃏 抽 1 張</button>
+            <button type="button" class="btn btn-amber btn-sm" onclick="drawAllCards()">✨ 一次抽完</button>
+          </div>
+        </div>
+
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
           <h2 style="margin:0;font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
             <span class="badge badge-amber">步驟 1</span>
-            選 1 張「靜思語心法卡」（從你的專屬 5 張手牌中挑）
+            <span id="step1-title">選 1 張最觸動你的「靜思語心法卡」</span>
           </h2>
           <span style="font-size:12.5px;font-weight:700;color:var(--ink-3);" class="num">
             已完成：<span id="sb-draft-prog">0 / 0</span>
@@ -1580,13 +1740,13 @@
 
         <div class="hand-grid" id="hand-grid"></div>
 
-        <div class="card">
+        <div class="card" id="step2-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
             <h3 style="margin:0;font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
               <span class="badge badge-sage">步驟 2</span>
-              點選 1 個具體做法（不同風格 6 選 1）
+              點選 1 個最想試試看的具體做法（6 選 1）
             </h3>
-            <span id="synergy-tip" class="badge badge-amber">✨ 先選靜思語，會亮出契合標籤！</span>
+            <span id="step2-tip" class="badge badge-soft">憑真心感受選擇就好</span>
           </div>
 
           <div class="preset-grid" id="preset-grid"></div>
@@ -1863,6 +2023,7 @@
     let lastBeepSecond = null;
 
     let draft = { round: 0, cardId: null, presetIndex: null, customText: '' };
+    let drawState = { key: '', revealed: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
     let pendingChoose = { proposalId: null, stickerId: 'understood' };
 
     // ==================== 安全工具 ====================
@@ -2255,6 +2416,14 @@
       roomState = next;
       lastPhase = next.phase;
 
+      if (next.phase === 'stage-a' && next.round === 1 && next.me && next.me.id) {
+        if (drawState.autoTimer) { clearInterval(drawState.autoTimer); drawState.autoTimer = null; }
+        drawState = { key: '', revealed: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
+        for (let r = 1; r <= 20; r++) {
+          storageRemove(`jingsi_draw_${next.code}:${next.me.id}:${r}`);
+        }
+      }
+
       if (next.phase === 'stage-b' && draft.round !== next.round) {
         draft = { round: next.round, cardId: null, presetIndex: null, customText: '' };
         const inp = document.getElementById('custom-input');
@@ -2505,44 +2674,182 @@
       }
     }
 
+    function playDrawCardSound() {
+      playTone(340, 0.045, 'triangle', 0.045);
+      setTimeout(function () { playTone(560, 0.07, 'sine', 0.055); }, 45);
+    }
+
+    function ensureDrawState(s) {
+      const hand = s.me.hand || [];
+      const key = `${s.code}:${s.me.id}:${s.round}`;
+      if (drawState.key === key) return;
+      if (drawState.autoTimer) { clearInterval(drawState.autoTimer); drawState.autoTimer = null; }
+      drawState = { key, revealed: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
+
+      // 嘗試讀取本機紀錄（若重整網頁不需重抽）
+      const storeKey = `jingsi_draw_${key}`;
+      try {
+        const saved = JSON.parse(storageGet(storeKey) || 'null');
+        if (saved && typeof saved === 'object') {
+          drawState.revealed = saved.revealed || {};
+          drawState.newIdx = typeof saved.newIdx === 'number' ? saved.newIdx : -1;
+          return;
+        }
+      } catch (_e) {}
+
+      if (s.round === 1) {
+        // 第 1 回合開局：全部 5 張蓋牌，由玩家親手抽牌！
+        drawState.revealed = {};
+        drawState.newIdx = -1;
+      } else {
+        // 第 2 回合起：原本 4 張保留手牌直接亮出，最新補抽的那 1 張蓋牌！
+        let targetIdx = -1;
+        if (s.me.lastDrawnCardId) {
+          for (let i = hand.length - 1; i >= 0; i--) {
+            if (hand[i].id === s.me.lastDrawnCardId) { targetIdx = i; break; }
+          }
+        }
+        if (targetIdx === -1 && hand.length > 0) targetIdx = hand.length - 1;
+        drawState.newIdx = targetIdx;
+        for (let i = 0; i < hand.length; i++) {
+          if (i !== targetIdx) drawState.revealed[i] = true;
+        }
+      }
+    }
+
+    function persistDrawState() {
+      if (!drawState.key) return;
+      storageSet(`jingsi_draw_${drawState.key}`, JSON.stringify({
+        revealed: drawState.revealed,
+        newIdx: drawState.newIdx,
+      }));
+    }
+
+    function getUnrevealedIndices(handLen) {
+      const arr = [];
+      for (let i = 0; i < handLen; i++) {
+        if (!drawState.revealed[i]) arr.push(i);
+      }
+      return arr;
+    }
+
+    function revealCardAt(idx) {
+      if (!roomState) return;
+      const hand = roomState.me.hand || [];
+      if (idx < 0 || idx >= hand.length || drawState.revealed[idx]) return;
+      drawState.revealed[idx] = true;
+      drawState.justFlipped = idx;
+      persistDrawState();
+      playDrawCardSound();
+      renderHandAndPresets();
+      // 若全部抽完，給予輕快提示音
+      if (getUnrevealedIndices(hand.length).length === 0) {
+        setTimeout(function () { playTone(660, 0.08, 'triangle', 0.055); }, 180);
+      }
+    }
+
+    function drawNextCard() {
+      if (!roomState) return;
+      const hand = roomState.me.hand || [];
+      const rem = getUnrevealedIndices(hand.length);
+      if (rem.length === 0) return;
+      revealCardAt(rem[0]);
+    }
+
+    function drawAllCards() {
+      if (!roomState) return;
+      const hand = roomState.me.hand || [];
+      const rem = getUnrevealedIndices(hand.length);
+      if (rem.length === 0) return;
+      if (drawState.autoTimer) { clearInterval(drawState.autoTimer); drawState.autoTimer = null; }
+      revealCardAt(rem.shift());
+      if (rem.length === 0) return;
+      drawState.autoTimer = setInterval(function () {
+        if (!rem.length || !roomState || roomState.phase !== 'stage-b') {
+          clearInterval(drawState.autoTimer);
+          drawState.autoTimer = null;
+          return;
+        }
+        revealCardAt(rem.shift());
+      }, 170);
+    }
+
     function renderHandAndPresets() {
       const s = roomState;
       const d = s.currentDilemma;
-      const selectedCard = (s.me.hand || []).find(c => c.id === draft.cardId) || null;
+      const hand = s.me.hand || [];
+      ensureDrawState(s);
+
+      const unrevealed = getUnrevealedIndices(hand.length);
+      const hasFaceDown = unrevealed.length > 0;
+      const deckBar = document.getElementById('draw-deck-bar');
+      deckBar.classList.toggle('hidden', !hasFaceDown);
+
+      if (hasFaceDown) {
+        const deckNum = typeof s.aphorismRemaining === 'number' ? s.aphorismRemaining : 0;
+        document.getElementById('deck-remaining-num').textContent = deckNum;
+        if (s.round === 1) {
+          document.getElementById('draw-hint-title').textContent = `親手抽牌中（還剩 ${unrevealed.length} 張待翻開）`;
+          document.getElementById('draw-hint-sub').textContent = '點擊左側牌堆或下方任一張蓋牌，從洗好的靜思語牌庫隨機抽出！';
+        } else {
+          document.getElementById('draw-hint-title').textContent = '本回合補抽 1 張新牌！';
+          document.getElementById('draw-hint-sub').textContent = '原本保留的手牌已亮出，點擊牌堆或蓋牌翻開你新抽到的靜思語。';
+        }
+      }
+
+      document.getElementById('step1-title').textContent = hasFaceDown
+        ? '請先翻開蓋牌，再點選 1 張「靜思語心法卡」'
+        : '選 1 張最觸動你的「靜思語心法卡」';
+
+      const selectedCard = hand.find(c => c.id === draft.cardId) || null;
       const usingCustom = draft.customText.trim().length > 0;
 
-      document.getElementById('hand-grid').innerHTML = (s.me.hand || []).map((card, i) => {
+      document.getElementById('hand-grid').innerHTML = hand.map((card, i) => {
+        if (!drawState.revealed[i]) {
+          const isNew = s.round > 1 && i === drawState.newIdx;
+          return `
+            <button type="button" class="hand-card-back" onclick="revealCardAt(${i})">
+              <div class="back-emblem"><span>${isNew ? '✨' : '🎴'}</span></div>
+              <div class="back-label">${isNew ? '點擊抽新牌' : '點擊抽牌翻開'}</div>
+              <div class="back-sub">${isNew ? '本回合新補手牌' : `第 ${i + 1} 張・隨機牌庫`}</div>
+            </button>
+          `;
+        }
         const isSel = draft.cardId === card.id;
+        const isJustFlipped = drawState.justFlipped === i;
+        const isNewCard = s.round > 1 && i === drawState.newIdx;
         return `
-          <button type="button" class="hand-card anim-deal ${isSel ? 'selected' : ''}" style="animation-delay:${i * 45}ms;" onclick="pickHandCard(${card.id})">
+          <button type="button" class="hand-card ${isJustFlipped ? 'anim-card-flip' : ''} ${isSel ? 'selected' : ''}" onclick="pickHandCard(${card.id})">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;">
               ${card.tags.map(tagHtml).join('')}
+              ${isNewCard ? '<span class="badge badge-sage" style="padding:2px 7px;font-size:10.5px;">新抽</span>' : ''}
               ${isSel ? '<span style="margin-left:auto;font-size:12px;font-weight:800;color:var(--gold-deep);">已選 ✓</span>' : ''}
             </div>
             <div class="hand-card-quote">${esc(card.text)}</div>
             <div class="hand-card-foot">
               <span>靜思語 #${String(card.id).padStart(2, '0')}</span>
-              <span>${isSel ? '點別張可更換' : '點擊選取'}</span>
+              <span>${isSel ? '點別張可更換' : (s.round > 1 && !isNewCard ? '保留手牌' : '點擊選取')}</span>
             </div>
           </button>
         `;
       }).join('');
+      drawState.justFlipped = -1;
 
-      document.getElementById('synergy-tip').textContent = selectedCard
-        ? `✨ 搭配「${selectedCard.tags.join('、')}」選項，獲選可多 +1 分！`
-        : '✨ 先選靜思語，會亮出契合標籤！';
+      const step2Card = document.getElementById('step2-card');
+      step2Card.classList.toggle('step2-locked', hasFaceDown);
+      document.getElementById('step2-tip').textContent = hasFaceDown
+        ? '抽完手牌後再選擇喔'
+        : '憑真心感受選擇就好';
 
       document.getElementById('preset-grid').innerHTML = d.presets.map((pr, idx) => {
         const isSel = !usingCustom && draft.presetIndex === idx;
-        const isSynergy = Boolean(selectedCard && selectedCard.tags.includes(pr.tag));
         return `
-          <button type="button" class="preset-btn ${isSel ? 'selected' : ''} ${isSynergy ? 'synergy' : ''}" onclick="pickPreset(${idx})">
+          <button type="button" class="preset-btn ${isSel ? 'selected' : ''}" onclick="pickPreset(${idx})">
             <span class="preset-num">${isSel ? '✓' : idx + 1}</span>
             <div style="flex:1;min-width:0;">
               <div class="preset-meta">
                 <span class="badge badge-soft" style="padding:2px 8px;font-size:11px;">${esc(pr.style)}</span>
                 ${tagHtml(pr.tag)}
-                ${isSynergy ? '<span class="badge badge-amber" style="padding:2px 8px;font-size:11px;">✨ 契合 +1</span>' : ''}
               </div>
               <div class="preset-text">${esc(pr.text)}</div>
             </div>
@@ -2552,22 +2859,25 @@
 
       document.getElementById('custom-active-badge').classList.toggle('hidden', !usingCustom);
       const summary = document.getElementById('draft-summary');
-      if (!selectedCard) {
+      if (hasFaceDown) {
+        summary.textContent = `還有 ${unrevealed.length} 張牌未翻開，點上方牌堆抽牌吧！`;
+      } else if (!selectedCard) {
         summary.textContent = '還沒選擇「靜思語心法卡」喔！';
       } else if (!usingCustom && draft.presetIndex === null) {
         summary.textContent = '已選心法卡！再選 1 個具體做法或自己寫一句～';
       } else if (usingCustom) {
         summary.textContent = '將送出你的自訂文字！準備好了嗎？';
       } else {
-        const pr = d.presets[draft.presetIndex];
-        summary.textContent = selectedCard.tags.includes(pr.tag)
-          ? '✨ 完美契合！獲選可享額外 +1 契合加分！'
-          : '已選妥心法與做法，可點送出！';
+        summary.textContent = '已選妥心法與做法，可以送出提案囉！';
       }
     }
 
     function pickHandCard(cardId) { draft.cardId = cardId; playTone(660, 0.05); renderHandAndPresets(); }
     function pickPreset(idx) {
+      if (roomState && getUnrevealedIndices((roomState.me.hand || []).length).length > 0) {
+        showToast('請先從上方牌堆把蓋牌翻開喔！', '🃏');
+        return;
+      }
       draft.presetIndex = idx;
       if (draft.customText.trim()) {
         draft.customText = '';
@@ -2729,7 +3039,6 @@
             <div class="prop-quote">「${esc(pr.card.text)}」</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
               ${pr.card.tags.map(tagHtml).join('')}
-              ${pr.synergyMatch ? '<span class="badge badge-amber">✨ 契合閃耀</span>' : ''}
               ${pr.isAuto ? '<span class="badge badge-soft">小幫手代選</span>' : ''}
             </div>
             <div class="prop-action">${esc(pr.actionText)}</div>
@@ -2780,7 +3089,7 @@
               <div>
                 <div style="font-size:17px;font-weight:900;">${esc(p.name)}</div>
                 <div class="num" style="font-size:12px;color:var(--ink-2);font-weight:600;margin-top:2px;">
-                  獲選 ${p.wins}｜契合 ${p.synergyWins}｜押中 ${p.betSuccess}｜加溫 ${p.warmthGiven + p.warmthReceived}
+                  獲選 ${p.wins}｜押中 ${p.betSuccess}｜送暖 ${p.warmthGiven}｜獲暖 ${p.warmthReceived}
                 </div>
               </div>
             </div>

@@ -1158,14 +1158,14 @@ const AWARD_TITLES = {
   warm: {
     wise: { icon: '💡', title: '智慧點燈獎', desc: '提案獲當事人選中' },
     team: { icon: '🤝', title: '心電感應王', desc: '貼心共鳴押中' },
-    warm: { icon: '❤️', title: '暖心領航員', desc: '送出＋收到加溫' },
-    synergy: { icon: '✨', title: '靜思實踐家', desc: '心法與行動契合' },
+    warm: { icon: '💗', title: '送暖小天使', desc: '主動送出真心加溫' },
+    popular: { icon: '☀️', title: '最暖人心獎', desc: '收到夥伴真心加溫' },
   },
   fun: {
     wise: { icon: '🧠', title: '人間清醒王', desc: '提案獲當事人選中' },
     team: { icon: '🔮', title: '讀心神隊友', desc: '貼心共鳴押中' },
-    warm: { icon: '🔥', title: '暖心點讚王', desc: '送出＋收到加溫' },
-    synergy: { icon: '🎯', title: '金句神搭配', desc: '心法與行動契合' },
+    warm: { icon: '🔥', title: '暖心點讚王', desc: '主動送出真心加溫' },
+    popular: { icon: '🌟', title: '全場共鳴王', desc: '收到夥伴真心加溫' },
   },
 };
 

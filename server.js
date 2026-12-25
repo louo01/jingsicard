@@ -166,7 +166,7 @@ function createRoom(hostName, avatar, level) {
     dilemmaDeck: [],
     aphorismDeck: [],
     currentDilemma: null,
-    proposals: [], // { id, authorId, card, actionText, presetStyle, presetTag, isCustom, synergyMatch, bets: [], warmths: [] }
+    proposals: [], // { id, authorId, card, actionText, presetStyle, presetTag, isCustom, bets: [], warmths: [] }
     chosenProposalId: null,
     chosenStickerId: null,
     roundLog: [],
@@ -202,7 +202,7 @@ function makePlayer({ id, token, name, avatar, isBot }) {
     betSuccess: 0,
     warmthGiven: 0,
     warmthReceived: 0,
-    synergyWins: 0,
+    lastDrawnCardId: null,
     submitted: false,
     roundBetUsed: false,
     roundWarmthUsed: false,
@@ -271,7 +271,7 @@ function startGame(room) {
     p.betSuccess = 0;
     p.warmthGiven = 0;
     p.warmthReceived = 0;
-    p.synergyWins = 0;
+    p.lastDrawnCardId = null;
     p.submitted = false;
     p.roundBetUsed = false;
     p.roundWarmthUsed = false;
@@ -365,11 +365,12 @@ function submitPlayerProposal(room, player, { cardId, presetIndex, customText },
   const finalAction = cleanCustom || preset.text;
   const presetTag = preset ? preset.tag : null;
   const presetStyle = cleanCustom ? '自訂心意' : preset.style;
-  const synergyMatch = Boolean(presetTag && card.tags.includes(presetTag));
 
-  // 從手牌移除並補 1 張新牌
+  // 從手牌移除並隨機抽 1 張新牌
+  const newCard = drawAphorism(room);
   player.hand.splice(cardIdx, 1);
-  player.hand.push(drawAphorism(room));
+  player.hand.push(newCard);
+  player.lastDrawnCardId = newCard.id;
   player.submitted = true;
 
   room.proposals.push({
@@ -381,7 +382,6 @@ function submitPlayerProposal(room, player, { cardId, presetIndex, customText },
     presetTag,
     isCustom: Boolean(cleanCustom),
     isAuto,
-    synergyMatch,
     bets: [],
     warmths: [],
   });
@@ -445,17 +445,9 @@ function scheduleBotSubmissions(room) {
     const delay = 1400 + i * 900 + Math.floor(Math.random() * 700);
     const t = setTimeout(() => {
       if (room.phase !== 'stage-b' || bot.submitted) return;
-      // AI 偏好選擇與手牌標籤契合的選項
-      let chosenCard = bot.hand[Math.floor(Math.random() * bot.hand.length)];
-      let chosenPresetIdx = Math.floor(Math.random() * room.currentDilemma.presets.length);
-      for (const c of shuffle(bot.hand)) {
-        const idx = room.currentDilemma.presets.findIndex(pr => c.tags.includes(pr.tag));
-        if (idx >= 0) {
-          chosenCard = c;
-          chosenPresetIdx = idx;
-          break;
-        }
-      }
+      // AI 自然隨機挑選心法卡與做法
+      const chosenCard = bot.hand[Math.floor(Math.random() * bot.hand.length)];
+      const chosenPresetIdx = Math.floor(Math.random() * room.currentDilemma.presets.length);
       submitPlayerProposal(room, bot, { cardId: chosenCard.id, presetIndex: chosenPresetIdx, customText: '' }, false);
     }, delay);
     room.botTimers.push(t);
@@ -472,16 +464,14 @@ function scheduleBotSupportsAndChoice(room) {
     const delay = 1600 + i * 800 + Math.floor(Math.random() * 700);
     const t = setTimeout(() => {
       if (room.phase !== 'stage-c') return;
-      // 真心加溫：偏好有契合的提案
-      const preferred = others.filter(pr => pr.synergyMatch);
-      const pool = preferred.length ? preferred : others;
-      const target = pool[Math.floor(Math.random() * pool.length)];
+      // 真心加溫：隨機選出覺得溫暖的提案
+      const target = others[Math.floor(Math.random() * others.length)];
       if (!bot.roundWarmthUsed && Math.random() < 0.78) {
         applySupport(room, bot, { proposalId: target.id, type: 'warmth', action: 'apply' });
       }
       // 貼心共鳴（非當事人且還有券）
       if (bot.id !== host.id && !bot.roundBetUsed && bot.betCharges > 0 && Math.random() < 0.45) {
-        const betTarget = pool[Math.floor(Math.random() * pool.length)];
+        const betTarget = others[Math.floor(Math.random() * others.length)];
         applySupport(room, bot, { proposalId: betTarget.id, type: 'bet', action: 'apply' });
       }
     }, delay);
@@ -494,7 +484,7 @@ function scheduleBotSupportsAndChoice(room) {
       if (room.phase !== 'stage-c' || !room.proposals.length) return;
       const weighted = [];
       room.proposals.forEach(pr => {
-        const w = 1 + (pr.synergyMatch ? 2 : 0) + pr.warmths.length;
+        const w = 1 + pr.warmths.length;
         for (let k = 0; k < w; k++) weighted.push(pr);
       });
       const picked = weighted[Math.floor(Math.random() * weighted.length)];
@@ -609,21 +599,7 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +2 分！`,
   });
 
-  // 3. 獲選且標籤契合（靜思語 × 行動）→ 額外 +1
-  if (chosen.synergyMatch) {
-    author.score += 1;
-    author.synergyWins += 1;
-    logs.push({
-      type: 'synergy',
-      icon: '✨',
-      playerId: author.id,
-      playerName: author.name,
-      points: 1,
-      text: `${author.name} 心法與行動【契合閃耀】（${chosen.presetTag}），額外 +1 分！`,
-    });
-  }
-
-  // 4. 連勝火花（2 連勝以上額外 +1）
+  // 3. 連勝火花（2 連勝以上額外 +1）
   if (author.streak >= 2) {
     author.score += 1;
     logs.push({
@@ -719,7 +695,6 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     aphorismTags: chosen.card.tags,
     actionText: chosen.actionText,
     authorName: author.name,
-    synergyMatch: chosen.synergyMatch,
     sticker,
   });
 
@@ -781,7 +756,6 @@ function buildClientView(room, viewerId, isSpectator) {
     betSuccess: p.betSuccess,
     warmthGiven: p.warmthGiven,
     warmthReceived: p.warmthReceived,
-    synergyWins: p.synergyWins,
   }));
 
   let proposalsView = [];
@@ -812,7 +786,6 @@ function buildClientView(room, viewerId, isSpectator) {
         presetTag: pr.presetTag,
         isCustom: pr.isCustom,
         isAuto: pr.isAuto,
-        synergyMatch: pr.synergyMatch,
         authorId: pr.authorId,
         authorName: author ? author.name : '夥伴',
         authorAvatar: author ? author.avatar : '🙂',
@@ -843,6 +816,7 @@ function buildClientView(room, viewerId, isSpectator) {
     deadlineAt: room.deadlineAt,
     timerPaused: room.pausedTimerRemaining !== null,
     dilemmaRemaining: room.dilemmaDeck.length,
+    aphorismRemaining: room.aphorismDeck.length,
     currentDilemma: room.currentDilemma,
     players: publicPlayers,
     submittedCount,
@@ -868,6 +842,7 @@ function buildClientView(room, viewerId, isSpectator) {
           roundWarmthUsed: viewer.roundWarmthUsed,
           warmthTokens: viewer.warmthTokens,
           submitted: viewer.submitted,
+          lastDrawnCardId: viewer.lastDrawnCardId || null,
           hand: viewer.hand,
         }
       : {
@@ -906,13 +881,12 @@ function computeAwards(room) {
       betSuccess: p.betSuccess,
       warmthGiven: p.warmthGiven,
       warmthReceived: p.warmthReceived,
-      synergyWins: p.synergyWins,
     })),
     specials: [
       { key: 'wise', ...titles.wise, ...pickTiedLeaders(room.players, p => p.wins) },
       { key: 'team', ...titles.team, ...pickTiedLeaders(room.players, p => p.betSuccess) },
-      { key: 'warm', ...titles.warm, ...pickTiedLeaders(room.players, p => p.warmthGiven + p.warmthReceived) },
-      { key: 'synergy', ...titles.synergy, ...pickTiedLeaders(room.players, p => p.synergyWins) },
+      { key: 'warm', ...titles.warm, ...pickTiedLeaders(room.players, p => p.warmthGiven) },
+      { key: 'popular', ...titles.popular, ...pickTiedLeaders(room.players, p => p.warmthReceived) },
     ],
   };
 }

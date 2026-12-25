@@ -80,7 +80,7 @@
       betSuccess: 0,
       warmthGiven: 0,
       warmthReceived: 0,
-      synergyWins: 0,
+      lastDrawnCardId: null,
       submitted: false,
       roundBetUsed: false,
       roundWarmthUsed: false,
@@ -167,7 +167,7 @@
       p.betSuccess = 0;
       p.warmthGiven = 0;
       p.warmthReceived = 0;
-      p.synergyWins = 0;
+      p.lastDrawnCardId = null;
       p.submitted = false;
       p.roundBetUsed = false;
       p.roundWarmthUsed = false;
@@ -201,10 +201,11 @@
     const finalAction = cleanCustom || preset.text;
     const presetTag = preset ? preset.tag : null;
     const presetStyle = cleanCustom ? '自訂心意' : preset.style;
-    const synergyMatch = Boolean(presetTag && card.tags.includes(presetTag));
 
+    const newCard = drawAphorism(room);
     player.hand.splice(cardIdx, 1);
-    player.hand.push(drawAphorism(room));
+    player.hand.push(newCard);
+    player.lastDrawnCardId = newCard.id;
     player.submitted = true;
 
     room.proposals.push({
@@ -216,7 +217,6 @@
       presetTag,
       isCustom: Boolean(cleanCustom),
       isAuto,
-      synergyMatch,
       bets: [],
       warmths: [],
     });
@@ -320,15 +320,6 @@
       text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +2 分！`,
     });
 
-    if (chosen.synergyMatch) {
-      author.score += 1;
-      author.synergyWins += 1;
-      logs.push({
-        type: 'synergy', icon: '✨', playerId: author.id, playerName: author.name, points: 1,
-        text: `${author.name} 心法與行動【契合閃耀】（${chosen.presetTag}），額外 +1 分！`,
-      });
-    }
-
     if (author.streak >= 2) {
       author.score += 1;
       logs.push({
@@ -400,7 +391,6 @@
       aphorismTags: chosen.card.tags,
       actionText: chosen.actionText,
       authorName: author.name,
-      synergyMatch: chosen.synergyMatch,
       sticker,
     });
 
@@ -429,13 +419,13 @@
       leaderboard: sorted.map(p => ({
         id: p.id, name: p.name, avatar: p.avatar, score: p.score,
         wins: p.wins, betSuccess: p.betSuccess, warmthGiven: p.warmthGiven,
-        warmthReceived: p.warmthReceived, synergyWins: p.synergyWins,
+        warmthReceived: p.warmthReceived,
       })),
       specials: [
         { key: 'wise', ...titles.wise, ...pickTiedLeaders(room.players, p => p.wins) },
         { key: 'team', ...titles.team, ...pickTiedLeaders(room.players, p => p.betSuccess) },
-        { key: 'warm', ...titles.warm, ...pickTiedLeaders(room.players, p => p.warmthGiven + p.warmthReceived) },
-        { key: 'synergy', ...titles.synergy, ...pickTiedLeaders(room.players, p => p.synergyWins) },
+        { key: 'warm', ...titles.warm, ...pickTiedLeaders(room.players, p => p.warmthGiven) },
+        { key: 'popular', ...titles.popular, ...pickTiedLeaders(room.players, p => p.warmthReceived) },
       ],
     };
   }
@@ -455,7 +445,6 @@
       submitted: room.phase === 'stage-b' ? p.submitted : false,
       hostCount: p.hostCount, wins: p.wins, betSuccess: p.betSuccess,
       warmthGiven: p.warmthGiven, warmthReceived: p.warmthReceived,
-      synergyWins: p.synergyWins,
     }));
 
     let proposalsView = [];
@@ -475,7 +464,7 @@
           id: pr.id, label: `提案 ${String.fromCharCode(65 + idx)}`,
           card: pr.card, actionText: pr.actionText, presetStyle: pr.presetStyle,
           presetTag: pr.presetTag, isCustom: pr.isCustom, isAuto: pr.isAuto,
-          synergyMatch: pr.synergyMatch, authorId: pr.authorId,
+          authorId: pr.authorId,
           authorName: author ? author.name : '夥伴',
           authorAvatar: author ? author.avatar : '🙂',
           isWinner: pr.id === room.chosenProposalId,
@@ -494,6 +483,7 @@
       serverNow: Date.now(), deadlineAt: room.deadlineAt,
       timerPaused: room.pausedTimerRemaining !== null,
       dilemmaRemaining: (room.dilemmaDeck || []).length,
+      aphorismRemaining: (room.aphorismDeck || []).length,
       currentDilemma: room.currentDilemma,
       players: publicPlayers,
       submittedCount, totalSubmitters: submitters.length,
@@ -510,7 +500,9 @@
             isOwner: viewer.id === room.ownerId, isHost: Boolean(host && viewer.id === host.id),
             isSpectator: false, score: viewer.score, betCharges: viewer.betCharges,
             roundBetUsed: viewer.roundBetUsed, roundWarmthUsed: viewer.roundWarmthUsed,
-            warmthTokens: viewer.warmthTokens, submitted: viewer.submitted, hand: viewer.hand,
+            warmthTokens: viewer.warmthTokens, submitted: viewer.submitted,
+            lastDrawnCardId: viewer.lastDrawnCardId || null,
+            hand: viewer.hand,
           }
         : { id: null, isOwner: false, isHost: false, isSpectator: Boolean(isSpectator) },
     };
@@ -693,9 +685,7 @@
                 if (!bot) return { ok: true, skipWrite: true };
                 const others = r.proposals.filter(pr => pr.authorId !== bot.id);
                 if (!others.length) return { ok: true, skipWrite: true };
-                const preferred = others.filter(pr => pr.synergyMatch);
-                const pool = preferred.length ? preferred : others;
-                const target = pool[Math.floor(Math.random() * pool.length)];
+                const target = others[Math.floor(Math.random() * others.length)];
                 applySupport(r, bot, { proposalId: target.id, type: 'warmth', action: 'apply' });
                 if (bot.id !== h.id && !bot.roundBetUsed && bot.betCharges > 0 && Math.random() < 0.45) {
                   applySupport(r, bot, { proposalId: target.id, type: 'bet', action: 'apply' });
@@ -711,7 +701,7 @@
                 if (r.phase !== 'stage-c' || !currentHost(r).isBot || !r.proposals.length) return { ok: true, skipWrite: true };
                 const weighted = [];
                 r.proposals.forEach(pr => {
-                  const w = 1 + (pr.synergyMatch ? 2 : 0) + pr.warmths.length;
+                  const w = 1 + pr.warmths.length;
                   for (let k = 0; k < w; k++) weighted.push(pr);
                 });
                 const picked = weighted[Math.floor(Math.random() * weighted.length)];

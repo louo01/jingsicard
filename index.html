@@ -1843,6 +1843,10 @@
                 <span class="manual-pts">+2 分</span>
               </div>
               <div class="manual-score-row">
+                <div><strong>✨ 隱藏契合（無提示驚喜）</strong><br /><span style="color:var(--ink-2);font-size:12.5px;">選牌時不會提示，若獲選提案的行動與靜思語標籤相符，揭曉時額外加分！</span></div>
+                <span class="manual-pts">+1 分</span>
+              </div>
+              <div class="manual-score-row">
                 <div><strong>🔥 連勝火花</strong><br /><span style="color:var(--ink-2);font-size:12.5px;">連續 2 回合以上被選中，獲得突破連勝加分。</span></div>
                 <span class="manual-pts">+1 分</span>
               </div>
@@ -3819,6 +3823,7 @@
             <div class="prop-quote">「${esc(pr.card.text)}」</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
               ${pr.card.tags.map(tagHtml).join('')}
+              ${pr.isWinner && pr.synergyMatch ? '<span class="badge badge-amber">✨ 隱藏契合 +1</span>' : ''}
               ${pr.usedTrick ? `<span class="badge badge-amber">${esc(pr.usedTrick.emoji)} ${esc(pr.usedTrick.name)}</span>` : ''}
               ${pr.isAuto ? '<span class="badge badge-soft">小幫手代選</span>' : ''}
             </div>
@@ -3902,6 +3907,7 @@
           <div style="font-size:18px;font-weight:800;line-height:1.6;margin-bottom:6px;">「${esc(h.aphorismText)}」</div>
           <div style="font-size:15px;color:var(--ink-2);font-weight:500;line-height:1.65;">
             行動：${esc(h.actionText)}（作者：${esc(h.authorName)}）
+            ${h.synergyMatch ? `｜✨ 隱藏契合${h.synergyTag ? '・' + esc(h.synergyTag) : ''} +1` : ''}
             ${h.sticker ? `｜${esc(h.sticker.emoji)} ${esc(h.sticker.label)}` : ''}
           </div>
         </div>

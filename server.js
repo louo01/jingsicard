@@ -570,6 +570,7 @@ function submitPlayerProposal(room, player, { cardId, presetIndex, customText, u
   const finalAction = cleanCustom || preset.text;
   const presetTag = preset ? preset.tag : null;
   const presetStyle = cleanCustom ? '自訂心意' : preset.style;
+  const synergyMatch = Boolean(!cleanCustom && presetTag && card.tags.includes(presetTag));
 
   if (usedTrick && usedTrick.id === 'keep') {
     // 餘韻留存：這張靜思語留在手中，不補抽新牌
@@ -597,6 +598,7 @@ function submitPlayerProposal(room, player, { cardId, presetIndex, customText, u
     actionText: finalAction,
     presetStyle,
     presetTag,
+    synergyMatch,
     isCustom: Boolean(cleanCustom),
     isAuto,
     usedTrick,
@@ -840,6 +842,19 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     });
   }
 
+  // 2.5 隱藏契合（無提示驚喜）：獲選提案的行動標籤若與靜思語標籤一致，額外 +1 分
+  if (chosen.synergyMatch) {
+    author.score += 1;
+    logs.push({
+      type: 'synergy',
+      icon: '✨',
+      playerId: author.id,
+      playerName: author.name,
+      points: 1,
+      text: `${author.name} 的行動與靜思語標籤「${chosen.presetTag}」隱藏契合，額外 +1 分！`,
+    });
+  }
+
   // 3. 連勝火花（2 連勝以上額外 +1）
   if (author.streak >= 2) {
     author.score += 1;
@@ -936,6 +951,8 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     aphorismTags: chosen.card.tags,
     actionText: chosen.actionText,
     authorName: author.name,
+    synergyMatch: Boolean(chosen.synergyMatch),
+    synergyTag: chosen.synergyMatch ? chosen.presetTag : null,
     sticker,
   });
 
@@ -1025,6 +1042,7 @@ function buildClientView(room, viewerId, isSpectator) {
         actionText: pr.actionText,
         presetStyle: pr.presetStyle,
         presetTag: pr.presetTag,
+        synergyMatch: Boolean(pr.synergyMatch),
         isCustom: pr.isCustom,
         isAuto: pr.isAuto,
         usedTrick: pr.usedTrick || null,

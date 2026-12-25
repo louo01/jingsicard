@@ -125,13 +125,15 @@ function readJsonBody(req) {
 }
 
 // ==================== 房間與遊戲邏輯 ====================
+const REMIND_AFTER_MS = 90 * 1000;
+
 function defaultSettings() {
   return {
     mode: 'rounds',        // 'rounds' | 'score'
-    roundsPerPlayer: 1,    // 1 | 2
+    roundsPerPlayer: 3,    // 1..10（預設每人 3 次）
     targetScore: 7,        // 5 | 7 | 10
-    draftSeconds: 60,      // 0 (不限) | 45 | 60 | 90
-    discussSeconds: 90,    // 0 (不限) | 60 | 90 | 120
+    draftSeconds: 0,       // 0 (不限，預設) | 45 | 60 | 90
+    discussSeconds: 0,     // 0 (不限，預設) | 60 | 90 | 120
     level: 'all',          // 'all' | 'elementary' | 'secondary' | 'family' | 'general'
     awardStyle: 'warm',    // 'warm' | 'fun'
     tricksEnabled: true,   // true (刺激錦囊版) | false (經典純淨版)
@@ -177,7 +179,10 @@ function createRoom(hostName, avatar, level) {
     history: [],
     deadlineAt: null,
     pausedTimerRemaining: null,
+    stageStartedAt: null,
+    reminderSent: false,
     timerHandle: null,
+    reminderHandle: null,
     botTimers: [],
     sseClients: new Map(), // clientId -> { res, viewerId, isSpectator }
     toastBroadcast: null,  // { id, icon, text }
@@ -223,10 +228,50 @@ function clearTimers(room) {
     clearTimeout(room.timerHandle);
     room.timerHandle = null;
   }
+  if (room.reminderHandle) {
+    clearTimeout(room.reminderHandle);
+    room.reminderHandle = null;
+  }
   if (room.botTimers.length) {
     room.botTimers.forEach(t => clearTimeout(t));
     room.botTimers = [];
   }
+}
+
+function formatPendingNames(players) {
+  const names = players.slice(0, 4).map(p => p.name);
+  return names.join('、') + (players.length > 4 ? ` 等 ${players.length} 人` : '');
+}
+
+function scheduleStageReminder(room) {
+  room.stageStartedAt = Date.now();
+  room.reminderSent = false;
+  if (room.reminderHandle) {
+    clearTimeout(room.reminderHandle);
+    room.reminderHandle = null;
+  }
+  const phase = room.phase;
+  const limitSec = phase === 'stage-b' ? room.settings.draftSeconds : room.settings.discussSeconds;
+  if (limitSec > 0 && limitSec <= 90) return;
+
+  room.reminderHandle = setTimeout(() => {
+    if (room.phase !== phase || room.reminderSent) return;
+    if (room.pausedTimerRemaining !== null) return;
+    const host = currentHost(room);
+    if (phase === 'stage-b') {
+      const pending = room.players.filter(p => p.id !== host.id && !p.submitted);
+      if (!pending.length) return;
+      room.reminderSent = true;
+      emitToast(room, `已過 90 秒！提醒 ${formatPendingNames(pending)} 還沒決定，可以先選一句送出喔～`, '⏰');
+      touch(room);
+      broadcastRoom(room);
+    } else if (phase === 'stage-c') {
+      room.reminderSent = true;
+      emitToast(room, `已過 90 秒！提醒當事人「${host.name}」可以選出最觸動你的提案囉～`, '⏰');
+      touch(room);
+      broadcastRoom(room);
+    }
+  }, REMIND_AFTER_MS);
 }
 
 function touch(room) {
@@ -323,6 +368,8 @@ function startRound(room) {
   room.roundLog = [];
   room.deadlineAt = null;
   room.pausedTimerRemaining = null;
+  room.stageStartedAt = null;
+  room.reminderSent = false;
   room.phase = 'stage-a';
 
   room.players.forEach(p => {
@@ -364,6 +411,7 @@ function goToStageB(room) {
     room.deadlineAt = null;
   }
 
+  scheduleStageReminder(room);
   emitToast(room, '秘密出招開始！請選擇最適合的靜思語與行動', '🃏');
   touch(room);
   broadcastRoom(room);
@@ -656,6 +704,7 @@ function goToStageC(room) {
   } else {
     room.deadlineAt = null;
   }
+  scheduleStageReminder(room);
   touch(room);
   broadcastRoom(room);
   scheduleBotSupportsAndChoice(room);
@@ -1074,6 +1123,8 @@ function buildClientView(room, viewerId, isSpectator) {
     hostName: host ? host.name : '',
     serverNow: Date.now(),
     deadlineAt: room.deadlineAt,
+    stageStartedAt: room.stageStartedAt || null,
+    reminderSent: Boolean(room.reminderSent),
     timerPaused: room.pausedTimerRemaining !== null,
     dilemmaRemaining: room.dilemmaDeck.length,
     aphorismRemaining: room.aphorismDeck.length,
@@ -1399,7 +1450,10 @@ const server = http.createServer(async (req, res) => {
         if (room.phase !== 'lobby') return sendJson(res, 409, { ok: false, error: '遊戲進行中無法修改賽制' });
         const s = room.settings;
         if (body.mode === 'rounds' || body.mode === 'score') s.mode = body.mode;
-        if ([1, 2].includes(Number(body.roundsPerPlayer))) s.roundsPerPlayer = Number(body.roundsPerPlayer);
+        if (body.roundsPerPlayer !== undefined) {
+          const rp = Number(body.roundsPerPlayer);
+          if (Number.isInteger(rp) && rp >= 1 && rp <= 10) s.roundsPerPlayer = rp;
+        }
         if ([5, 7, 10, 12].includes(Number(body.targetScore))) s.targetScore = Number(body.targetScore);
         if ([0, 45, 60, 90].includes(Number(body.draftSeconds))) s.draftSeconds = Number(body.draftSeconds);
         if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);

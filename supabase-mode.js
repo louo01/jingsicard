@@ -50,18 +50,25 @@
     return str.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
   }
 
+  const REMIND_AFTER_MS = 90 * 1000;
+
   function defaultSettings() {
     return {
       mode: 'rounds',
-      roundsPerPlayer: 1,
+      roundsPerPlayer: 3,
       targetScore: 7,
-      draftSeconds: 60,
-      discussSeconds: 90,
+      draftSeconds: 0,
+      discussSeconds: 0,
       level: 'all',
       awardStyle: 'warm',
       tricksEnabled: true,
       betChargesInit: 2,
     };
+  }
+
+  function formatPendingNames(players) {
+    const names = players.slice(0, 4).map(p => p.name);
+    return names.join('、') + (players.length > 4 ? ` 等 ${players.length} 人` : '');
   }
 
   function makePlayer({ id, token, name, avatar, isBot }) {
@@ -159,6 +166,8 @@
     room.roundLog = [];
     room.deadlineAt = null;
     room.pausedTimerRemaining = null;
+    room.stageStartedAt = null;
+    room.reminderSent = false;
     room.phase = 'stage-a';
     room.players.forEach(p => {
       p.submitted = false;
@@ -710,6 +719,8 @@
       isLastRound: room.phase === 'stage-d' ? isGameFinished(room) : false,
       hostId: host ? host.id : null, hostName: host ? host.name : '',
       serverNow: Date.now(), deadlineAt: room.deadlineAt,
+      stageStartedAt: room.stageStartedAt || null,
+      reminderSent: Boolean(room.reminderSent),
       timerPaused: room.pausedTimerRemaining !== null,
       dilemmaRemaining: (room.dilemmaDeck || []).length,
       aphorismRemaining: (room.aphorismDeck || []).length,
@@ -828,10 +839,13 @@
   function makeDriver(sb, code, getSession) {
     let busy = false;
     let lastSig = '';
+    let lastRemindSig = '';
     let timer = null;
+    let remindTimer = null;
 
     function clear() {
       if (timer) { clearTimeout(timer); timer = null; }
+      if (remindTimer) { clearTimeout(remindTimer); remindTimer = null; }
     }
 
     function maybeDrive(room) {
@@ -842,6 +856,38 @@
       if (!host) return;
 
       const sig = `${room.phase}|${room.round}|${room.proposals.length}|${room.deadlineAt || ''}`;
+
+      // 90 秒未決定溫馨提醒（預設不限時模式下，由房主瀏覽器透過樂觀鎖發送一次全房提醒）
+      if ((room.phase === 'stage-b' || room.phase === 'stage-c') && room.stageStartedAt && !room.reminderSent && room.pausedTimerRemaining === null) {
+        const limitSec = room.phase === 'stage-b' ? room.settings.draftSeconds : room.settings.discussSeconds;
+        if (limitSec === 0 || limitSec > 90) {
+          const rSig = `${room.phase}|${room.round}|${room.stageStartedAt}`;
+          const targetPhase = room.phase;
+          const targetRound = room.round;
+          const waitRemind = Math.max(200, room.stageStartedAt + REMIND_AFTER_MS - Date.now() + 300);
+          lastRemindSig = rSig;
+          remindTimer = setTimeout(async () => {
+            try {
+              await mutateRoom(sb, code, r => {
+                if (r.phase !== targetPhase || r.round !== targetRound || r.reminderSent || r.pausedTimerRemaining !== null) {
+                  return { ok: true, skipWrite: true };
+                }
+                const h = currentHost(r);
+                if (targetPhase === 'stage-b') {
+                  const pending = r.players.filter(p => p.id !== h.id && !p.submitted);
+                  if (!pending.length) return { ok: true, skipWrite: true };
+                  r.reminderSent = true;
+                  emitToast(r, `已過 90 秒！提醒 ${formatPendingNames(pending)} 還沒決定，可以先選一句送出喔～`, '⏰');
+                  return { ok: true };
+                }
+                r.reminderSent = true;
+                emitToast(r, `已過 90 秒！提醒當事人「${h.name}」可以選出最觸動你的提案囉～`, '⏰');
+                return { ok: true };
+              });
+            } catch (_e) {}
+          }, waitRemind);
+        }
+      }
 
       // Stage B 倒數到期自動補齊
       if (room.phase === 'stage-b' && room.deadlineAt && room.pausedTimerRemaining === null) {
@@ -871,6 +917,8 @@
               r.proposals = [];
               r.players.forEach(p => { p.submitted = false; });
               r.deadlineAt = r.settings.draftSeconds > 0 ? Date.now() + r.settings.draftSeconds * 1000 : null;
+              r.stageStartedAt = Date.now();
+              r.reminderSent = false;
               emitToast(r, '秘密出招開始！請選擇最適合的靜思語與行動', '🃏');
               return { ok: true };
             });
@@ -997,6 +1045,8 @@
           history: [],
           deadlineAt: null,
           pausedTimerRemaining: null,
+          stageStartedAt: null,
+          reminderSent: false,
           toastBroadcast: null,
         };
         const { error } = await sb.from('jingsi_rooms').insert({ code, phase: 'lobby', state: room, version: 1 });
@@ -1072,7 +1122,10 @@
             if (room.phase !== 'lobby') return { ok: false, error: '遊戲進行中無法修改賽制' };
             const s = room.settings;
             if (body.mode === 'rounds' || body.mode === 'score') s.mode = body.mode;
-            if ([1, 2].includes(Number(body.roundsPerPlayer))) s.roundsPerPlayer = Number(body.roundsPerPlayer);
+            if (body.roundsPerPlayer !== undefined) {
+              const rp = Number(body.roundsPerPlayer);
+              if (Number.isInteger(rp) && rp >= 1 && rp <= 10) s.roundsPerPlayer = rp;
+            }
             if ([5, 7, 10, 12].includes(Number(body.targetScore))) s.targetScore = Number(body.targetScore);
             if ([0, 45, 60, 90].includes(Number(body.draftSeconds))) s.draftSeconds = Number(body.draftSeconds);
             if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);
@@ -1119,6 +1172,8 @@
             room.proposals = [];
             room.players.forEach(p => { p.submitted = false; });
             room.deadlineAt = room.settings.draftSeconds > 0 ? Date.now() + room.settings.draftSeconds * 1000 : null;
+            room.stageStartedAt = Date.now();
+            room.reminderSent = false;
             emitToast(room, '秘密出招開始！請選擇最適合的靜思語與行動', '🃏');
             return { ok: true };
           }
@@ -1144,6 +1199,8 @@
             room.phase = 'stage-c';
             room.pausedTimerRemaining = null;
             room.deadlineAt = room.settings.discussSeconds > 0 ? Date.now() + room.settings.discussSeconds * 1000 : null;
+            room.stageStartedAt = Date.now();
+            room.reminderSent = false;
             return { ok: true };
           }
           case 'toggle-timer': {

@@ -915,6 +915,82 @@
       color: var(--terra-deep);
       animation: pulseUrgent 1s ease-in-out infinite;
     }
+    .timer-box.remind {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold-deep);
+      animation: pulseUrgent 1.6s ease-in-out infinite;
+    }
+    .rounds-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      background: var(--bg-ivory);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 5px 8px;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .rounds-stepper .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--paper-pure);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+    .rounds-stepper .stepper-btn:hover:not(:disabled) {
+      border-color: var(--jade);
+      color: var(--jade-deep);
+    }
+    .rounds-stepper .stepper-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .rounds-stepper-val {
+      min-width: 78px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .remind-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(120deg, #fffdf4 0%, var(--gold-soft) 100%);
+      border: 2px solid var(--gold);
+      border-radius: var(--r-lg);
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 26px -10px var(--gold-glow);
+      animation: popIn 0.35s var(--ease) both;
+    }
+    .remind-banner-icon {
+      font-size: 30px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .remind-banner-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: var(--gold-deep);
+      line-height: 1.35;
+    }
+    .remind-banner-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-2);
+      line-height: 1.5;
+      margin-top: 2px;
+    }
 
     /* ==================== 階段標題與困境卡 ==================== */
     .stage-header {
@@ -1656,6 +1732,81 @@
       max-height: calc(100dvh - 36px);
       overflow-y: auto;
     }
+    .modal-box.modal-wide {
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 22px 22px 18px;
+    }
+    .aph-filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .aph-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .aph-tag-chip {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg-ivory);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .aph-tag-chip:hover {
+      border-color: var(--jade-border);
+      color: var(--jade-deep);
+    }
+    .aph-tag-chip.active {
+      background: var(--jade);
+      border-color: var(--jade);
+      color: #fff;
+    }
+    .aph-list-scroll {
+      flex: 1;
+      min-height: 180px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 2px 6px;
+    }
+    .aph-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .aph-item {
+      background: var(--bg-ivory);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .aph-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .aph-item-text {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.62;
+      color: var(--ink);
+    }
     .sticker-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1707,7 +1858,7 @@
         <span class="badge badge-soft num" id="tb-target"></span>
       </div>
       <div class="topbar-right">
-        <span id="tb-timer" class="timer-box hidden">⏱ <span id="tb-timer-val">00:00</span></span>
+        <span id="tb-timer" class="timer-box hidden"><span id="tb-timer-val">⏱ 00:00</span></span>
         <button class="btn btn-ghost btn-sm" id="sound-btn" onclick="toggleSound()">🔊</button>
         <button class="btn btn-ghost btn-sm" id="tb-leave-btn" onclick="openLeaveModal()">離開</button>
       </div>
@@ -1723,6 +1874,7 @@
           <span class="conn-dot" id="home-mode-dot"></span>
           <span id="home-mode-label">偵測連線模式⋯</span>
         </button>
+        <button class="btn btn-ghost btn-sm" id="btn-aphorism-list" onclick="openAphorismModal()">📜 100 句靜思語</button>
         <button class="btn btn-ghost btn-sm" id="home-sound-btn" onclick="toggleSound()">🔊 音效開</button>
       </div>
 
@@ -1944,10 +2096,22 @@
           </div>
 
           <div class="setting-row" id="row-rounds">
-            <div class="setting-label">每人輪流當幾次「當事人」？</div>
+            <div class="setting-label" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <span>每人輪流當幾次「當事人」？</span>
+              <span id="lobby-rounds-preview" class="badge badge-soft num" style="font-size:12px;padding:2px 9px;"></span>
+            </div>
             <div class="seg-group">
-              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="1" onclick="updateSetting('roundsPerPlayer',1)">1 次（快節奏）</button>
-              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="2" onclick="updateSetting('roundsPerPlayer',2)">2 次（完整版）</button>
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="1" onclick="updateSetting('roundsPerPlayer',1)">1 回</button>
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="2" onclick="updateSetting('roundsPerPlayer',2)">2 回</button>
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="3" onclick="updateSetting('roundsPerPlayer',3)">3 回（預設）</button>
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="4" onclick="updateSetting('roundsPerPlayer',4)">4 回</button>
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="5" onclick="updateSetting('roundsPerPlayer',5)">5 回</button>
+            </div>
+            <div class="rounds-stepper">
+              <button type="button" class="stepper-btn" id="btn-rounds-minus" onclick="adjustRounds(-1)" aria-label="減少回合">−</button>
+              <span class="rounds-stepper-val num" id="rounds-stepper-val">每人 3 回</span>
+              <button type="button" class="stepper-btn" id="btn-rounds-plus" onclick="adjustRounds(1)" aria-label="增加回合">＋</button>
+              <span style="font-size:12.5px;color:var(--ink-3);font-weight:700;padding-left:4px;">可自由調整 1～10 回</span>
             </div>
           </div>
 
@@ -1961,9 +2125,9 @@
           </div>
 
           <div class="setting-row">
-            <div class="setting-label">出招倒數計時（階段 B）</div>
+            <div class="setting-label">出招倒數計時（階段 B・不限時逾 90 秒溫馨提醒）</div>
             <div class="seg-group">
-              <button class="seg-btn" data-setting="draftSeconds" data-val="0" onclick="updateSetting('draftSeconds',0)">不限</button>
+              <button class="seg-btn" data-setting="draftSeconds" data-val="0" onclick="updateSetting('draftSeconds',0)">不限（預設）</button>
               <button class="seg-btn" data-setting="draftSeconds" data-val="45" onclick="updateSetting('draftSeconds',45)">45秒</button>
               <button class="seg-btn" data-setting="draftSeconds" data-val="60" onclick="updateSetting('draftSeconds',60)">60秒</button>
               <button class="seg-btn" data-setting="draftSeconds" data-val="90" onclick="updateSetting('draftSeconds',90)">90秒</button>
@@ -1971,9 +2135,9 @@
           </div>
 
           <div class="setting-row">
-            <div class="setting-label">討論倒數計時（階段 C）</div>
+            <div class="setting-label">討論倒數計時（階段 C・不限時逾 90 秒溫馨提醒）</div>
             <div class="seg-group">
-              <button class="seg-btn" data-setting="discussSeconds" data-val="0" onclick="updateSetting('discussSeconds',0)">不限</button>
+              <button class="seg-btn" data-setting="discussSeconds" data-val="0" onclick="updateSetting('discussSeconds',0)">不限（預設）</button>
               <button class="seg-btn" data-setting="discussSeconds" data-val="60" onclick="updateSetting('discussSeconds',60)">60秒</button>
               <button class="seg-btn" data-setting="discussSeconds" data-val="90" onclick="updateSetting('discussSeconds',90)">90秒</button>
               <button class="seg-btn" data-setting="discussSeconds" data-val="120" onclick="updateSetting('discussSeconds',120)">120秒</button>
@@ -2103,6 +2267,9 @@
           </div>
         </div>
         <div class="status-chips" id="sb-status-chips"></div>
+        <div id="sb-wait-remind-note" class="hidden" style="margin-top:16px;">
+          <span class="badge badge-amber" style="font-size:13px;padding:6px 14px;"></span>
+        </div>
         <div id="sb-force-wrap" class="hidden" style="margin-top:26px;">
           <button class="btn btn-soft-coral btn-sm" onclick="forceRevealReq()">
             ⏭ 提前結束倒數（未送出者由小幫手代選）
@@ -2112,6 +2279,13 @@
 
       <!-- 選牌畫面 -->
       <div id="sb-draft-panel" class="hidden">
+        <div id="sb-remind-banner" class="remind-banner hidden" role="alert">
+          <div class="remind-banner-icon anim-float">⏰</div>
+          <div>
+            <div class="remind-banner-title">已經思考超過 90 秒囉！提醒你該答題送出囉～</div>
+            <div class="remind-banner-sub">還沒決定沒關係，先憑直覺挑 1 張最貼近心意的靜思語與行動做法送出吧！</div>
+          </div>
+        </div>
         <!-- 擬真抽牌堆列（有蓋牌時顯示） -->
         <div id="draw-deck-bar" class="draw-deck-bar hidden">
           <div class="draw-deck-left">
@@ -2213,6 +2387,14 @@
         </div>
       </div>
 
+      <div id="sc-remind-banner" class="remind-banner hidden" role="alert">
+        <div class="remind-banner-icon anim-float">⏰</div>
+        <div>
+          <div class="remind-banner-title">已經討論超過 90 秒囉！輪到你選出最觸動的一張提案～</div>
+          <div class="remind-banner-sub">聽完夥伴分享後，點選下方任一提案的「👑 就決定是這張！」即可揭曉得分！</div>
+        </div>
+      </div>
+
       <div class="dilemma-mini" style="align-items:center;">
         <div class="dilemma-mini-emoji" id="sc-emoji">😰</div>
         <div style="flex:1;min-width:0;">
@@ -2235,6 +2417,9 @@
 
       <div class="card card-glass" style="text-align:center;padding:18px 24px;">
         <span id="sc-bottom-hint" style="font-size:16px;font-weight:800;"></span>
+        <div id="sc-wait-remind-note" class="hidden" style="margin-top:10px;">
+          <span class="badge badge-amber" style="font-size:13px;padding:5px 14px;"></span>
+        </div>
       </div>
     </section>
 
@@ -2415,6 +2600,36 @@
     </div>
   </div>
 
+  <!-- 彈窗：100 句靜思語總覽 -->
+  <div id="aphorism-modal" class="modal-backdrop hidden" onclick="if (event.target === this) closeAphorismModal();">
+    <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="aph-modal-title">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 id="aph-modal-title" style="margin:0;font-size:20px;font-weight:900;">📜 100 句靜思語總覽</h3>
+          <span class="badge badge-sage num" id="aph-count-badge">100 / 100 句</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeAphorismModal()">✕ 關閉</button>
+      </div>
+
+      <div class="aph-filter-bar">
+        <input id="aph-search-input" class="input" type="search" placeholder="搜尋關鍵字或編號（例如：生氣、感恩、12）" oninput="renderAphorismList()" />
+        <div id="aph-tag-filters" class="aph-tag-row"></div>
+      </div>
+
+      <div class="aph-list-scroll">
+        <div id="aph-list-grid" class="aph-list-grid"></div>
+        <div id="aph-empty-msg" class="hidden" style="text-align:center;padding:36px 16px;color:var(--ink-2);font-size:15px;font-weight:700;">
+          找不到符合條件的靜思語，試試清除關鍵字或切換標籤吧！
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);flex-shrink:0;">
+        <button type="button" class="btn btn-soft-sage btn-sm" onclick="copyAphorismList()">📋 複製目前清單</button>
+        <button type="button" class="btn btn-amber btn-sm" onclick="closeAphorismModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 共用題庫、可選設定檔與 Supabase 轉接層（離線亦可安全載入） -->
   <script src="data.js"></script>
   <script src="config.js"></script>
@@ -2481,6 +2696,7 @@
     let serverOffsetMs = 0;
     let timerInterval = null;
     let lastBeepSecond = null;
+    let lastRemindedKey = '';
 
     let draft = { round: 0, cardId: null, presetIndex: null, customText: '', useTrickUid: null };
     let drawState = { key: '', sig: '', revealed: {}, newMap: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
@@ -2528,6 +2744,13 @@
       playTone(523.25, 0.14, 'triangle', 0.07);
       setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.07), 90);
       setTimeout(() => playTone(783.99, 0.28, 'triangle', 0.085), 185);
+    }
+
+    function playReminderChime() {
+      playTone(660, 0.14, 'triangle', 0.08);
+      setTimeout(() => playTone(880, 0.16, 'triangle', 0.08), 160);
+      setTimeout(() => playTone(660, 0.14, 'triangle', 0.07), 340);
+      setTimeout(() => playTone(880, 0.22, 'triangle', 0.08), 500);
     }
 
     function updateSoundButtons() {
@@ -2892,7 +3115,8 @@
         drawState = { key: '', sig: '', revealed: {}, newMap: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
         trickUi = { revealed: {}, justFlipped: '' };
         peekUi = { key: '', revealed: {}, justFlipped: -1 };
-        for (let r = 1; r <= 20; r++) {
+        const maxR = Math.max(20, next.totalRoundsPlanned || 0);
+        for (let r = 1; r <= maxR; r++) {
           storageRemove(`jingsi_draw_${next.code}:${next.me.id}:${r}`);
         }
         storageRemove(`jingsi_trick_rev_${next.code}:${next.me.id}`);
@@ -2984,26 +3208,97 @@
     function updateTimerUI() {
       const box = document.getElementById('tb-timer');
       const val = document.getElementById('tb-timer-val');
-      if (!roomState || (!roomState.deadlineAt && !roomState.timerPaused)) {
+      const sbBanner = document.getElementById('sb-remind-banner');
+      const scBanner = document.getElementById('sc-remind-banner');
+      const sbWaitNote = document.getElementById('sb-wait-remind-note');
+      const scWaitNote = document.getElementById('sc-wait-remind-note');
+
+      if (!roomState) {
         box.classList.add('hidden');
+        if (sbBanner) sbBanner.classList.add('hidden');
+        if (scBanner) scBanner.classList.add('hidden');
+        if (sbWaitNote) sbWaitNote.classList.add('hidden');
+        if (scWaitNote) scWaitNote.classList.add('hidden');
         lastBeepSecond = null;
         return;
       }
-      box.classList.remove('hidden');
-      if (roomState.timerPaused) {
-        val.textContent = '已暫停';
-        box.classList.remove('urgent');
-        return;
-      }
+
+      const s = roomState;
       const now = Date.now() + serverOffsetMs;
-      const sec = Math.max(0, Math.ceil((roomState.deadlineAt - now) / 1000));
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      val.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      box.classList.toggle('urgent', sec <= 10 && sec > 0);
-      if (sec <= 5 && sec > 0 && sec !== lastBeepSecond) {
-        lastBeepSecond = sec;
-        playTone(720, 0.05, 'triangle', 0.045);
+      const isTimedStage = s.phase === 'stage-b' || s.phase === 'stage-c';
+      const elapsedSec = (isTimedStage && s.stageStartedAt)
+        ? Math.max(0, Math.floor((now - s.stageStartedAt) / 1000))
+        : 0;
+      const over90 = isTimedStage && !s.timerPaused && (Boolean(s.reminderSent) || elapsedSec >= 90);
+
+      // 頂部計時器顯示：倒數模式顯示剩餘時間；不限時模式顯示已經過時間（超過 90 秒轉琥珀色提醒）
+      if (s.deadlineAt || s.timerPaused) {
+        box.classList.remove('hidden');
+        box.classList.remove('remind');
+        if (s.timerPaused) {
+          val.textContent = '⏱ 已暫停';
+          box.classList.remove('urgent');
+        } else {
+          const sec = Math.max(0, Math.ceil((s.deadlineAt - now) / 1000));
+          const m = Math.floor(sec / 60);
+          const sc = sec % 60;
+          val.textContent = `⏱ ${String(m).padStart(2, '0')}:${String(sc).padStart(2, '0')}`;
+          box.classList.toggle('urgent', sec <= 10 && sec > 0);
+          if (sec <= 5 && sec > 0 && sec !== lastBeepSecond) {
+            lastBeepSecond = sec;
+            playTone(720, 0.05, 'triangle', 0.045);
+          }
+        }
+      } else if (isTimedStage && s.stageStartedAt) {
+        const m = Math.floor(elapsedSec / 60);
+        const sc = elapsedSec % 60;
+        box.classList.remove('hidden', 'urgent');
+        box.classList.toggle('remind', elapsedSec >= 90);
+        val.textContent = `${elapsedSec >= 90 ? '⏰' : '⏳'} ${String(m).padStart(2, '0')}:${String(sc).padStart(2, '0')}`;
+        lastBeepSecond = null;
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('urgent', 'remind');
+        lastBeepSecond = null;
+      }
+
+      // 90 秒未決定提醒橫幅與個人提醒音效（每回合每階段只跳一次通知＋震動）
+      const needDraft = s.phase === 'stage-b' && s.me && !s.me.isSpectator && !s.me.isHost && !s.me.submitted;
+      const needChoose = s.phase === 'stage-c' && s.me && !s.me.isSpectator && s.me.isHost;
+      if (sbBanner) sbBanner.classList.toggle('hidden', !(over90 && needDraft));
+      if (scBanner) scBanner.classList.toggle('hidden', !(over90 && needChoose));
+
+      if (sbWaitNote) {
+        const pendingNames = s.players.filter(p => !p.isHost && !p.submitted).map(p => p.name);
+        const showWaitB = over90 && s.phase === 'stage-b' && !needDraft && pendingNames.length > 0;
+        sbWaitNote.classList.toggle('hidden', !showWaitB);
+        if (showWaitB) {
+          const preview = pendingNames.slice(0, 4).join('、') + (pendingNames.length > 4 ? ` 等 ${pendingNames.length} 人` : '');
+          sbWaitNote.firstElementChild.textContent = `⏰ 已提醒尚未送出的夥伴：${preview}`;
+        }
+      }
+      if (scWaitNote) {
+        const showWaitC = over90 && s.phase === 'stage-c' && !needChoose;
+        scWaitNote.classList.toggle('hidden', !showWaitC);
+        if (showWaitC) {
+          scWaitNote.firstElementChild.textContent = `⏰ 已過 90 秒，系統已提醒當事人「${s.hostName}」做決定囉～`;
+        }
+      }
+
+      if (over90 && (needDraft || needChoose)) {
+        const rKey = `${s.code}:${s.round}:${s.phase}`;
+        if (lastRemindedKey !== rKey) {
+          lastRemindedKey = rKey;
+          playReminderChime();
+          try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (_e) {}
+          showToast(
+            needDraft
+              ? '⏰ 已思考超過 90 秒囉！提醒你先選一句靜思語送出吧～'
+              : '⏰ 已討論超過 90 秒囉！輪到你選出最觸動的一張提案～',
+            '⏰',
+            5000
+          );
+        }
       }
     }
 
@@ -3038,6 +3333,20 @@
 
       document.getElementById('row-rounds').classList.toggle('hidden', s.settings.mode !== 'rounds');
       document.getElementById('row-score').classList.toggle('hidden', s.settings.mode !== 'score');
+      const rp = Number(s.settings.roundsPerPlayer) || 3;
+      const previewEl = document.getElementById('lobby-rounds-preview');
+      if (previewEl) {
+        const calcPlayers = Math.max(3, s.players.length);
+        previewEl.textContent = s.players.length >= 3
+          ? `目前 ${s.players.length} 人・共 ${s.players.length * rp} 回合`
+          : `開桌至少 3 人・約 ${calcPlayers * rp}+ 回合`;
+      }
+      const stepVal = document.getElementById('rounds-stepper-val');
+      if (stepVal) stepVal.textContent = `每人 ${rp} 回`;
+      const btnMinus = document.getElementById('btn-rounds-minus');
+      const btnPlus = document.getElementById('btn-rounds-plus');
+      if (btnMinus) btnMinus.disabled = !isOwner || rp <= 1;
+      if (btnPlus) btnPlus.disabled = !isOwner || rp >= 10;
       document.querySelectorAll('.seg-btn').forEach(btn => {
         const key = btn.dataset.setting;
         const val = btn.dataset.val;
@@ -3076,6 +3385,13 @@
     async function updateSetting(key, val) {
       try { await roomAction('settings', { [key]: val }); playTone(540, 0.05); }
       catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function adjustRounds(delta) {
+      if (!roomState || !roomState.me.isOwner) return;
+      const cur = Number(roomState.settings.roundsPerPlayer) || 3;
+      const next = Math.max(1, Math.min(10, cur + delta));
+      if (next === cur) return;
+      await updateSetting('roundsPerPlayer', next);
     }
     async function botAction(op, botId) {
       try { await roomAction('bot', { op, botId }); playTone(op === 'add' ? 620 : 380, 0.06); }
@@ -4061,6 +4377,114 @@
       }
       updateNetModeUI();
     }
+
+    // ==================== 100 句靜思語總覽彈窗 ====================
+    let aphFilterTag = '';
+    function getAllAphorisms() {
+      const data = window.JINGSI_DATA;
+      return data && Array.isArray(data.APHORISM_CARDS) ? data.APHORISM_CARDS : [];
+    }
+    function getFilteredAphorisms() {
+      const list = getAllAphorisms();
+      const input = document.getElementById('aph-search-input');
+      const q = input ? input.value.trim().toLowerCase() : '';
+      return list.filter(item => {
+        if (aphFilterTag && (!Array.isArray(item.tags) || item.tags.indexOf(aphFilterTag) === -1)) return false;
+        if (!q) return true;
+        const idStr = String(item.id);
+        const padId = idStr.length < 2 ? '0' + idStr : idStr;
+        const tagText = Array.isArray(item.tags) ? item.tags.join(' ') : '';
+        return (
+          String(item.text || '').toLowerCase().indexOf(q) !== -1 ||
+          idStr === q ||
+          padId === q ||
+          ('#' + padId) === q ||
+          tagText.toLowerCase().indexOf(q) !== -1
+        );
+      });
+    }
+    function renderAphorismTagFilters() {
+      const wrap = document.getElementById('aph-tag-filters');
+      if (!wrap) return;
+      const tags = Object.keys(appConfig.tags || {});
+      const allBtn = `<button type="button" class="aph-tag-chip ${aphFilterTag === '' ? 'active' : ''}" onclick="setAphorismTag('')">全部</button>`;
+      const tagBtns = tags.map(t => `<button type="button" class="aph-tag-chip ${aphFilterTag === t ? 'active' : ''}" onclick="setAphorismTag('${esc(t)}')">${esc(t)}</button>`).join('');
+      wrap.innerHTML = allBtn + tagBtns;
+    }
+    function setAphorismTag(tag) {
+      aphFilterTag = tag;
+      renderAphorismTagFilters();
+      renderAphorismList();
+    }
+    function renderAphorismList() {
+      const all = getAllAphorisms();
+      const filtered = getFilteredAphorisms();
+      const grid = document.getElementById('aph-list-grid');
+      const empty = document.getElementById('aph-empty-msg');
+      const badge = document.getElementById('aph-count-badge');
+      if (badge) badge.textContent = `${filtered.length} / ${all.length} 句`;
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        const numStr = String(item.id).padStart(2, '0');
+        const tagsHtml = (Array.isArray(item.tags) ? item.tags : []).map(tagHtml).join('');
+        return `
+          <div class="aph-item">
+            <div class="aph-item-head">
+              <span class="badge badge-dark num">#${esc(numStr)}</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">${tagsHtml}</div>
+            </div>
+            <div class="aph-item-text">${esc(item.text)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    function openAphorismModal() {
+      aphFilterTag = '';
+      const inp = document.getElementById('aph-search-input');
+      if (inp) inp.value = '';
+      renderAphorismTagFilters();
+      renderAphorismList();
+      document.getElementById('aphorism-modal').classList.remove('hidden');
+      playTone(620, 0.05);
+    }
+    function closeAphorismModal() {
+      document.getElementById('aphorism-modal').classList.add('hidden');
+    }
+    async function copyAphorismList() {
+      const filtered = getFilteredAphorisms();
+      if (!filtered.length) return showToast('目前沒有可複製的靜思語', '⚠️');
+      const lines = filtered.map(item => `${String(item.id).padStart(2, '0')}. ${item.text}（${(item.tags || []).join(' ')}）`);
+      const text = `【心靈轉折王｜靜思語清單（${filtered.length} 句）】\n\n` + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`已複製 ${filtered.length} 句靜思語`, '📋');
+      } catch (_e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`已複製 ${filtered.length} 句靜思語`, '📋');
+        } catch (_err) {
+          showToast('此瀏覽器不支援自動複製', '⚠️');
+        }
+        document.body.removeChild(ta);
+      }
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const m = document.getElementById('aphorism-modal');
+        if (m && !m.classList.contains('hidden')) closeAphorismModal();
+      }
+    });
 
     init();
   </script>

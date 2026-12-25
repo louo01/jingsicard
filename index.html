@@ -1156,6 +1156,151 @@
       filter: saturate(0.7);
       transition: opacity 0.3s ease, filter 0.3s ease;
     }
+
+    /* ==================== 錦囊妙計卡 ==================== */
+    .trick-tray {
+      background: linear-gradient(155deg, rgba(255, 253, 248, 0.96) 0%, var(--terra-soft) 100%);
+      border: 1.5px solid var(--terra-border);
+      border-radius: var(--r-lg);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .trick-tray-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .trick-tray-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--terra-deep);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .trick-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .trick-back-btn {
+      flex: 1 1 240px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(150deg, var(--terra) 0%, var(--terra-deep) 100%);
+      border: 1.5px solid var(--gold-light);
+      border-radius: var(--r-md);
+      padding: 14px 18px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 20px -10px rgba(147, 63, 50, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+    }
+    .trick-back-btn::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: calc(var(--r-md) - 4px);
+      border: 1px solid rgba(231, 190, 113, 0.45);
+      pointer-events: none;
+    }
+    .trick-back-btn:hover { transform: translate3d(0, -3px, 0); box-shadow: 0 0 0 3px var(--gold-glow), 0 14px 24px -10px rgba(147, 63, 50, 0.5); }
+    .trick-back-icon {
+      width: 44px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1.5px solid rgba(231, 190, 113, 0.8);
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .trick-card {
+      flex: 1 1 260px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--paper);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      box-shadow: 0 6px 16px -8px rgba(42, 35, 29, 0.15), inset 0 1px 0 #fff;
+      transition: transform 0.22s var(--ease), border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease;
+    }
+    .trick-card.active {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, #fffdf5 0%, var(--gold-soft) 100%);
+      box-shadow: 0 0 0 3px var(--gold-glow), 0 10px 22px -10px rgba(150, 100, 22, 0.35);
+    }
+    .trick-info { display: flex; gap: 12px; align-items: flex-start; flex: 1 1 200px; min-width: 0; }
+    .trick-emoji {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .trick-name { font-size: 15px; font-weight: 900; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .trick-desc { font-size: 12.5px; font-weight: 600; color: var(--ink-2); line-height: 1.5; margin-top: 3px; }
+    .mulligan-list { display: flex; flex-direction: column; gap: 9px; margin: 14px 0; max-height: 48dvh; overflow-y: auto; }
+    .mulligan-item {
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 13px;
+      color: var(--ink);
+      transition: all 0.16s var(--ease);
+    }
+    .mulligan-item.selected {
+      background: var(--terra-soft);
+      border-color: var(--terra);
+      box-shadow: 0 0 0 3px var(--terra-glow);
+    }
+    .mulligan-check {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: 1.5px solid var(--line-strong);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+    .mulligan-item.selected .mulligan-check { background: var(--terra); border-color: var(--terra-deep); color: #fff; }
+    .peek3-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    @media (min-width: 640px) {
+      .peek3-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .modal-box.wide { max-width: 780px; }
     .preset-num {
       width: 26px;
       height: 26px;
@@ -1610,6 +1755,14 @@
           </div>
 
           <div class="setting-row">
+            <div class="setting-label">遊戲模式（錦囊妙計卡）</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="tricksEnabled" data-val="false" onclick="updateSetting('tricksEnabled',false)">🍃 經典純淨版（無功能牌）</button>
+              <button class="seg-btn" data-setting="tricksEnabled" data-val="true" onclick="updateSetting('tricksEnabled',true)">🎁 刺激錦囊版（開局抽 1 張）</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
             <div class="setting-label">頒獎稱號風格</div>
             <div class="seg-group">
               <button class="seg-btn" data-setting="awardStyle" data-val="warm" onclick="updateSetting('awardStyle','warm')">溫馨校園版</button>
@@ -1727,6 +1880,9 @@
             <button type="button" class="btn btn-amber btn-sm" onclick="drawAllCards()">✨ 一次抽完</button>
           </div>
         </div>
+
+        <!-- 錦囊妙計卡槽（刺激錦囊版顯示） -->
+        <div id="trick-tray" class="trick-tray hidden"></div>
 
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
           <h2 style="margin:0;font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
@@ -1901,6 +2057,41 @@
     </div>
   </div>
 
+  <!-- 錦囊卡：心念轉折（重抽手牌）Modal -->
+  <div id="mulligan-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:19px;font-weight:900;">🌪️ 心念轉折｜重抽手牌</h3>
+        <button class="btn btn-ghost btn-sm" style="min-height:32px;padding:0 10px;" onclick="closeMulliganModal()">×</button>
+      </div>
+      <p style="font-size:13px;color:var(--ink-2);font-weight:600;margin:8px 0 6px;line-height:1.55;">
+        勾選想換掉的靜思語（1～5 張），系統會放回牌堆底，再讓你重新蓋牌抽出等量新牌：
+      </p>
+      <div id="mulligan-list" class="mulligan-list"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeMulliganModal()">取消</button>
+        <button class="btn btn-coral" id="btn-confirm-mulligan" style="flex:1.4;" onclick="confirmMulligan()">放回並重抽 (0)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 錦囊卡：三選一錦囊 Modal -->
+  <div id="peek3-modal" class="modal-backdrop hidden">
+    <div class="modal-box wide">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 style="margin:0;font-size:19px;font-weight:900;">🔍 三選一錦囊｜秘密尋寶</h3>
+        <button type="button" id="btn-peek-flip-all" class="btn btn-amber btn-sm" onclick="flipAllPeek3()">✨ 全部翻開</button>
+      </div>
+      <p style="font-size:13px;color:var(--ink-2);font-weight:600;margin:8px 0 6px;line-height:1.55;">
+        先點擊下方 3 張蓋牌翻開，再挑 1 張加入你的手牌（另 2 張會洗回牌庫，全程保密）：
+      </p>
+      <div id="peek3-grid" class="peek3-grid"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <span class="badge badge-soft" id="peek3-hint">請先翻開蓋牌並挑選 1 張</span>
+      </div>
+    </div>
+  </div>
+
   <!-- 離開房間確認 Modal -->
   <div id="leave-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:360px;text-align:center;">
@@ -2022,8 +2213,11 @@
     let timerInterval = null;
     let lastBeepSecond = null;
 
-    let draft = { round: 0, cardId: null, presetIndex: null, customText: '' };
-    let drawState = { key: '', revealed: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
+    let draft = { round: 0, cardId: null, presetIndex: null, customText: '', useTrickUid: null };
+    let drawState = { key: '', sig: '', revealed: {}, newMap: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
+    let trickUi = { revealed: {}, justFlipped: '' };
+    let mulliganState = { trickUid: null, selectedIds: [] };
+    let peekUi = { key: '', revealed: {}, justFlipped: -1 };
     let pendingChoose = { proposalId: null, stickerId: 'understood' };
 
     // ==================== 安全工具 ====================
@@ -2418,14 +2612,17 @@
 
       if (next.phase === 'stage-a' && next.round === 1 && next.me && next.me.id) {
         if (drawState.autoTimer) { clearInterval(drawState.autoTimer); drawState.autoTimer = null; }
-        drawState = { key: '', revealed: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
+        drawState = { key: '', sig: '', revealed: {}, newMap: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
+        trickUi = { revealed: {}, justFlipped: '' };
+        peekUi = { key: '', revealed: {}, justFlipped: -1 };
         for (let r = 1; r <= 20; r++) {
           storageRemove(`jingsi_draw_${next.code}:${next.me.id}:${r}`);
         }
+        storageRemove(`jingsi_trick_rev_${next.code}:${next.me.id}`);
       }
 
       if (next.phase === 'stage-b' && draft.round !== next.round) {
-        draft = { round: next.round, cardId: null, presetIndex: null, customText: '' };
+        draft = { round: next.round, cardId: null, presetIndex: null, customText: '', useTrickUid: null };
         const inp = document.getElementById('custom-input');
         if (inp) inp.value = '';
       }
@@ -2669,8 +2866,247 @@
           </span>
         `).join('');
         document.getElementById('sb-force-wrap').classList.toggle('hidden', !s.me.isOwner);
+        document.getElementById('peek3-modal').classList.add('hidden');
       } else {
+        renderTrickTray();
         renderHandAndPresets();
+        syncPeek3Modal();
+      }
+    }
+
+    function loadTrickRevealed(s) {
+      try {
+        const saved = JSON.parse(storageGet(`jingsi_trick_rev_${s.code}:${s.me.id}`) || 'null');
+        if (saved && typeof saved === 'object') return saved;
+      } catch (_e) {}
+      return {};
+    }
+
+    function saveTrickRevealed(s) {
+      storageSet(`jingsi_trick_rev_${s.code}:${s.me.id}`, JSON.stringify(trickUi.revealed));
+    }
+
+    function flipTrickCard(uid) {
+      if (!roomState) return;
+      trickUi.revealed[uid] = true;
+      trickUi.justFlipped = uid;
+      saveTrickRevealed(roomState);
+      playDrawCardSound();
+      renderTrickTray();
+    }
+
+    function toggleSubmitTrick(uid) {
+      if (draft.useTrickUid === uid) {
+        draft.useTrickUid = null;
+        playTone(420, 0.05);
+      } else {
+        draft.useTrickUid = uid;
+        playTone(700, 0.08, 'triangle');
+        showToast('已暗中裝備！公開階段別人不會知道喔', '🤫');
+      }
+      renderTrickTray();
+      renderHandAndPresets();
+    }
+
+    function renderTrickTray() {
+      const s = roomState;
+      const tray = document.getElementById('trick-tray');
+      const enabled = Boolean(s.settings && s.settings.tricksEnabled);
+      const tricks = s.me.tricks || [];
+      if (!enabled || !tricks.length) {
+        tray.classList.add('hidden');
+        return;
+      }
+      tray.classList.remove('hidden');
+      const stored = loadTrickRevealed(s);
+      Object.keys(stored).forEach(k => { if (stored[k]) trickUi.revealed[k] = true; });
+      const deckLeft = typeof s.trickRemaining === 'number' ? s.trickRemaining : 0;
+
+      // 若之前裝備的錦囊已不在手上則清除
+      if (draft.useTrickUid && !tricks.some(t => t.uid === draft.useTrickUid)) {
+        draft.useTrickUid = null;
+      }
+
+      const cardsHtml = tricks.map(t => {
+        if (!trickUi.revealed[t.uid]) {
+          return `
+            <button type="button" class="trick-back-btn" onclick="flipTrickCard('${esc(t.uid)}')">
+              <div class="trick-back-icon">🎁</div>
+              <div>
+                <div style="font-size:15px;font-weight:900;letter-spacing:0.02em;">點擊抽出你的錦囊妙計卡</div>
+                <div style="font-size:12px;color:var(--gold-light);font-weight:600;margin-top:3px;">從錦囊牌堆隨機蓋牌抽出・全程保密</div>
+              </div>
+            </button>
+          `;
+        }
+        const isJust = trickUi.justFlipped === t.uid;
+        const isArmed = draft.useTrickUid === t.uid;
+        let btnHtml = '';
+        if (t.id === 'double' || t.id === 'keep') {
+          btnHtml = `<button type="button" class="btn btn-sm ${isArmed ? 'btn-amber' : 'btn-soft-rose'}" onclick="toggleSubmitTrick('${esc(t.uid)}')">${isArmed ? '✓ 已暗中裝備（取消）' : '暗中搭配出招'}</button>`;
+        } else if (t.id === 'mulligan') {
+          btnHtml = `<button type="button" class="btn btn-sm btn-coral" onclick="openMulliganModal('${esc(t.uid)}')">發動重抽</button>`;
+        } else if (t.id === 'peek3') {
+          btnHtml = `<button type="button" class="btn btn-sm btn-sage" onclick="triggerPeek3('${esc(t.uid)}')">發動尋寶</button>`;
+        }
+        return `
+          <div class="trick-card ${isJust ? 'anim-card-flip' : ''} ${isArmed ? 'active' : ''}">
+            <div class="trick-info">
+              <div class="trick-emoji">${esc(t.emoji)}</div>
+              <div style="min-width:0;">
+                <div class="trick-name">
+                  <span>${esc(t.name)}</span>
+                  <span class="badge ${isArmed ? 'badge-amber' : 'badge-soft'}" style="padding:2px 8px;font-size:10.5px;">${isArmed ? '本回合暗用中' : esc(t.timing)}</span>
+                </div>
+                <div class="trick-desc">${esc(t.desc)}</div>
+              </div>
+            </div>
+            <div>${btnHtml}</div>
+          </div>
+        `;
+      }).join('');
+      trickUi.justFlipped = '';
+
+      tray.innerHTML = `
+        <div class="trick-tray-head">
+          <div class="trick-tray-title">🎁 我的錦囊妙計卡（刺激錦囊版）</div>
+          <span class="badge badge-coral num">錦囊牌堆剩 ${deckLeft} 張</span>
+        </div>
+        <div class="trick-list">${cardsHtml}</div>
+      `;
+    }
+
+    function openMulliganModal(trickUid) {
+      if (!roomState) return;
+      if (getUnrevealedIndices((roomState.me.hand || []).length).length > 0) {
+        showToast('請先把蓋牌都翻開，再決定要換掉哪幾張喔！', '🃏');
+        return;
+      }
+      mulliganState = { trickUid, selectedIds: [] };
+      renderMulliganList();
+      document.getElementById('mulligan-modal').classList.remove('hidden');
+    }
+    function closeMulliganModal() {
+      document.getElementById('mulligan-modal').classList.add('hidden');
+    }
+    function toggleMulliganCard(cardId) {
+      const idx = mulliganState.selectedIds.indexOf(cardId);
+      if (idx === -1) mulliganState.selectedIds.push(cardId);
+      else mulliganState.selectedIds.splice(idx, 1);
+      playTone(540, 0.04);
+      renderMulliganList();
+    }
+    function renderMulliganList() {
+      const hand = (roomState && roomState.me.hand) || [];
+      document.getElementById('mulligan-list').innerHTML = hand.map(c => {
+        const sel = mulliganState.selectedIds.indexOf(c.id) !== -1;
+        return `
+          <button type="button" class="mulligan-item ${sel ? 'selected' : ''}" onclick="toggleMulliganCard(${c.id})">
+            <span class="mulligan-check">${sel ? '✓' : ''}</span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:14.5px;font-weight:800;line-height:1.45;">${esc(c.text)}</div>
+              <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">${c.tags.map(tagHtml).join('')}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      const count = mulliganState.selectedIds.length;
+      const btn = document.getElementById('btn-confirm-mulligan');
+      btn.textContent = `放回並重抽 (${count})`;
+      btn.disabled = count === 0;
+    }
+    async function confirmMulligan() {
+      if (!mulliganState.selectedIds.length) return;
+      try {
+        await roomAction('trick-mulligan', {
+          trickUid: mulliganState.trickUid,
+          cardIds: mulliganState.selectedIds,
+        });
+        if (mulliganState.selectedIds.indexOf(draft.cardId) !== -1) draft.cardId = null;
+        closeMulliganModal();
+        playChime();
+        showToast('已換入新牌！點擊蓋牌翻開看看吧～', '🌪️');
+      } catch (err) {
+        showToast(err.message, '⚠️');
+      }
+    }
+
+    async function triggerPeek3(trickUid) {
+      if (!roomState) return;
+      if (getUnrevealedIndices((roomState.me.hand || []).length).length > 0) {
+        showToast('請先把原本的蓋牌翻開，再發動三選一錦囊喔！', '🃏');
+        return;
+      }
+      try {
+        await roomAction('trick-peek-start', { trickUid });
+        playTone(680, 0.08, 'triangle');
+      } catch (err) {
+        showToast(err.message, '⚠️');
+      }
+    }
+
+    function syncPeek3Modal() {
+      const s = roomState;
+      const modal = document.getElementById('peek3-modal');
+      const cards = s && s.me && Array.isArray(s.me.pendingPeek) ? s.me.pendingPeek : null;
+      if (!cards || !cards.length) {
+        modal.classList.add('hidden');
+        return;
+      }
+      const key = cards.map(c => c.id).join(',');
+      if (peekUi.key !== key) {
+        peekUi = { key, revealed: {}, justFlipped: -1 };
+      }
+      modal.classList.remove('hidden');
+      let flippedCount = 0;
+      document.getElementById('peek3-grid').innerHTML = cards.map((card, i) => {
+        if (!peekUi.revealed[i]) {
+          return `
+            <button type="button" class="hand-card-back" onclick="flipPeek3Card(${i})">
+              <div class="back-emblem"><span>🔍</span></div>
+              <div class="back-label">點擊翻開</div>
+              <div class="back-sub">尋寶牌 ${i + 1} / 3</div>
+            </button>
+          `;
+        }
+        flippedCount++;
+        const isJust = peekUi.justFlipped === i;
+        return `
+          <button type="button" class="hand-card ${isJust ? 'anim-card-flip' : ''}" onclick="pickPeek3CardReq(${card.id})">
+            <div style="display:flex;flex-wrap:wrap;gap:5px;width:100%;">${card.tags.map(tagHtml).join('')}</div>
+            <div class="hand-card-quote" style="font-size:15px;">${esc(card.text)}</div>
+            <div class="hand-card-foot">
+              <span>#${String(card.id).padStart(2, '0')}</span>
+              <span style="color:var(--jade-deep);font-weight:800;">點擊收入手牌 ✓</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+      peekUi.justFlipped = -1;
+      document.getElementById('btn-peek-flip-all').classList.toggle('hidden', flippedCount === cards.length);
+      document.getElementById('peek3-hint').textContent = flippedCount < cards.length
+        ? `還有 ${cards.length - flippedCount} 張蓋牌未翻開`
+        : '點選最喜歡的那 1 張收入手牌！';
+    }
+    function flipPeek3Card(i) {
+      peekUi.revealed[i] = true;
+      peekUi.justFlipped = i;
+      playDrawCardSound();
+      syncPeek3Modal();
+    }
+    function flipAllPeek3() {
+      const cards = (roomState && roomState.me.pendingPeek) || [];
+      cards.forEach((_, i) => { peekUi.revealed[i] = true; });
+      playDrawCardSound();
+      syncPeek3Modal();
+    }
+    async function pickPeek3CardReq(cardId) {
+      try {
+        await roomAction('trick-peek-pick', { cardId });
+        playChime();
+        showToast('已收入手牌！另外 2 張已洗回牌庫', '🔍');
+      } catch (err) {
+        showToast(err.message, '⚠️');
       }
     }
 
@@ -2682,37 +3118,67 @@
     function ensureDrawState(s) {
       const hand = s.me.hand || [];
       const key = `${s.code}:${s.me.id}:${s.round}`;
-      if (drawState.key === key) return;
+      const sig = hand.map(c => c.id).join(',');
+      if (drawState.key === key && drawState.sig === sig) return;
       if (drawState.autoTimer) { clearInterval(drawState.autoTimer); drawState.autoTimer = null; }
-      drawState = { key, revealed: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
+      drawState = { key, sig, revealed: {}, newMap: {}, newIdx: -1, justFlipped: -1, autoTimer: null };
 
-      // 嘗試讀取本機紀錄（若重整網頁不需重抽）
       const storeKey = `jingsi_draw_${key}`;
       try {
         const saved = JSON.parse(storageGet(storeKey) || 'null');
-        if (saved && typeof saved === 'object') {
+        if (saved && saved.sig === sig && typeof saved === 'object') {
           drawState.revealed = saved.revealed || {};
+          drawState.newMap = saved.newMap || {};
           drawState.newIdx = typeof saved.newIdx === 'number' ? saved.newIdx : -1;
           return;
         }
       } catch (_e) {}
 
-      if (s.round === 1) {
+      const drawnIds = Array.isArray(s.me.lastDrawnCardIds) ? s.me.lastDrawnCardIds : [];
+
+      if (s.round === 1 && !s.me.lastDrawnCardId && drawnIds.length === 0) {
         // 第 1 回合開局：全部 5 張蓋牌，由玩家親手抽牌！
         drawState.revealed = {};
+        drawState.newMap = {};
         drawState.newIdx = -1;
-      } else {
-        // 第 2 回合起：原本 4 張保留手牌直接亮出，最新補抽的那 1 張蓋牌！
-        let targetIdx = -1;
-        if (s.me.lastDrawnCardId) {
-          for (let i = hand.length - 1; i >= 0; i--) {
-            if (hand[i].id === s.me.lastDrawnCardId) { targetIdx = i; break; }
+      } else if (drawnIds.length > 0) {
+        // 心念轉折換入多張新牌，或第 2 回合起補抽 1 張新牌
+        const drawnSet = {};
+        drawnIds.forEach(id => { drawnSet[id] = true; });
+        let lastIdx = -1;
+        for (let i = 0; i < hand.length; i++) {
+          if (drawnSet[hand[i].id]) {
+            drawState.newMap[i] = true;
+            lastIdx = i;
+          } else {
+            drawState.revealed[i] = true;
           }
         }
-        if (targetIdx === -1 && hand.length > 0) targetIdx = hand.length - 1;
-        drawState.newIdx = targetIdx;
+        drawState.newIdx = lastIdx;
+      } else if (s.round > 1 && s.me.lastDrawnCardId && hand.length <= 5) {
+        // 相容舊資料：第 2 回合起補抽 1 張新牌
+        let targetIdx = -1;
+        for (let i = hand.length - 1; i >= 0; i--) {
+          if (hand[i].id === s.me.lastDrawnCardId) { targetIdx = i; break; }
+        }
         for (let i = 0; i < hand.length; i++) {
-          if (i !== targetIdx) drawState.revealed[i] = true;
+          if (i === targetIdx) { drawState.newMap[i] = true; }
+          else { drawState.revealed[i] = true; }
+        }
+        drawState.newIdx = targetIdx;
+      } else {
+        // 餘韻留存或三選一錦囊剛收牌（玩家已看過，全部直接亮出）
+        for (let i = 0; i < hand.length; i++) {
+          drawState.revealed[i] = true;
+        }
+        if (s.me.lastDrawnCardId) {
+          for (let i = hand.length - 1; i >= 0; i--) {
+            if (hand[i].id === s.me.lastDrawnCardId) {
+              drawState.newMap[i] = true;
+              drawState.newIdx = i;
+              break;
+            }
+          }
         }
       }
     }
@@ -2720,7 +3186,9 @@
     function persistDrawState() {
       if (!drawState.key) return;
       storageSet(`jingsi_draw_${drawState.key}`, JSON.stringify({
+        sig: drawState.sig,
         revealed: drawState.revealed,
+        newMap: drawState.newMap,
         newIdx: drawState.newIdx,
       }));
     }
@@ -2788,11 +3256,11 @@
       if (hasFaceDown) {
         const deckNum = typeof s.aphorismRemaining === 'number' ? s.aphorismRemaining : 0;
         document.getElementById('deck-remaining-num').textContent = deckNum;
-        if (s.round === 1) {
+        if (s.round === 1 && Object.keys(drawState.newMap).length === 0) {
           document.getElementById('draw-hint-title').textContent = `親手抽牌中（還剩 ${unrevealed.length} 張待翻開）`;
           document.getElementById('draw-hint-sub').textContent = '點擊左側牌堆或下方任一張蓋牌，從洗好的靜思語牌庫隨機抽出！';
         } else {
-          document.getElementById('draw-hint-title').textContent = '本回合補抽 1 張新牌！';
+          document.getElementById('draw-hint-title').textContent = `新抽入 ${unrevealed.length} 張牌，請翻開！`;
           document.getElementById('draw-hint-sub').textContent = '原本保留的手牌已亮出，點擊牌堆或蓋牌翻開你新抽到的靜思語。';
         }
       }
@@ -2806,18 +3274,18 @@
 
       document.getElementById('hand-grid').innerHTML = hand.map((card, i) => {
         if (!drawState.revealed[i]) {
-          const isNew = s.round > 1 && i === drawState.newIdx;
+          const isNew = Boolean(drawState.newMap[i]);
           return `
             <button type="button" class="hand-card-back" onclick="revealCardAt(${i})">
               <div class="back-emblem"><span>${isNew ? '✨' : '🎴'}</span></div>
               <div class="back-label">${isNew ? '點擊抽新牌' : '點擊抽牌翻開'}</div>
-              <div class="back-sub">${isNew ? '本回合新補手牌' : `第 ${i + 1} 張・隨機牌庫`}</div>
+              <div class="back-sub">${isNew ? '新補入的手牌' : `第 ${i + 1} 張・隨機牌庫`}</div>
             </button>
           `;
         }
         const isSel = draft.cardId === card.id;
         const isJustFlipped = drawState.justFlipped === i;
-        const isNewCard = s.round > 1 && i === drawState.newIdx;
+        const isNewCard = Boolean(drawState.newMap[i]);
         return `
           <button type="button" class="hand-card ${isJustFlipped ? 'anim-card-flip' : ''} ${isSel ? 'selected' : ''}" onclick="pickHandCard(${card.id})">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;">
@@ -2899,7 +3367,13 @@
       const customText = draft.customText.trim();
       if (!customText && draft.presetIndex === null) return showToast('請點選 1 個具體做法，或自己寫一句建議！', '💡');
       try {
-        await roomAction('submit', { cardId: draft.cardId, presetIndex: customText ? null : draft.presetIndex, customText });
+        await roomAction('submit', {
+          cardId: draft.cardId,
+          presetIndex: customText ? null : draft.presetIndex,
+          customText,
+          useTrickUid: draft.useTrickUid || null,
+        });
+        draft.useTrickUid = null;
         playTone(740, 0.09, 'triangle');
         showToast('提案已秘密送出！', '✅');
       } catch (err) { showToast(err.message, '⚠️'); }
@@ -3039,6 +3513,7 @@
             <div class="prop-quote">「${esc(pr.card.text)}」</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
               ${pr.card.tags.map(tagHtml).join('')}
+              ${pr.usedTrick ? `<span class="badge badge-amber">${esc(pr.usedTrick.emoji)} ${esc(pr.usedTrick.name)}</span>` : ''}
               ${pr.isAuto ? '<span class="badge badge-soft">小幫手代選</span>' : ''}
             </div>
             <div class="prop-action">${esc(pr.actionText)}</div>

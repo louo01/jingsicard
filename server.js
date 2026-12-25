@@ -11,6 +11,8 @@ const {
   SCENARIO_MODES,
   APHORISM_CARDS,
   DILEMMA_CARDS,
+  TRICK_CARDS,
+  TRICK_DECK_COPIES,
   REACTION_STICKERS,
   AWARD_TITLES,
 } = require('./data');
@@ -130,8 +132,9 @@ function defaultSettings() {
     targetScore: 7,        // 5 | 7 | 10
     draftSeconds: 60,      // 0 (不限) | 45 | 60 | 90
     discussSeconds: 90,    // 0 (不限) | 60 | 90 | 120
-    level: 'all',          // 'all' | 'junior' | 'senior'
+    level: 'all',          // 'all' | 'elementary' | 'secondary' | 'family' | 'general'
     awardStyle: 'warm',    // 'warm' | 'fun'
+    tricksEnabled: true,   // true (刺激錦囊版) | false (經典純淨版)
     betChargesInit: 2,     // 每人每局共鳴押寶券
   };
 }
@@ -165,8 +168,9 @@ function createRoom(hostName, avatar, level) {
     finishingCycle: false,
     dilemmaDeck: [],
     aphorismDeck: [],
+    trickDeck: [],
     currentDilemma: null,
-    proposals: [], // { id, authorId, card, actionText, presetStyle, presetTag, isCustom, bets: [], warmths: [] }
+    proposals: [], // { id, authorId, card, actionText, presetStyle, presetTag, isCustom, usedTrick, bets: [], warmths: [] }
     chosenProposalId: null,
     chosenStickerId: null,
     roundLog: [],
@@ -193,6 +197,8 @@ function makePlayer({ id, token, name, avatar, isBot }) {
     connected: isBot ? true : false,
     score: 0,
     hand: [],
+    tricks: [],
+    pendingPeek: null,
     betCharges: 2,
     streak: 0,         // 獲選連勝
     betStreak: 0,      // 押寶連勝
@@ -203,6 +209,7 @@ function makePlayer({ id, token, name, avatar, isBot }) {
     warmthGiven: 0,
     warmthReceived: 0,
     lastDrawnCardId: null,
+    lastDrawnCardIds: [],
     submitted: false,
     roundBetUsed: false,
     roundWarmthUsed: false,
@@ -229,6 +236,23 @@ function emitToast(room, text, icon = '✨') {
   room.toastBroadcast = { id: randomId(4), icon, text };
 }
 
+function buildTrickDeck() {
+  const deck = [];
+  for (let i = 0; i < TRICK_DECK_COPIES; i++) {
+    TRICK_CARDS.forEach(t => {
+      deck.push({ ...t, uid: `tr_${t.id}_${i}_${randomId(3)}` });
+    });
+  }
+  return shuffle(deck);
+}
+
+function drawTrick(room) {
+  if (!room.trickDeck || room.trickDeck.length === 0) {
+    room.trickDeck = buildTrickDeck();
+  }
+  return room.trickDeck.pop();
+}
+
 function drawAphorism(room) {
   if (room.aphorismDeck.length === 0) {
     room.aphorismDeck = shuffle(APHORISM_CARDS);
@@ -250,6 +274,7 @@ function startGame(room) {
   clearTimers(room);
   room.dilemmaDeck = buildDilemmaDeck(room.settings.level);
   room.aphorismDeck = shuffle(APHORISM_CARDS);
+  room.trickDeck = room.settings.tricksEnabled ? buildTrickDeck() : [];
   room.round = 1;
   room.hostIndex = 0;
   room.finishingCycle = false;
@@ -262,6 +287,8 @@ function startGame(room) {
   room.players.forEach(p => {
     p.score = 0;
     p.hand = Array.from({ length: HAND_SIZE }, () => drawAphorism(room));
+    p.tricks = room.settings.tricksEnabled ? [drawTrick(room)] : [];
+    p.pendingPeek = null;
     p.betCharges = room.settings.betChargesInit;
     p.streak = 0;
     p.betStreak = 0;
@@ -272,6 +299,7 @@ function startGame(room) {
     p.warmthGiven = 0;
     p.warmthReceived = 0;
     p.lastDrawnCardId = null;
+    p.lastDrawnCardIds = [];
     p.submitted = false;
     p.roundBetUsed = false;
     p.roundWarmthUsed = false;
@@ -339,11 +367,91 @@ function goToStageB(room) {
   scheduleBotSubmissions(room);
 }
 
-function submitPlayerProposal(room, player, { cardId, presetIndex, customText }, isAuto = false) {
+function useMulliganTrick(room, player, { trickUid, cardIds }) {
+  if (!room.settings.tricksEnabled) return { ok: false, error: '目前為經典純淨版，未啟用錦囊卡' };
+  if (room.phase !== 'stage-b') return { ok: false, error: '只能在出招階段使用錦囊卡喔！' };
+  if (player.id === currentHost(room).id) return { ok: false, error: '當事人本回合不用換牌喔' };
+  if (player.submitted) return { ok: false, error: '你已經送出提案囉！' };
+  if (player.pendingPeek) return { ok: false, error: '請先完成眼前的三選一錦囊喔！' };
+
+  const trIdx = (player.tricks || []).findIndex(t => t.uid === trickUid && t.id === 'mulligan');
+  if (trIdx === -1) return { ok: false, error: '你沒有【心念轉折】錦囊卡' };
+
+  const uniqIds = Array.isArray(cardIds) ? [...new Set(cardIds.map(Number))] : [];
+  if (!uniqIds.length) return { ok: false, error: '請至少勾選 1 張要換掉的手牌' };
+  if (uniqIds.length > player.hand.length) return { ok: false, error: '選取張數超過目前手牌' };
+  const valid = uniqIds.every(id => player.hand.some(c => c.id === id));
+  if (!valid) return { ok: false, error: '找不到選取的手牌，請重新操作' };
+
+  player.tricks.splice(trIdx, 1);
+  const removed = [];
+  player.hand = player.hand.filter(c => {
+    if (uniqIds.includes(c.id)) { removed.push(c); return false; }
+    return true;
+  });
+  // 放回牌堆底，並從頂端抽出等量新牌
+  room.aphorismDeck.unshift(...shuffle(removed));
+  const drawn = [];
+  for (let i = 0; i < removed.length; i++) {
+    const nc = drawAphorism(room);
+    player.hand.push(nc);
+    drawn.push(nc.id);
+  }
+  player.lastDrawnCardId = drawn[drawn.length - 1] || null;
+  player.lastDrawnCardIds = drawn;
+
+  touch(room);
+  broadcastRoom(room);
+  return { ok: true, drawnIds: drawn };
+}
+
+function startPeek3Trick(room, player, { trickUid }) {
+  if (!room.settings.tricksEnabled) return { ok: false, error: '目前為經典純淨版，未啟用錦囊卡' };
+  if (room.phase !== 'stage-b') return { ok: false, error: '只能在出招階段使用錦囊卡喔！' };
+  if (player.id === currentHost(room).id) return { ok: false, error: '當事人本回合不用抽牌喔' };
+  if (player.submitted) return { ok: false, error: '你已經送出提案囉！' };
+  if (player.pendingPeek) return { ok: false, error: '你已經有打開的三選一錦囊囉！' };
+
+  const trIdx = (player.tricks || []).findIndex(t => t.uid === trickUid && t.id === 'peek3');
+  if (trIdx === -1) return { ok: false, error: '你沒有【三選一錦囊】卡' };
+
+  player.tricks.splice(trIdx, 1);
+  player.pendingPeek = [drawAphorism(room), drawAphorism(room), drawAphorism(room)];
+
+  touch(room);
+  broadcastRoom(room);
+  return { ok: true };
+}
+
+function pickPeek3Card(room, player, { cardId }) {
+  if (room.phase !== 'stage-b') return { ok: false, error: '目前不在出招階段' };
+  if (!player.pendingPeek || !player.pendingPeek.length) return { ok: false, error: '目前沒有待選擇的三選一錦囊' };
+
+  const targetId = Number(cardId);
+  const idx = player.pendingPeek.findIndex(c => c.id === targetId);
+  if (idx === -1) return { ok: false, error: '找不到這張牌，請重新點選' };
+
+  const [picked] = player.pendingPeek.splice(idx, 1);
+  player.hand.push(picked);
+  // 其餘 2 張洗回牌庫
+  room.aphorismDeck = shuffle([...room.aphorismDeck, ...player.pendingPeek]);
+  player.pendingPeek = null;
+  player.lastDrawnCardId = picked.id;
+  player.lastDrawnCardIds = [];
+
+  touch(room);
+  broadcastRoom(room);
+  return { ok: true, pickedCardId: picked.id };
+}
+
+function submitPlayerProposal(room, player, { cardId, presetIndex, customText, useTrickUid }, isAuto = false) {
   if (room.phase !== 'stage-b') return { ok: false, error: '目前不是出招階段' };
   const host = currentHost(room);
   if (player.id === host.id) return { ok: false, error: '當事人本回合負責聆聽與選擇喔！' };
   if (player.submitted) return { ok: false, error: '你已經送出本回合提案囉！' };
+  if (player.pendingPeek && player.pendingPeek.length && !isAuto) {
+    return { ok: false, error: '請先完成眼前的【三選一錦囊】喔！' };
+  }
 
   const cardIdx = player.hand.findIndex(c => c.id === Number(cardId));
   if (cardIdx === -1) return { ok: false, error: '找不到這張手牌，請重新點選' };
@@ -362,15 +470,36 @@ function submitPlayerProposal(room, player, { cardId, presetIndex, customText },
     return { ok: false, error: '請先點選 1 個具體做法，或在文字欄寫下你的建議喔！' };
   }
 
+  // 若有暗中使用【信心加倍】或【餘韻留存】
+  let usedTrick = null;
+  if (useTrickUid && room.settings.tricksEnabled && !isAuto) {
+    const trIdx = (player.tricks || []).findIndex(t => t.uid === useTrickUid && (t.id === 'double' || t.id === 'keep'));
+    if (trIdx === -1) return { ok: false, error: '找不到這張可搭配出招的錦囊卡' };
+    const [tr] = player.tricks.splice(trIdx, 1);
+    usedTrick = { id: tr.id, name: tr.name, emoji: tr.emoji };
+  }
+
   const finalAction = cleanCustom || preset.text;
   const presetTag = preset ? preset.tag : null;
   const presetStyle = cleanCustom ? '自訂心意' : preset.style;
 
-  // 從手牌移除並隨機抽 1 張新牌
-  const newCard = drawAphorism(room);
-  player.hand.splice(cardIdx, 1);
-  player.hand.push(newCard);
-  player.lastDrawnCardId = newCard.id;
+  if (usedTrick && usedTrick.id === 'keep') {
+    // 餘韻留存：這張靜思語留在手中，不補抽新牌
+    player.lastDrawnCardId = null;
+    player.lastDrawnCardIds = [];
+  } else {
+    player.hand.splice(cardIdx, 1);
+    if (player.hand.length < HAND_SIZE) {
+      const newCard = drawAphorism(room);
+      player.hand.push(newCard);
+      player.lastDrawnCardId = newCard.id;
+      player.lastDrawnCardIds = [newCard.id];
+    } else {
+      // 因三選一錦囊手牌原本為 6 張，出牌後自然回到 5 張
+      player.lastDrawnCardId = null;
+      player.lastDrawnCardIds = [];
+    }
+  }
   player.submitted = true;
 
   room.proposals.push({
@@ -382,6 +511,7 @@ function submitPlayerProposal(room, player, { cardId, presetIndex, customText },
     presetTag,
     isCustom: Boolean(cleanCustom),
     isAuto,
+    usedTrick,
     bets: [],
     warmths: [],
   });
@@ -402,10 +532,13 @@ function autoCompleteMissingProposals(room) {
   const host = currentHost(room);
   const pending = room.players.filter(p => p.id !== host.id && !p.submitted);
   pending.forEach(p => {
+    if (p.pendingPeek && p.pendingPeek.length) {
+      room.aphorismDeck = shuffle([...room.aphorismDeck, ...p.pendingPeek]);
+      p.pendingPeek = null;
+    }
     if (!p.hand.length) p.hand.push(drawAphorism(room));
     const card = p.hand[0];
-    const matchIdx = room.currentDilemma.presets.findIndex(pr => card.tags.includes(pr.tag));
-    const presetIdx = matchIdx >= 0 ? matchIdx : Math.floor(Math.random() * room.currentDilemma.presets.length);
+    const presetIdx = Math.floor(Math.random() * room.currentDilemma.presets.length);
     submitPlayerProposal(room, p, { cardId: card.id, presetIndex: presetIdx, customText: '' }, true);
   });
   if (room.phase === 'stage-b') enterStageBReady(room);
@@ -445,10 +578,18 @@ function scheduleBotSubmissions(room) {
     const delay = 1400 + i * 900 + Math.floor(Math.random() * 700);
     const t = setTimeout(() => {
       if (room.phase !== 'stage-b' || bot.submitted) return;
-      // AI 自然隨機挑選心法卡與做法
+      // AI 自然隨機挑選心法卡與做法（若持有信心加倍／餘韻留存則有機會暗中使用）
       const chosenCard = bot.hand[Math.floor(Math.random() * bot.hand.length)];
       const chosenPresetIdx = Math.floor(Math.random() * room.currentDilemma.presets.length);
-      submitPlayerProposal(room, bot, { cardId: chosenCard.id, presetIndex: chosenPresetIdx, customText: '' }, false);
+      const submitTrick = (room.settings.tricksEnabled && Math.random() < 0.45)
+        ? (bot.tricks || []).find(t => t.id === 'double' || t.id === 'keep')
+        : null;
+      submitPlayerProposal(room, bot, {
+        cardId: chosenCard.id,
+        presetIndex: chosenPresetIdx,
+        customText: '',
+        useTrickUid: submitTrick ? submitTrick.uid : null,
+      }, false);
     }, delay);
     room.botTimers.push(t);
   });
@@ -587,7 +728,7 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     }
   });
 
-  // 2. 獲選作者基本分 +2
+  // 2. 獲選作者基本分 +2（若暗中使用【信心加倍】，再額外 +2 成總計 +4！）
   author.score += 2;
   author.wins += 1;
   logs.push({
@@ -598,6 +739,18 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     points: 2,
     text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +2 分！`,
   });
+
+  if (chosen.usedTrick && chosen.usedTrick.id === 'double') {
+    author.score += 2;
+    logs.push({
+      type: 'trick-double',
+      icon: '🌟',
+      playerId: author.id,
+      playerName: author.name,
+      points: 2,
+      text: `${author.name} 暗中使用【信心加倍】成功翻倍，額外 +2 分（共 +4 分）！`,
+    });
+  }
 
   // 3. 連勝火花（2 連勝以上額外 +1）
   if (author.streak >= 2) {
@@ -786,6 +939,7 @@ function buildClientView(room, viewerId, isSpectator) {
         presetTag: pr.presetTag,
         isCustom: pr.isCustom,
         isAuto: pr.isAuto,
+        usedTrick: pr.usedTrick || null,
         authorId: pr.authorId,
         authorName: author ? author.name : '夥伴',
         authorAvatar: author ? author.avatar : '🙂',
@@ -817,6 +971,7 @@ function buildClientView(room, viewerId, isSpectator) {
     timerPaused: room.pausedTimerRemaining !== null,
     dilemmaRemaining: room.dilemmaDeck.length,
     aphorismRemaining: room.aphorismDeck.length,
+    trickRemaining: (room.trickDeck || []).length,
     currentDilemma: room.currentDilemma,
     players: publicPlayers,
     submittedCount,
@@ -843,6 +998,9 @@ function buildClientView(room, viewerId, isSpectator) {
           warmthTokens: viewer.warmthTokens,
           submitted: viewer.submitted,
           lastDrawnCardId: viewer.lastDrawnCardId || null,
+          lastDrawnCardIds: viewer.lastDrawnCardIds || [],
+          tricks: room.settings.tricksEnabled ? (viewer.tricks || []) : [],
+          pendingPeek: room.settings.tricksEnabled ? (viewer.pendingPeek || null) : null,
           hand: viewer.hand,
         }
       : {
@@ -963,6 +1121,7 @@ const server = http.createServer(async (req, res) => {
         dilemmaCount: DILEMMA_CARDS.length,
         tags: TAGS,
         scenarioModes: SCENARIO_MODES,
+        trickCards: TRICK_CARDS,
         reactionStickers: REACTION_STICKERS,
         awardTitles: AWARD_TITLES,
         avatars: AVATARS,
@@ -1138,6 +1297,7 @@ const server = http.createServer(async (req, res) => {
         if ([0, 45, 60, 90].includes(Number(body.draftSeconds))) s.draftSeconds = Number(body.draftSeconds);
         if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);
         if (body.level !== undefined) s.level = normalizeLevel(body.level);
+        if (typeof body.tricksEnabled === 'boolean') s.tricksEnabled = body.tricksEnabled;
         if (['warm', 'fun'].includes(body.awardStyle)) s.awardStyle = body.awardStyle;
         if ([2, 3].includes(Number(body.betChargesInit))) s.betChargesInit = Number(body.betChargesInit);
         touch(room);
@@ -1214,6 +1374,20 @@ const server = http.createServer(async (req, res) => {
       // 3h. 提交提案
       if (req.method === 'POST' && action === 'submit') {
         const result = submitPlayerProposal(room, player, body, false);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+
+      // 3h-1. 錦囊卡操作：心念轉折 / 三選一錦囊
+      if (req.method === 'POST' && action === 'trick-mulligan') {
+        const result = useMulliganTrick(room, player, body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      if (req.method === 'POST' && action === 'trick-peek-start') {
+        const result = startPeek3Trick(room, player, body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      if (req.method === 'POST' && action === 'trick-peek-pick') {
+        const result = pickPeek3Card(room, player, body);
         return sendJson(res, result.ok ? 200 : 400, result);
       }
 

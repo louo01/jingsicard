@@ -59,6 +59,7 @@
       discussSeconds: 90,
       level: 'all',
       awardStyle: 'warm',
+      tricksEnabled: true,
       betChargesInit: 2,
     };
   }
@@ -71,6 +72,8 @@
       lastSeenAt: Date.now(),
       score: 0,
       hand: [],
+      tricks: [],
+      pendingPeek: null,
       betCharges: 2,
       streak: 0,
       betStreak: 0,
@@ -81,11 +84,31 @@
       warmthGiven: 0,
       warmthReceived: 0,
       lastDrawnCardId: null,
+      lastDrawnCardIds: [],
       submitted: false,
       roundBetUsed: false,
       roundWarmthUsed: false,
       hostCount: 0,
     };
+  }
+
+  function buildTrickDeck() {
+    const { TRICK_CARDS, TRICK_DECK_COPIES } = getData();
+    const copies = TRICK_DECK_COPIES || 4;
+    const deck = [];
+    for (let i = 0; i < copies; i++) {
+      TRICK_CARDS.forEach(t => {
+        deck.push({ ...t, uid: `tr_${t.id}_${i}_${randomHex(6)}` });
+      });
+    }
+    return shuffle(deck);
+  }
+
+  function drawTrick(room) {
+    if (!room.trickDeck || room.trickDeck.length === 0) {
+      room.trickDeck = buildTrickDeck();
+    }
+    return room.trickDeck.pop();
   }
 
   function drawAphorism(room) {
@@ -148,6 +171,7 @@
   function startGame(room) {
     room.dilemmaDeck = buildDilemmaDeck(room.settings.level);
     room.aphorismDeck = shuffle(getData().APHORISM_CARDS);
+    room.trickDeck = room.settings.tricksEnabled ? buildTrickDeck() : [];
     room.round = 1;
     room.hostIndex = 0;
     room.finishingCycle = false;
@@ -158,6 +182,8 @@
     room.players.forEach(p => {
       p.score = 0;
       p.hand = Array.from({ length: HAND_SIZE }, () => drawAphorism(room));
+      p.tricks = room.settings.tricksEnabled ? [drawTrick(room)] : [];
+      p.pendingPeek = null;
       p.betCharges = room.settings.betChargesInit;
       p.streak = 0;
       p.betStreak = 0;
@@ -168,6 +194,7 @@
       p.warmthGiven = 0;
       p.warmthReceived = 0;
       p.lastDrawnCardId = null;
+      p.lastDrawnCardIds = [];
       p.submitted = false;
       p.roundBetUsed = false;
       p.roundWarmthUsed = false;
@@ -176,11 +203,81 @@
     startRound(room);
   }
 
-  function submitProposal(room, player, { cardId, presetIndex, customText }, isAuto = false) {
+  function useMulliganTrick(room, player, { trickUid, cardIds }) {
+    if (!room.settings.tricksEnabled) return { ok: false, error: '目前為經典純淨版，未啟用錦囊卡' };
+    if (room.phase !== 'stage-b') return { ok: false, error: '只能在出招階段使用錦囊卡喔！' };
+    if (player.id === currentHost(room).id) return { ok: false, error: '當事人本回合不用換牌喔' };
+    if (player.submitted) return { ok: false, error: '你已經送出提案囉！' };
+    if (player.pendingPeek) return { ok: false, error: '請先完成眼前的三選一錦囊喔！' };
+
+    const trIdx = (player.tricks || []).findIndex(t => t.uid === trickUid && t.id === 'mulligan');
+    if (trIdx === -1) return { ok: false, error: '你沒有【心念轉折】錦囊卡' };
+
+    const uniqIds = Array.isArray(cardIds) ? [...new Set(cardIds.map(Number))] : [];
+    if (!uniqIds.length) return { ok: false, error: '請至少勾選 1 張要換掉的手牌' };
+    if (uniqIds.length > player.hand.length) return { ok: false, error: '選取張數超過目前手牌' };
+    if (!uniqIds.every(id => player.hand.some(c => c.id === id))) {
+      return { ok: false, error: '找不到選取的手牌，請重新操作' };
+    }
+
+    player.tricks.splice(trIdx, 1);
+    const removed = [];
+    player.hand = player.hand.filter(c => {
+      if (uniqIds.includes(c.id)) { removed.push(c); return false; }
+      return true;
+    });
+    room.aphorismDeck.unshift(...shuffle(removed));
+    const drawn = [];
+    for (let i = 0; i < removed.length; i++) {
+      const nc = drawAphorism(room);
+      player.hand.push(nc);
+      drawn.push(nc.id);
+    }
+    player.lastDrawnCardId = drawn[drawn.length - 1] || null;
+    player.lastDrawnCardIds = drawn;
+    return { ok: true, drawnIds: drawn };
+  }
+
+  function startPeek3Trick(room, player, { trickUid }) {
+    if (!room.settings.tricksEnabled) return { ok: false, error: '目前為經典純淨版，未啟用錦囊卡' };
+    if (room.phase !== 'stage-b') return { ok: false, error: '只能在出招階段使用錦囊卡喔！' };
+    if (player.id === currentHost(room).id) return { ok: false, error: '當事人本回合不用抽牌喔' };
+    if (player.submitted) return { ok: false, error: '你已經送出提案囉！' };
+    if (player.pendingPeek) return { ok: false, error: '你已經有打開的三選一錦囊囉！' };
+
+    const trIdx = (player.tricks || []).findIndex(t => t.uid === trickUid && t.id === 'peek3');
+    if (trIdx === -1) return { ok: false, error: '你沒有【三選一錦囊】卡' };
+
+    player.tricks.splice(trIdx, 1);
+    player.pendingPeek = [drawAphorism(room), drawAphorism(room), drawAphorism(room)];
+    return { ok: true };
+  }
+
+  function pickPeek3Card(room, player, { cardId }) {
+    if (room.phase !== 'stage-b') return { ok: false, error: '目前不在出招階段' };
+    if (!player.pendingPeek || !player.pendingPeek.length) return { ok: false, error: '目前沒有待選擇的三選一錦囊' };
+
+    const targetId = Number(cardId);
+    const idx = player.pendingPeek.findIndex(c => c.id === targetId);
+    if (idx === -1) return { ok: false, error: '找不到這張牌，請重新點選' };
+
+    const [picked] = player.pendingPeek.splice(idx, 1);
+    player.hand.push(picked);
+    room.aphorismDeck = shuffle([...room.aphorismDeck, ...player.pendingPeek]);
+    player.pendingPeek = null;
+    player.lastDrawnCardId = picked.id;
+    player.lastDrawnCardIds = [];
+    return { ok: true, pickedCardId: picked.id };
+  }
+
+  function submitProposal(room, player, { cardId, presetIndex, customText, useTrickUid }, isAuto = false) {
     if (room.phase !== 'stage-b') return { ok: false, error: '目前不是出招階段' };
     const host = currentHost(room);
     if (player.id === host.id) return { ok: false, error: '當事人本回合負責聆聽與選擇喔！' };
     if (player.submitted) return { ok: false, error: '你已經送出本回合提案囉！' };
+    if (player.pendingPeek && player.pendingPeek.length && !isAuto) {
+      return { ok: false, error: '請先完成眼前的【三選一錦囊】喔！' };
+    }
 
     const cardIdx = player.hand.findIndex(c => c.id === Number(cardId));
     if (cardIdx === -1) return { ok: false, error: '找不到這張手牌，請重新點選' };
@@ -198,14 +295,33 @@
       return { ok: false, error: '請先點選 1 個具體做法，或在文字欄寫下你的建議喔！' };
     }
 
+    let usedTrick = null;
+    if (useTrickUid && room.settings.tricksEnabled && !isAuto) {
+      const trIdx = (player.tricks || []).findIndex(t => t.uid === useTrickUid && (t.id === 'double' || t.id === 'keep'));
+      if (trIdx === -1) return { ok: false, error: '找不到這張可搭配出招的錦囊卡' };
+      const [tr] = player.tricks.splice(trIdx, 1);
+      usedTrick = { id: tr.id, name: tr.name, emoji: tr.emoji };
+    }
+
     const finalAction = cleanCustom || preset.text;
     const presetTag = preset ? preset.tag : null;
     const presetStyle = cleanCustom ? '自訂心意' : preset.style;
 
-    const newCard = drawAphorism(room);
-    player.hand.splice(cardIdx, 1);
-    player.hand.push(newCard);
-    player.lastDrawnCardId = newCard.id;
+    if (usedTrick && usedTrick.id === 'keep') {
+      player.lastDrawnCardId = null;
+      player.lastDrawnCardIds = [];
+    } else {
+      player.hand.splice(cardIdx, 1);
+      if (player.hand.length < HAND_SIZE) {
+        const newCard = drawAphorism(room);
+        player.hand.push(newCard);
+        player.lastDrawnCardId = newCard.id;
+        player.lastDrawnCardIds = [newCard.id];
+      } else {
+        player.lastDrawnCardId = null;
+        player.lastDrawnCardIds = [];
+      }
+    }
     player.submitted = true;
 
     room.proposals.push({
@@ -217,6 +333,7 @@
       presetTag,
       isCustom: Boolean(cleanCustom),
       isAuto,
+      usedTrick,
       bets: [],
       warmths: [],
     });
@@ -235,10 +352,13 @@
     const host = currentHost(room);
     const pending = room.players.filter(p => p.id !== host.id && !p.submitted);
     pending.forEach(p => {
+      if (p.pendingPeek && p.pendingPeek.length) {
+        room.aphorismDeck = shuffle([...room.aphorismDeck, ...p.pendingPeek]);
+        p.pendingPeek = null;
+      }
       if (!p.hand.length) p.hand.push(drawAphorism(room));
       const card = p.hand[0];
-      const matchIdx = room.currentDilemma.presets.findIndex(pr => card.tags.includes(pr.tag));
-      const presetIdx = matchIdx >= 0 ? matchIdx : Math.floor(Math.random() * room.currentDilemma.presets.length);
+      const presetIdx = Math.floor(Math.random() * room.currentDilemma.presets.length);
       submitProposal(room, p, { cardId: card.id, presetIndex: presetIdx, customText: '' }, true);
     });
     if (room.phase === 'stage-b') {
@@ -319,6 +439,14 @@
       type: 'win', icon: '👑', playerId: author.id, playerName: author.name, points: 2,
       text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +2 分！`,
     });
+
+    if (chosen.usedTrick && chosen.usedTrick.id === 'double') {
+      author.score += 2;
+      logs.push({
+        type: 'trick-double', icon: '🌟', playerId: author.id, playerName: author.name, points: 2,
+        text: `${author.name} 暗中使用【信心加倍】成功翻倍，額外 +2 分（共 +4 分）！`,
+      });
+    }
 
     if (author.streak >= 2) {
       author.score += 1;
@@ -464,6 +592,7 @@
           id: pr.id, label: `提案 ${String.fromCharCode(65 + idx)}`,
           card: pr.card, actionText: pr.actionText, presetStyle: pr.presetStyle,
           presetTag: pr.presetTag, isCustom: pr.isCustom, isAuto: pr.isAuto,
+          usedTrick: pr.usedTrick || null,
           authorId: pr.authorId,
           authorName: author ? author.name : '夥伴',
           authorAvatar: author ? author.avatar : '🙂',
@@ -484,6 +613,7 @@
       timerPaused: room.pausedTimerRemaining !== null,
       dilemmaRemaining: (room.dilemmaDeck || []).length,
       aphorismRemaining: (room.aphorismDeck || []).length,
+      trickRemaining: (room.trickDeck || []).length,
       currentDilemma: room.currentDilemma,
       players: publicPlayers,
       submittedCount, totalSubmitters: submitters.length,
@@ -502,6 +632,9 @@
             roundBetUsed: viewer.roundBetUsed, roundWarmthUsed: viewer.roundWarmthUsed,
             warmthTokens: viewer.warmthTokens, submitted: viewer.submitted,
             lastDrawnCardId: viewer.lastDrawnCardId || null,
+            lastDrawnCardIds: viewer.lastDrawnCardIds || [],
+            tricks: room.settings.tricksEnabled ? (viewer.tricks || []) : [],
+            pendingPeek: room.settings.tricksEnabled ? (viewer.pendingPeek || null) : null,
             hand: viewer.hand,
           }
         : { id: null, isOwner: false, isHost: false, isSpectator: Boolean(isSpectator) },
@@ -657,13 +790,17 @@
                 const h = currentHost(r);
                 const bot = r.players.find(p => p.isBot && p.id !== h.id && !p.submitted);
                 if (!bot) return { ok: true, skipWrite: true };
-                let card = bot.hand[Math.floor(Math.random() * bot.hand.length)];
-                let pIdx = Math.floor(Math.random() * r.currentDilemma.presets.length);
-                for (const c of shuffle(bot.hand)) {
-                  const idx = r.currentDilemma.presets.findIndex(pr => c.tags.includes(pr.tag));
-                  if (idx >= 0) { card = c; pIdx = idx; break; }
-                }
-                return submitProposal(r, bot, { cardId: card.id, presetIndex: pIdx, customText: '' }, false);
+                const botCard = bot.hand[Math.floor(Math.random() * bot.hand.length)];
+                const botPresetIdx = Math.floor(Math.random() * r.currentDilemma.presets.length);
+                const submitTrick = (r.settings.tricksEnabled && Math.random() < 0.45)
+                  ? (bot.tricks || []).find(t => t.id === 'double' || t.id === 'keep')
+                  : null;
+                return submitProposal(r, bot, {
+                  cardId: botCard.id,
+                  presetIndex: botPresetIdx,
+                  customText: '',
+                  useTrickUid: submitTrick ? submitTrick.uid : null,
+                }, false);
               });
             } catch (_e) {}
           }, 1200);
@@ -750,6 +887,7 @@
           finishingCycle: false,
           dilemmaDeck: [],
           aphorismDeck: [],
+          trickDeck: [],
           currentDilemma: null,
           proposals: [],
           chosenProposalId: null,
@@ -838,6 +976,7 @@
             if ([0, 45, 60, 90].includes(Number(body.draftSeconds))) s.draftSeconds = Number(body.draftSeconds);
             if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);
             if (body.level !== undefined) s.level = normalizeLevel(body.level);
+            if (typeof body.tricksEnabled === 'boolean') s.tricksEnabled = body.tricksEnabled;
             if (['warm', 'fun'].includes(body.awardStyle)) s.awardStyle = body.awardStyle;
             return { ok: true };
           }
@@ -884,6 +1023,12 @@
           }
           case 'submit':
             return submitProposal(room, player, body, false);
+          case 'trick-mulligan':
+            return useMulliganTrick(room, player, body);
+          case 'trick-peek-start':
+            return startPeek3Trick(room, player, body);
+          case 'trick-peek-pick':
+            return pickPeek3Card(room, player, body);
           case 'force-reveal': {
             if (room.phase !== 'stage-b') return { ok: false, error: '目前不在出招階段' };
             if (!isOwner) return { ok: false, error: '只有房主可以提早結束倒數' };

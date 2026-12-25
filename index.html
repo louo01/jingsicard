@@ -87,6 +87,8 @@
       min-height: 100vh;
       min-height: 100dvh;
       font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.6;
       color: var(--ink);
       background-color: var(--bg-ivory);
       background-image:
@@ -219,7 +221,7 @@
       padding: 11px 20px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 13.5px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: 0.01em;
       box-shadow: 0 16px 32px -8px rgba(42, 35, 29, 0.32);
@@ -289,8 +291,8 @@
       background: var(--paper);
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 5px 12px 5px 9px;
-      font-size: 13px;
+      padding: 6px 13px 6px 10px;
+      font-size: 14px;
       font-weight: 700;
       box-shadow: 0 2px 8px -4px rgba(42, 35, 29, 0.12), inset 0 1px 0 #fff;
       transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.22s ease;
@@ -309,21 +311,21 @@
       background: var(--ink);
       color: var(--bg-ivory);
       border-radius: 999px;
-      min-width: 22px;
-      height: 20px;
+      min-width: 24px;
+      height: 22px;
       padding: 0 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
-    .pill-meta { font-size: 11px; color: var(--ink-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pill-meta { font-size: 12px; color: var(--ink-3); font-weight: 700; font-variant-numeric: tabular-nums; }
 
     /* ==================== 容器與卡片材質 ==================== */
     .container {
-      max-width: 1160px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 22px 16px max(56px, env(safe-area-inset-bottom));
     }
@@ -362,8 +364,8 @@
       align-items: center;
       gap: 5px;
       border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 12px;
+      padding: 5px 12px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.015em;
       border: 1px solid transparent;
@@ -380,9 +382,9 @@
     .tag-pill {
       display: inline-flex;
       align-items: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid transparent;
       white-space: nowrap;
@@ -398,7 +400,7 @@
       border: 1px solid transparent;
       border-radius: var(--r-md);
       padding: 12px 22px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.01em;
       min-height: 48px;
@@ -421,8 +423,8 @@
     .btn:hover:not(:disabled) { transform: translate3d(0, -1.5px, 0); }
     .btn:active:not(:disabled) { transform: translate3d(0, 1.5px, 0) scale(0.985); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none !important; }
-    .btn-sm { min-height: 36px; padding: 6px 14px; font-size: 12.5px; border-radius: 11px; font-weight: 700; }
-    .btn-lg { min-height: 54px; padding: 14px 30px; font-size: 16.5px; border-radius: 18px; }
+    .btn-sm { min-height: 38px; padding: 7px 14px; font-size: 13.5px; border-radius: 11px; font-weight: 700; }
+    .btn-lg { min-height: 56px; padding: 14px 30px; font-size: 17.5px; border-radius: 18px; }
     .btn-block { width: 100%; }
 
     .btn-amber {
@@ -485,7 +487,7 @@
       border: 1.5px solid var(--line-strong);
       background: var(--bg-ivory);
       color: var(--ink);
-      font-size: 15.5px;
+      font-size: 16.5px;
       font-weight: 600;
       outline: none;
       box-shadow: inset 0 2px 4px rgba(42, 35, 29, 0.04);
@@ -526,15 +528,15 @@
       background: var(--paper);
       color: var(--jade-deep);
       border: 1px solid var(--jade-border);
-      padding: 6px 16px;
+      padding: 7px 17px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 700;
       letter-spacing: 0.03em;
       box-shadow: 0 4px 16px -6px rgba(31, 110, 92, 0.18), inset 0 1px 0 #fff;
     }
     .hero h1 {
-      font-size: clamp(36px, 6.4vw, 58px);
+      font-size: clamp(38px, 6.4vw, 60px);
       font-weight: 900;
       margin: 16px 0 12px;
       letter-spacing: -0.025em;
@@ -542,10 +544,10 @@
       color: var(--ink);
     }
     .hero p {
-      font-size: clamp(14.5px, 2vw, 17px);
+      font-size: clamp(15.5px, 2vw, 18.5px);
       color: var(--ink-2);
       font-weight: 500;
-      max-width: 620px;
+      max-width: 660px;
       margin: 0 auto;
       line-height: 1.75;
     }
@@ -576,7 +578,7 @@
       border-radius: 12px;
       padding: 11px 10px;
       font-weight: 800;
-      font-size: 14.5px;
+      font-size: 15.5px;
       color: var(--ink-2);
       transition: all 0.22s var(--ease);
     }
@@ -588,11 +590,11 @@
 
     .field-label {
       display: block;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--ink-2);
       letter-spacing: 0.02em;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
     }
 
     .avatar-grid {
@@ -650,8 +652,8 @@
       border-color: var(--jade);
       box-shadow: 0 0 0 3px var(--jade-glow), 0 6px 14px -6px rgba(31, 110, 92, 0.26);
     }
-    .mode-card-btn .mc-top { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
-    .mode-card-btn .mc-sub { font-size: 11px; color: var(--ink-3); font-weight: 600; line-height: 1.35; }
+    .mode-card-btn .mc-top { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; }
+    .mode-card-btn .mc-sub { font-size: 12px; color: var(--ink-3); font-weight: 600; line-height: 1.4; }
     .mode-card-btn.selected .mc-top { color: var(--jade-deep); }
 
     .reconnect-banner {
@@ -690,6 +692,100 @@
       box-shadow: 0 3px 8px -4px rgba(42, 35, 29, 0.14);
     }
 
+    /* 遊戲說明書分頁 */
+    .manual-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .manual-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: rgba(42, 35, 29, 0.06);
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 16px;
+    }
+    .manual-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-2);
+      transition: all 0.2s var(--ease);
+    }
+    .manual-tab.active {
+      background: var(--paper-pure);
+      color: var(--ink);
+      box-shadow: 0 3px 10px -4px rgba(42, 35, 29, 0.18), inset 0 1px 0 #fff;
+    }
+    .manual-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(42, 35, 29, 0.07);
+    }
+    .manual-step:last-child { border-bottom: 0; padding-bottom: 0; }
+    .manual-step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 1px;
+      box-shadow: 0 4px 10px -4px rgba(42, 35, 29, 0.25);
+    }
+    .manual-step-badge.a { background: var(--terra); }
+    .manual-step-badge.b { background: var(--gold); }
+    .manual-step-badge.c { background: var(--jade); }
+    .manual-step-badge.d { background: var(--ink); }
+    .manual-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255, 253, 249, 0.78);
+      border: 1px solid var(--gold-border);
+      font-size: 13.5px;
+      line-height: 1.68;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .manual-score-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(42, 35, 29, 0.07);
+      font-size: 14.5px;
+      line-height: 1.58;
+    }
+    .manual-score-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .manual-pts {
+      flex-shrink: 0;
+      background: var(--jade-soft);
+      color: var(--jade-deep);
+      border: 1px solid var(--jade-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     /* ==================== 房間大廳 ==================== */
     .lobby-grid {
       display: grid;
@@ -719,9 +815,9 @@
       pointer-events: none;
     }
     .room-code-label {
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       color: var(--gold-deep);
       text-transform: uppercase;
     }
@@ -755,9 +851,9 @@
       transition: transform 0.2s var(--ease);
     }
     .roster-card:hover { transform: translate3d(0, -1px, 0); }
-    .roster-card .av { font-size: 26px; flex-shrink: 0; }
-    .roster-card .nm { font-size: 14px; font-weight: 800; line-height: 1.25; word-break: break-all; }
-    .roster-card .rl { font-size: 11px; color: var(--ink-3); font-weight: 700; margin-top: 2px; }
+    .roster-card .av { font-size: 28px; flex-shrink: 0; }
+    .roster-card .nm { font-size: 15.5px; font-weight: 800; line-height: 1.25; word-break: break-all; }
+    .roster-card .rl { font-size: 12.5px; color: var(--ink-3); font-weight: 700; margin-top: 2px; }
     .roster-remove {
       position: absolute;
       top: 7px;
@@ -776,7 +872,7 @@
     .roster-remove:hover { transform: scale(1.1); }
 
     .setting-row { display: grid; gap: 7px; margin-bottom: 15px; }
-    .setting-label { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+    .setting-label { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
     .seg-group { display: flex; flex-wrap: wrap; gap: 7px; }
     .seg-btn {
       flex: 1 1 auto;
@@ -785,8 +881,8 @@
       background: var(--bg-ivory);
       color: var(--ink-2);
       border-radius: 12px;
-      padding: 8px 11px;
-      font-size: 13px;
+      padding: 9px 12px;
+      font-size: 14px;
       font-weight: 700;
       transition: all 0.2s var(--ease);
     }
@@ -807,8 +903,8 @@
       background: var(--paper);
       border: 1.5px solid var(--line-strong);
       border-radius: 999px;
-      padding: 5px 13px;
-      font-size: 13px;
+      padding: 5px 14px;
+      font-size: 14px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       box-shadow: 0 2px 8px -4px rgba(42, 35, 29, 0.12);
@@ -826,15 +922,15 @@
       margin-bottom: 24px;
     }
     .stage-header h2 {
-      font-size: clamp(23px, 3.8vw, 32px);
+      font-size: clamp(24px, 4vw, 35px);
       font-weight: 900;
       margin: 12px 0 6px;
       letter-spacing: -0.02em;
-      line-height: 1.25;
+      line-height: 1.28;
     }
 
     .dilemma-card {
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
       background: var(--paper);
       border-radius: 32px;
@@ -855,24 +951,24 @@
       height: 6px;
       background: linear-gradient(90deg, var(--terra) 0%, var(--gold-light) 50%, var(--jade) 100%);
     }
-    .dilemma-body { padding: 28px 24px 30px; }
-    @media (min-width: 640px) { .dilemma-body { padding: 36px 40px 38px; } }
-    .dilemma-head { display: flex; gap: 18px; align-items: center; margin: 18px 0 20px; }
+    .dilemma-body { padding: 30px 24px 32px; }
+    @media (min-width: 640px) { .dilemma-body { padding: 40px 44px 42px; } }
+    .dilemma-head { display: flex; gap: 20px; align-items: center; margin: 20px 0 22px; }
     .dilemma-emoji {
-      width: 72px;
-      height: 72px;
+      width: 78px;
+      height: 78px;
       flex-shrink: 0;
-      border-radius: 22px;
+      border-radius: 24px;
       background: linear-gradient(145deg, var(--bg-ivory) 0%, var(--bg-sand) 100%);
       border: 1px solid var(--line);
-      font-size: 38px;
+      font-size: 42px;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 8px 18px -8px rgba(42, 35, 29, 0.18), inset 0 1px 0 #fff;
     }
     .dilemma-title {
-      font-size: clamp(21px, 3.4vw, 29px);
+      font-size: clamp(24px, 4vw, 34px);
       font-weight: 900;
       line-height: 1.32;
       letter-spacing: -0.015em;
@@ -882,13 +978,25 @@
       background: var(--bg-ivory);
       border: 1px solid var(--line);
       border-radius: var(--r-lg);
-      padding: 18px 22px;
-      font-size: clamp(15px, 2.1vw, 17.5px);
-      line-height: 1.8;
-      font-weight: 500;
+      padding: 22px 26px;
+      font-size: clamp(19px, 2.5vw, 23px);
+      line-height: 1.85;
+      letter-spacing: 0.01em;
+      font-weight: 600;
       color: var(--ink);
       margin: 0;
       box-shadow: inset 0 2px 5px rgba(42, 35, 29, 0.03);
+    }
+    .dilemma-hint-box {
+      margin-top: 20px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: clamp(15.5px, 1.9vw, 17.5px);
+      line-height: 1.65;
+      font-weight: 700;
+      color: var(--gold-deep);
     }
 
     .dilemma-mini {
@@ -897,13 +1005,16 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--terra-border);
       border-radius: var(--r-lg);
-      padding: 15px 18px;
+      padding: 18px 20px;
       display: flex;
-      gap: 14px;
+      gap: 16px;
       align-items: flex-start;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       box-shadow: var(--shadow-tray);
     }
+    .dilemma-mini-emoji { font-size: 36px; flex-shrink: 0; line-height: 1.1; }
+    .dilemma-mini-title { font-size: clamp(17.5px, 2.2vw, 21px); font-weight: 900; line-height: 1.35; color: var(--ink); }
+    .dilemma-mini-text { font-size: clamp(15.5px, 1.9vw, 17.5px); color: var(--ink-2); font-weight: 600; line-height: 1.72; margin-top: 4px; }
 
     /* ==================== 手牌與行動選項（厚卡紙質感） ==================== */
     .hand-grid {
@@ -965,22 +1076,22 @@
       pointer-events: none;
     }
     .hand-card-quote {
-      font-size: clamp(16px, 1.9vw, 18px);
+      font-size: clamp(18px, 2.1vw, 21px);
       font-weight: 800;
-      line-height: 1.6;
-      margin: 12px 0 10px;
+      line-height: 1.62;
+      margin: 12px 0 12px;
       color: var(--ink);
     }
     .hand-card-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: var(--ink-3);
       font-variant-numeric: tabular-nums;
-      padding-top: 8px;
+      padding-top: 9px;
       border-top: 1px solid rgba(42, 35, 29, 0.06);
     }
 
@@ -1064,7 +1175,7 @@
       align-items: center;
       justify-content: center;
       color: var(--gold-soft);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.04em;
       box-shadow: 0 10px 20px -8px rgba(21, 78, 65, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -1076,9 +1187,9 @@
       border-radius: 7px;
       border: 1px solid rgba(231, 190, 113, 0.5);
     }
-    .deck-count-num { font-size: 19px; font-weight: 900; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
-    .deck-hint-title { font-size: 15.5px; font-weight: 900; color: var(--ink); margin-bottom: 3px; }
-    .deck-hint-sub { font-size: 12.5px; font-weight: 600; color: var(--ink-2); line-height: 1.5; }
+    .deck-count-num { font-size: 20px; font-weight: 900; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+    .deck-hint-title { font-size: 17px; font-weight: 900; color: var(--ink); margin-bottom: 4px; }
+    .deck-hint-sub { font-size: 14px; font-weight: 600; color: var(--ink-2); line-height: 1.55; }
     .draw-deck-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     /* 蓋牌樣式（可點擊翻開） */
@@ -1141,8 +1252,8 @@
       z-index: 1;
     }
     .back-emblem span { transform: rotate(-45deg); font-size: 20px; }
-    .back-label { font-size: 14px; font-weight: 800; color: #fff; position: relative; z-index: 1; letter-spacing: 0.03em; }
-    .back-sub { font-size: 11.5px; font-weight: 600; color: var(--gold-light); position: relative; z-index: 1; }
+    .back-label { font-size: 15.5px; font-weight: 800; color: #fff; position: relative; z-index: 1; letter-spacing: 0.03em; }
+    .back-sub { font-size: 12.5px; font-weight: 600; color: var(--gold-light); position: relative; z-index: 1; }
 
     @keyframes cardFlipIn {
       0% { opacity: 0.4; transform: perspective(900px) rotateY(92deg) scale(0.94); }
@@ -1175,7 +1286,7 @@
       margin-bottom: 12px;
     }
     .trick-tray-title {
-      font-size: 14.5px;
+      font-size: 16px;
       font-weight: 900;
       color: var(--terra-deep);
       display: flex;
@@ -1256,8 +1367,8 @@
       justify-content: center;
       font-size: 22px;
     }
-    .trick-name { font-size: 15px; font-weight: 900; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .trick-desc { font-size: 12.5px; font-weight: 600; color: var(--ink-2); line-height: 1.5; margin-top: 3px; }
+    .trick-name { font-size: 16.5px; font-weight: 900; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .trick-desc { font-size: 14px; font-weight: 600; color: var(--ink-2); line-height: 1.58; margin-top: 4px; }
     .mulligan-list { display: flex; flex-direction: column; gap: 9px; margin: 14px 0; max-height: 48dvh; overflow-y: auto; }
     .mulligan-item {
       text-align: left;
@@ -1302,13 +1413,13 @@
     }
     .modal-box.wide { max-width: 780px; }
     .preset-num {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       flex-shrink: 0;
       background: var(--bg-sand);
       color: var(--ink-2);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -1318,7 +1429,7 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
     .preset-btn.selected .preset-num { background: var(--jade); color: #fff; }
-    .preset-text { font-size: 14.5px; font-weight: 600; line-height: 1.58; color: var(--ink); }
+    .preset-text { font-size: clamp(15.5px, 1.7vw, 17px); font-weight: 600; line-height: 1.62; color: var(--ink); }
     .preset-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 
     .starter-chip {
@@ -1326,8 +1437,8 @@
       background: var(--bg-ivory);
       color: var(--ink-2);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
+      padding: 6px 13px;
+      font-size: 13px;
       font-weight: 700;
       transition: all 0.18s var(--ease);
     }
@@ -1379,9 +1490,9 @@
       pointer-events: none;
     }
     .prop-quote {
-      font-size: clamp(16.5px, 1.9vw, 18.5px);
+      font-size: clamp(18.5px, 2.1vw, 21.5px);
       font-weight: 800;
-      line-height: 1.58;
+      line-height: 1.6;
       margin: 12px 0 12px;
       color: var(--ink);
     }
@@ -1389,10 +1500,10 @@
       background: var(--bg-ivory);
       border: 1px solid var(--line);
       border-radius: var(--r-md);
-      padding: 12px 14px;
-      font-size: 14.5px;
+      padding: 13px 15px;
+      font-size: clamp(15.5px, 1.7vw, 17px);
       font-weight: 600;
-      line-height: 1.58;
+      line-height: 1.62;
       color: var(--ink);
     }
     .prop-actions-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1416,9 +1527,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       background: var(--bg-ivory);
       border: 1px solid var(--line);
@@ -1630,33 +1741,99 @@
 
         <div style="display:flex;flex-direction:column;gap:18px;">
           <div class="card card-warm">
-            <h2 style="margin:0 0 14px;font-size:17.5px;font-weight:900;letter-spacing:-0.01em;">🏆 正向競技新亮點（無攻擊、不扣分）</h2>
-            <div style="font-size:14px;line-height:1.65;color:var(--ink);">
-              <div class="rule-item">
-                <span class="rule-icon">🃏</span>
-                <div><strong>公平隨機抽牌：</strong>開局 5 張與每回合補牌皆由牌堆蓋牌親手抽出，隨機透明！</div>
+            <div class="manual-head">
+              <h2 style="margin:0;font-size:18.5px;font-weight:900;letter-spacing:-0.01em;">📖 遊戲說明書</h2>
+              <span class="badge badge-soft num">3～8 人・無攻擊不扣分</span>
+            </div>
+
+            <div class="manual-tabs" role="tablist" aria-label="遊戲說明書分類">
+              <button type="button" class="manual-tab active" id="mtab-flow" onclick="switchManualTab('flow')">玩法流程</button>
+              <button type="button" class="manual-tab" id="mtab-score" onclick="switchManualTab('score')">計分與獎勵</button>
+              <button type="button" class="manual-tab" id="mtab-trick" onclick="switchManualTab('trick')">錦囊妙計</button>
+            </div>
+
+            <!-- 分頁 1：玩法流程 -->
+            <div id="mpanel-flow" style="font-size:14.5px;line-height:1.66;color:var(--ink);">
+              <div class="manual-step">
+                <span class="manual-step-badge a">A</span>
+                <div>
+                  <strong>抽出情境困境卡</strong><br />
+                  <span style="color:var(--ink-2);">每回合輪流 1 人當「當事人」，唸出情境與心情；不合適可換一張卡。</span>
+                </div>
               </div>
-              <div class="rule-item">
-                <span class="rule-icon">🔥</span>
-                <div><strong>連勝火花 +1 分：</strong>連續 2 回合以上被當事人選中，獲得自我突破連勝獎勵！</div>
+              <div class="manual-step">
+                <span class="manual-step-badge b">B</span>
+                <div>
+                  <strong>蓋牌抽牌＆秘密出招</strong><br />
+                  <span style="color:var(--ink-2);">開局親手翻開 5 張靜思語（每回合補抽 1 張），選 1 句心法＋1 個行動做法（也可自訂文字）。</span>
+                </div>
               </div>
-              <div class="rule-item">
-                <span class="rule-icon">🤝</span>
-                <div><strong>貼心共鳴（匿名押寶）：</strong>每局 2 張押寶券，押中當事人選擇 +1 分，連中 2 次再 +1 分！</div>
+              <div class="manual-step">
+                <span class="manual-step-badge c">C</span>
+                <div>
+                  <strong>匿名公開＆暖心互動</strong><br />
+                  <span style="color:var(--ink-2);">全員送出後系統匿名洗牌公開，大家可討論、用<strong>【貼心共鳴】</strong>押寶，或送<strong>【真心加溫】</strong>愛心！</span>
+                </div>
               </div>
-              <div class="rule-item">
-                <span class="rule-icon">❤️</span>
-                <div><strong>真心加溫（雙贏經濟）：</strong>每回合免費送 1 顆愛心！作者 +1 分（單回合上限 2），送出者得 1 枚暖心徽章，集滿 2 枚自動 +1 分！</div>
+              <div class="manual-step">
+                <span class="manual-step-badge d">D</span>
+                <div>
+                  <strong>當事人翻牌揭曉</strong><br />
+                  <span style="color:var(--ink-2);">當事人選出「聽了最舒服／最想試試看」的提案並贈送回饋貼紙，揭曉作者與得分！</span>
+                </div>
+              </div>
+              <div class="manual-note">
+                💡 <strong>小提醒：</strong>提供「國小校園／國中以上／家庭／一般大眾／全部混合」5 種題庫（100 句靜思語 × 100 題情境），單人也能到大廳按「＋AI 夥伴」試玩！
               </div>
             </div>
-          </div>
 
-          <div class="card card-glass">
-            <h3 style="margin:0 0 8px;font-size:15px;font-weight:800;">🌐 同區網與跨區域網路皆可連線</h3>
-            <p style="margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2);font-weight:500;">
-              支援教室同 Wi-Fi 的<strong>區網即時連線</strong>，也可一鍵切換 <strong>Supabase 跨網路連線</strong>，讓不同學校、家庭或 4G／5G 手機平板同時開玩！
-            </p>
-            <div id="home-lan-box" class="hidden" style="margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;font-weight:700;color:var(--jade-deep);word-break:break-all;"></div>
+            <!-- 分頁 2：計分與獎勵 -->
+            <div id="mpanel-score" class="hidden" style="color:var(--ink);">
+              <div class="manual-score-row">
+                <div><strong>👑 獲選提案</strong><br /><span style="color:var(--ink-2);font-size:12.5px;">你的提案被當事人選中並獲得感受貼紙。</span></div>
+                <span class="manual-pts">+2 分</span>
+              </div>
+              <div class="manual-score-row">
+                <div><strong>🔥 連勝火花</strong><br /><span style="color:var(--ink-2);font-size:12.5px;">連續 2 回合以上被選中，獲得突破連勝加分。</span></div>
+                <span class="manual-pts">+1 分</span>
+              </div>
+              <div class="manual-score-row">
+                <div><strong>🤝 貼心共鳴（匿名押寶）</strong><br /><span style="color:var(--ink-2);font-size:12.5px;">每人每局 2 張券（當事人與本人不可押自己）；連中 2 次再 +1 分！</span></div>
+                <span class="manual-pts">+1 分</span>
+              </div>
+              <div class="manual-score-row">
+                <div><strong>❤️ 真心加溫（雙贏設計）</strong><br /><span style="color:var(--ink-2);font-size:12.5px;">每回合免費送 1 顆愛心。作者 +1 分（單回合上限 2）；送出者得 1 枚徽章，集滿 2 枚換 +1 分！</span></div>
+                <span class="manual-pts">雙贏</span>
+              </div>
+              <div class="manual-note">
+                🏆 <strong>公平結算：</strong>無論輪數制或目標分制，都會確保每人當過一樣多次當事人；結束另頒發「智慧點燈獎、心電感應王、送暖小天使、最暖人心獎」（皆支援並列獲獎）與可列印金句回顧牆。
+              </div>
+            </div>
+
+            <!-- 分頁 3：錦囊妙計 -->
+            <div id="mpanel-trick" class="hidden" style="font-size:14.5px;line-height:1.65;color:var(--ink);">
+              <p style="margin:0 0 10px;color:var(--ink-2);font-size:14px;">
+                房主可在大廳自由切換<strong>「經典純淨版」</strong>或<strong>「刺激錦囊版」</strong>。啟用後，每人開局從錦囊牌堆<strong>蓋牌抽出 1 張</strong>：
+              </p>
+              <div class="rule-item">
+                <span class="rule-icon">🌟</span>
+                <div><strong>信心加倍（出招暗用）：</strong>若獲選，得分從 +2 翻倍為 <strong>+4 分</strong>（沒中不扣分，揭曉前完全保密）。</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-icon">🌪️</span>
+                <div><strong>心念轉折（選牌前用）：</strong>勾選 1～5 張手牌放回牌堆底，重新蓋牌抽出等量新牌。</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-icon">🔍</span>
+                <div><strong>三選一錦囊（選牌前用）：</strong>秘密抽出 3 張蓋牌翻開，挑 1 張加入手牌，另 2 張洗回牌庫。</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-icon">🪞</span>
+                <div><strong>餘韻留存（出招暗用）：</strong>本回合打出的靜思語保留在手上，下回合還能再出一次！</div>
+              </div>
+            </div>
+
+            <div id="home-lan-box" class="hidden" style="margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;font-weight:700;color:var(--jade-deep);word-break:break-all;"></div>
           </div>
         </div>
       </div>
@@ -1804,7 +1981,7 @@
             <h3 class="dilemma-title" id="sa-title"></h3>
           </div>
           <p class="dilemma-text" id="sa-text"></p>
-          <div style="margin-top:18px;background:var(--gold-soft);border:1px solid var(--gold-border);border-radius:16px;padding:12px 16px;font-size:13.5px;font-weight:700;color:var(--gold-deep);">
+          <div class="dilemma-hint-box">
             💡 思考引導：<span id="sa-hint"></span>
           </div>
         </div>
@@ -1826,13 +2003,13 @@
     <!-- ==================== 4. 階段 B：秘密出招 ==================== -->
     <section id="view-stage-b" class="hidden anim-pop">
       <div class="dilemma-mini">
-        <div style="font-size:30px;flex-shrink:0;" id="sb-emoji">😰</div>
+        <div class="dilemma-mini-emoji" id="sb-emoji">😰</div>
         <div style="min-width:0;flex:1;">
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;">
             <span class="badge badge-coral">當事人：<span id="sb-host-name"></span></span>
-            <strong style="font-size:14.5px;" id="sb-title"></strong>
+            <strong class="dilemma-mini-title" id="sb-title"></strong>
           </div>
-          <div style="font-size:13.5px;color:var(--ink-2);font-weight:500;line-height:1.58;" id="sb-text"></div>
+          <div class="dilemma-mini-text" id="sb-text"></div>
         </div>
       </div>
 
@@ -1885,11 +2062,11 @@
         <div id="trick-tray" class="trick-tray hidden"></div>
 
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-          <h2 style="margin:0;font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+          <h2 style="margin:0;font-size:19.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
             <span class="badge badge-amber">步驟 1</span>
             <span id="step1-title">選 1 張最觸動你的「靜思語心法卡」</span>
           </h2>
-          <span style="font-size:12.5px;font-weight:700;color:var(--ink-3);" class="num">
+          <span style="font-size:14px;font-weight:700;color:var(--ink-3);" class="num">
             已完成：<span id="sb-draft-prog">0 / 0</span>
           </span>
         </div>
@@ -1898,7 +2075,7 @@
 
         <div class="card" id="step2-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
-            <h3 style="margin:0;font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+            <h3 style="margin:0;font-size:19.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
               <span class="badge badge-sage">步驟 2</span>
               點選 1 個最想試試看的具體做法（6 選 1）
             </h3>
@@ -1953,18 +2130,18 @@
     <!-- ==================== 6. 階段 C：匿名公開與正向共鳴 ==================== -->
     <section id="view-stage-c" class="hidden anim-pop">
       <div class="dilemma-mini" style="align-items:center;">
-        <div style="font-size:32px;flex-shrink:0;" id="sc-emoji">😰</div>
+        <div class="dilemma-mini-emoji" id="sc-emoji">😰</div>
         <div style="flex:1;min-width:0;">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:3px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;">
             <span class="badge badge-coral">當事人：<span id="sc-host-name"></span></span>
-            <strong style="font-size:15.5px;" id="sc-title"></strong>
+            <strong class="dilemma-mini-title" id="sc-title"></strong>
           </div>
-          <div style="font-size:13.5px;color:var(--ink-2);font-weight:500;line-height:1.55;" id="sc-text"></div>
+          <div class="dilemma-mini-text" id="sc-text"></div>
         </div>
         <button id="btn-toggle-timer" class="btn btn-ghost btn-sm hidden" onclick="toggleTimerReq()">⏸ 暫停</button>
       </div>
 
-      <div class="card card-warm" style="padding:14px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;font-weight:700;">
+      <div class="card card-warm" style="padding:15px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:14.5px;font-weight:700;">
         <span class="badge badge-dark">🎭 匿名公開中</span>
         <span>🤝 貼心共鳴：押中 <strong>+1 分</strong>（剩 <strong id="sc-bet-left" class="num">-</strong> 次）</span>
         <span>❤️ 真心加溫：作者 <strong>+1 分</strong>，你得 <strong>1 暖心徽章</strong>（2 枚換 +1 分！目前 <strong id="sc-warmth-tokens" class="num">0</strong>/2）</span>
@@ -1972,8 +2149,8 @@
 
       <div class="proposals-grid" id="sc-proposals-grid"></div>
 
-      <div class="card card-glass" style="text-align:center;padding:16px 22px;">
-        <span id="sc-bottom-hint" style="font-size:14.5px;font-weight:800;"></span>
+      <div class="card card-glass" style="text-align:center;padding:18px 24px;">
+        <span id="sc-bottom-hint" style="font-size:16px;font-weight:800;"></span>
       </div>
     </section>
 
@@ -2475,6 +2652,14 @@
       renderHomeScenarios();
     }
 
+    function switchManualTab(tab) {
+      ['flow', 'score', 'trick'].forEach(t => {
+        document.getElementById('mtab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('mpanel-' + t).classList.toggle('hidden', t !== tab);
+      });
+      playTone(560, 0.045);
+    }
+
     function switchHomeTab(tab) {
       homeTab = tab;
       document.getElementById('tab-create').classList.toggle('active', tab === 'create');
@@ -2956,7 +3141,7 @@
               <div style="min-width:0;">
                 <div class="trick-name">
                   <span>${esc(t.name)}</span>
-                  <span class="badge ${isArmed ? 'badge-amber' : 'badge-soft'}" style="padding:2px 8px;font-size:10.5px;">${isArmed ? '本回合暗用中' : esc(t.timing)}</span>
+                  <span class="badge ${isArmed ? 'badge-amber' : 'badge-soft'}" style="padding:2px 8px;font-size:12px;">${isArmed ? '本回合暗用中' : esc(t.timing)}</span>
                 </div>
                 <div class="trick-desc">${esc(t.desc)}</div>
               </div>
@@ -3290,8 +3475,8 @@
           <button type="button" class="hand-card ${isJustFlipped ? 'anim-card-flip' : ''} ${isSel ? 'selected' : ''}" onclick="pickHandCard(${card.id})">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;">
               ${card.tags.map(tagHtml).join('')}
-              ${isNewCard ? '<span class="badge badge-sage" style="padding:2px 7px;font-size:10.5px;">新抽</span>' : ''}
-              ${isSel ? '<span style="margin-left:auto;font-size:12px;font-weight:800;color:var(--gold-deep);">已選 ✓</span>' : ''}
+              ${isNewCard ? '<span class="badge badge-sage" style="padding:2px 8px;font-size:12px;">新抽</span>' : ''}
+              ${isSel ? '<span style="margin-left:auto;font-size:13px;font-weight:800;color:var(--gold-deep);">已選 ✓</span>' : ''}
             </div>
             <div class="hand-card-quote">${esc(card.text)}</div>
             <div class="hand-card-foot">
@@ -3316,7 +3501,7 @@
             <span class="preset-num">${isSel ? '✓' : idx + 1}</span>
             <div style="flex:1;min-width:0;">
               <div class="preset-meta">
-                <span class="badge badge-soft" style="padding:2px 8px;font-size:11px;">${esc(pr.style)}</span>
+                <span class="badge badge-soft" style="padding:2px 9px;font-size:12px;">${esc(pr.style)}</span>
                 ${tagHtml(pr.tag)}
               </div>
               <div class="preset-text">${esc(pr.text)}</div>
@@ -3526,7 +3711,7 @@
       `).join('');
 
       document.getElementById('sd-log').innerHTML = s.roundLog.map(item => `
-        <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:var(--bg-ivory);border:1px solid var(--line);font-size:14px;font-weight:700;">
+        <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:14px;background:var(--bg-ivory);border:1px solid var(--line);font-size:15.5px;font-weight:700;">
           <span style="font-size:19px;">${esc(item.icon)}</span>
           <span style="flex:1;line-height:1.5;">${esc(item.text)}</span>
           <span class="badge badge-sage num">+${item.points}</span>
@@ -3562,8 +3747,8 @@
               <span class="num" style="font-size:22px;width:30px;text-align:center;font-weight:900;">${medal}</span>
               <span style="font-size:24px;">${esc(p.avatar)}</span>
               <div>
-                <div style="font-size:17px;font-weight:900;">${esc(p.name)}</div>
-                <div class="num" style="font-size:12px;color:var(--ink-2);font-weight:600;margin-top:2px;">
+                <div style="font-size:18.5px;font-weight:900;">${esc(p.name)}</div>
+                <div class="num" style="font-size:13.5px;color:var(--ink-2);font-weight:600;margin-top:3px;">
                   獲選 ${p.wins}｜押中 ${p.betSuccess}｜送暖 ${p.warmthGiven}｜獲暖 ${p.warmthReceived}
                 </div>
               </div>
@@ -3593,8 +3778,8 @@
             <span style="font-size:13.5px;font-weight:800;">${esc(h.dilemmaEmoji)} ${esc(h.dilemmaTitle)}</span>
             <span class="badge badge-soft">當事人：${esc(h.hostName)}</span>
           </div>
-          <div style="font-size:16px;font-weight:800;line-height:1.55;margin-bottom:5px;">「${esc(h.aphorismText)}」</div>
-          <div style="font-size:13.5px;color:var(--ink-2);font-weight:500;line-height:1.6;">
+          <div style="font-size:18px;font-weight:800;line-height:1.6;margin-bottom:6px;">「${esc(h.aphorismText)}」</div>
+          <div style="font-size:15px;color:var(--ink-2);font-weight:500;line-height:1.65;">
             行動：${esc(h.actionText)}（作者：${esc(h.authorName)}）
             ${h.sticker ? `｜${esc(h.sticker.emoji)} ${esc(h.sticker.label)}` : ''}
           </div>

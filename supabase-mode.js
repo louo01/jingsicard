@@ -1,0 +1,1012 @@
+'use strict';
+
+// ==================== Supabase 跨區域網路即時連線轉接層 ====================
+// 使用同一套遊戲規則與 public/data.js，讓不同 Wi-Fi / 4G / 5G 的玩家即時同步遊玩。
+// 資料庫採樂觀鎖 (version) 避免多人同時出招覆蓋，並使用 Supabase Realtime 推送更新。
+(function () {
+  const MAX_PLAYERS = 8;
+  const HAND_SIZE = 5;
+  const AVATARS = ['🐼', '🦊', '🐰', '🐻', '🐱', '🐶', '🐨', '🐯', '🦁', '🐸', '🐧', '🦄'];
+  const BOT_NAMES = ['小暖機器人', '點燈夥伴', '同理小助教', '星光隊友', '向陽小幫手', '寬心學長', '微笑精靈'];
+
+  function getData() {
+    if (!globalThis.JINGSI_DATA) throw new Error('找不到題庫資料（data.js）');
+    return globalThis.JINGSI_DATA;
+  }
+
+  function randomHex(len = 12) {
+    const arr = new Uint8Array(Math.ceil(len / 2));
+    crypto.getRandomValues(arr);
+    return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').slice(0, len);
+  }
+
+  function genCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function cleanText(str, maxLen = 45) {
+    if (typeof str !== 'string') return '';
+    return str.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+  }
+
+  function defaultSettings() {
+    return {
+      mode: 'rounds',
+      roundsPerPlayer: 1,
+      targetScore: 7,
+      draftSeconds: 60,
+      discussSeconds: 90,
+      level: 'all',
+      awardStyle: 'warm',
+      betChargesInit: 2,
+    };
+  }
+
+  function makePlayer({ id, token, name, avatar, isBot }) {
+    return {
+      id, token, name, avatar,
+      isBot: Boolean(isBot),
+      connected: true,
+      lastSeenAt: Date.now(),
+      score: 0,
+      hand: [],
+      betCharges: 2,
+      streak: 0,
+      betStreak: 0,
+      warmthTokens: 0,
+      warmthConverted: 0,
+      wins: 0,
+      betSuccess: 0,
+      warmthGiven: 0,
+      warmthReceived: 0,
+      synergyWins: 0,
+      submitted: false,
+      roundBetUsed: false,
+      roundWarmthUsed: false,
+      hostCount: 0,
+    };
+  }
+
+  function drawAphorism(room) {
+    const { APHORISM_CARDS } = getData();
+    if (!room.aphorismDeck || room.aphorismDeck.length === 0) {
+      room.aphorismDeck = shuffle(APHORISM_CARDS);
+    }
+    return room.aphorismDeck.pop();
+  }
+
+  function buildDilemmaDeck(level) {
+    const { DILEMMA_CARDS } = getData();
+    let pool = DILEMMA_CARDS;
+    if (level === 'junior') pool = DILEMMA_CARDS.filter(d => d.level === 'junior');
+    if (level === 'senior') pool = DILEMMA_CARDS.filter(d => d.level === 'senior');
+    return shuffle(pool.length ? pool : DILEMMA_CARDS);
+  }
+
+  function currentHost(room) {
+    return room.players[room.hostIndex] || room.players[0];
+  }
+
+  function emitToast(room, text, icon = '✨') {
+    room.toastBroadcast = { id: randomHex(8), icon, text };
+  }
+
+  function isGameFinished(room) {
+    const cycleComplete = room.round % room.players.length === 0;
+    if (room.settings.mode === 'rounds') return room.round >= room.totalRoundsPlanned;
+    return room.finishingCycle && cycleComplete;
+  }
+
+  function startRound(room) {
+    if (!room.dilemmaDeck || room.dilemmaDeck.length === 0) {
+      room.dilemmaDeck = buildDilemmaDeck(room.settings.level);
+    }
+    room.currentDilemma = room.dilemmaDeck.pop();
+    room.proposals = [];
+    room.chosenProposalId = null;
+    room.chosenStickerId = null;
+    room.roundLog = [];
+    room.deadlineAt = null;
+    room.pausedTimerRemaining = null;
+    room.phase = 'stage-a';
+    room.players.forEach(p => {
+      p.submitted = false;
+      p.roundBetUsed = false;
+      p.roundWarmthUsed = false;
+    });
+    const host = currentHost(room);
+    if (host) host.hostCount = (host.hostCount || 0) + 1;
+  }
+
+  function startGame(room) {
+    room.dilemmaDeck = buildDilemmaDeck(room.settings.level);
+    room.aphorismDeck = shuffle(getData().APHORISM_CARDS);
+    room.round = 1;
+    room.hostIndex = 0;
+    room.finishingCycle = false;
+    room.history = [];
+    room.totalRoundsPlanned =
+      room.settings.mode === 'rounds' ? room.players.length * room.settings.roundsPerPlayer : 0;
+
+    room.players.forEach(p => {
+      p.score = 0;
+      p.hand = Array.from({ length: HAND_SIZE }, () => drawAphorism(room));
+      p.betCharges = room.settings.betChargesInit;
+      p.streak = 0;
+      p.betStreak = 0;
+      p.warmthTokens = 0;
+      p.warmthConverted = 0;
+      p.wins = 0;
+      p.betSuccess = 0;
+      p.warmthGiven = 0;
+      p.warmthReceived = 0;
+      p.synergyWins = 0;
+      p.submitted = false;
+      p.roundBetUsed = false;
+      p.roundWarmthUsed = false;
+      p.hostCount = 0;
+    });
+    startRound(room);
+  }
+
+  function submitProposal(room, player, { cardId, presetIndex, customText }, isAuto = false) {
+    if (room.phase !== 'stage-b') return { ok: false, error: '目前不是出招階段' };
+    const host = currentHost(room);
+    if (player.id === host.id) return { ok: false, error: '當事人本回合負責聆聽與選擇喔！' };
+    if (player.submitted) return { ok: false, error: '你已經送出本回合提案囉！' };
+
+    const cardIdx = player.hand.findIndex(c => c.id === Number(cardId));
+    if (cardIdx === -1) return { ok: false, error: '找不到這張手牌，請重新點選' };
+    const card = player.hand[cardIdx];
+
+    const cleanCustom = cleanText(customText, 45);
+    let preset = null;
+    if (presetIndex !== undefined && presetIndex !== null && presetIndex !== '') {
+      const pIdx = Number(presetIndex);
+      if (Number.isInteger(pIdx) && pIdx >= 0 && pIdx < room.currentDilemma.presets.length) {
+        preset = room.currentDilemma.presets[pIdx];
+      }
+    }
+    if (!cleanCustom && !preset) {
+      return { ok: false, error: '請先點選 1 個具體做法，或在文字欄寫下你的建議喔！' };
+    }
+
+    const finalAction = cleanCustom || preset.text;
+    const presetTag = preset ? preset.tag : null;
+    const presetStyle = cleanCustom ? '自訂心意' : preset.style;
+    const synergyMatch = Boolean(presetTag && card.tags.includes(presetTag));
+
+    player.hand.splice(cardIdx, 1);
+    player.hand.push(drawAphorism(room));
+    player.submitted = true;
+
+    room.proposals.push({
+      id: 'prop_' + randomHex(10),
+      authorId: player.id,
+      card,
+      actionText: finalAction,
+      presetStyle,
+      presetTag,
+      isCustom: Boolean(cleanCustom),
+      isAuto,
+      synergyMatch,
+      bets: [],
+      warmths: [],
+    });
+
+    const submitters = room.players.filter(p => p.id !== host.id);
+    if (submitters.every(p => p.submitted)) {
+      room.proposals = shuffle(room.proposals);
+      room.deadlineAt = null;
+      room.phase = 'stage-b-ready';
+      emitToast(room, '全部提案收集完成！準備一起匿名公開', '🎉');
+    }
+    return { ok: true };
+  }
+
+  function autoCompleteMissing(room) {
+    const host = currentHost(room);
+    const pending = room.players.filter(p => p.id !== host.id && !p.submitted);
+    pending.forEach(p => {
+      if (!p.hand.length) p.hand.push(drawAphorism(room));
+      const card = p.hand[0];
+      const matchIdx = room.currentDilemma.presets.findIndex(pr => card.tags.includes(pr.tag));
+      const presetIdx = matchIdx >= 0 ? matchIdx : Math.floor(Math.random() * room.currentDilemma.presets.length);
+      submitProposal(room, p, { cardId: card.id, presetIndex: presetIdx, customText: '' }, true);
+    });
+    if (room.phase === 'stage-b') {
+      room.proposals = shuffle(room.proposals);
+      room.deadlineAt = null;
+      room.phase = 'stage-b-ready';
+      emitToast(room, '全部提案收集完成！準備一起匿名公開', '🎉');
+    }
+  }
+
+  function applySupport(room, player, { proposalId, type, action }) {
+    if (room.phase !== 'stage-c') return { ok: false, error: '目前不是共鳴互動階段' };
+    const prop = room.proposals.find(p => p.id === proposalId);
+    if (!prop) return { ok: false, error: '找不到這張提案' };
+    const host = currentHost(room);
+
+    if (type === 'bet') {
+      if (action === 'undo') {
+        const idx = prop.bets.indexOf(player.id);
+        if (idx === -1) return { ok: false, error: '你尚未對這張提案使用貼心共鳴' };
+        prop.bets.splice(idx, 1);
+        player.betCharges += 1;
+        player.roundBetUsed = false;
+        return { ok: true, message: '已收回【貼心共鳴】券' };
+      }
+      if (player.id === host.id) return { ok: false, error: '當事人負責選出獲勝提案，不能使用【貼心共鳴】喔！' };
+      if (prop.authorId === player.id) return { ok: false, error: '這是你自己的提案喔！把共鳴機會留給其他夥伴吧 😊' };
+      if (player.roundBetUsed) return { ok: false, error: '你本回合已經使用過【貼心共鳴】了（可先收回再改押）' };
+      if (player.betCharges <= 0) return { ok: false, error: '你的【貼心共鳴】券已經用完囉！' };
+      prop.bets.push(player.id);
+      player.betCharges -= 1;
+      player.roundBetUsed = true;
+      return { ok: true, message: '已匿名使用【貼心共鳴】押寶！' };
+    }
+
+    if (type === 'warmth') {
+      if (action === 'undo') {
+        const idx = prop.warmths.indexOf(player.id);
+        if (idx === -1) return { ok: false, error: '你尚未給這張提案送出真心加溫' };
+        prop.warmths.splice(idx, 1);
+        player.roundWarmthUsed = false;
+        return { ok: true, message: '已收回本回合的【真心加溫】愛心' };
+      }
+      if (prop.authorId === player.id) return { ok: false, error: '這是你自己的提案喔！把愛心送給觸動你的夥伴吧 ❤️' };
+      if (prop.warmths.includes(player.id)) return { ok: false, error: '你已經加溫過這張提案囉！' };
+      if (player.roundWarmthUsed) return { ok: false, error: '每回合限送 1 顆真心加溫（可先收回再改送）' };
+      prop.warmths.push(player.id);
+      player.roundWarmthUsed = true;
+      return { ok: true, message: '已匿名送出【真心加溫】❤️' };
+    }
+    return { ok: false, error: '不支援的機能卡類型' };
+  }
+
+  function chooseWinner(room, proposalId, stickerId) {
+    const { REACTION_STICKERS } = getData();
+    if (room.phase !== 'stage-c') return { ok: false, error: '目前不是選擇階段' };
+    const chosen = room.proposals.find(p => p.id === proposalId);
+    if (!chosen) return { ok: false, error: '找不到這張提案' };
+
+    room.deadlineAt = null;
+    room.pausedTimerRemaining = null;
+    room.chosenProposalId = proposalId;
+    const sticker = REACTION_STICKERS.find(s => s.id === stickerId) || REACTION_STICKERS[0];
+    room.chosenStickerId = sticker.id;
+
+    const host = currentHost(room);
+    const author = room.players.find(p => p.id === chosen.authorId);
+    const logs = [];
+
+    room.players.forEach(p => {
+      if (p.id === host.id) return;
+      p.streak = p.id === author.id ? p.streak + 1 : 0;
+    });
+
+    author.score += 2;
+    author.wins += 1;
+    logs.push({
+      type: 'win', icon: '👑', playerId: author.id, playerName: author.name, points: 2,
+      text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +2 分！`,
+    });
+
+    if (chosen.synergyMatch) {
+      author.score += 1;
+      author.synergyWins += 1;
+      logs.push({
+        type: 'synergy', icon: '✨', playerId: author.id, playerName: author.name, points: 1,
+        text: `${author.name} 心法與行動【契合閃耀】（${chosen.presetTag}），額外 +1 分！`,
+      });
+    }
+
+    if (author.streak >= 2) {
+      author.score += 1;
+      logs.push({
+        type: 'streak', icon: '🔥', playerId: author.id, playerName: author.name, points: 1,
+        text: `${author.name} 達成 ${author.streak} 連勝火花，額外 +1 分！`,
+      });
+    }
+
+    room.proposals.forEach(pr => {
+      pr.bets.forEach(bettorId => {
+        const bettor = room.players.find(p => p.id === bettorId);
+        if (!bettor) return;
+        if (pr.id === chosen.id) {
+          bettor.score += 1;
+          bettor.betSuccess += 1;
+          bettor.betStreak += 1;
+          logs.push({
+            type: 'bet', icon: '🤝', playerId: bettor.id, playerName: bettor.name, points: 1,
+            text: `${bettor.name}【貼心共鳴】猜中當事人心意，獲得 +1 分！`,
+          });
+          if (bettor.betStreak >= 2) {
+            bettor.score += 1;
+            logs.push({
+              type: 'bet-streak', icon: '🔮', playerId: bettor.id, playerName: bettor.name, points: 1,
+              text: `${bettor.name} 連續 ${bettor.betStreak} 次押中【心電感應】，額外 +1 分！`,
+            });
+          }
+        } else {
+          bettor.betStreak = 0;
+        }
+      });
+    });
+
+    room.proposals.forEach(pr => {
+      if (!pr.warmths.length) return;
+      const prAuthor = room.players.find(p => p.id === pr.authorId);
+      const gained = Math.min(2, pr.warmths.length);
+      prAuthor.score += gained;
+      prAuthor.warmthReceived += pr.warmths.length;
+      logs.push({
+        type: 'warmth-received', icon: '❤️', playerId: prAuthor.id, playerName: prAuthor.name, points: gained,
+        text: `${prAuthor.name} 收到 ${pr.warmths.length} 顆【真心加溫】，獲得 +${gained} 分${pr.warmths.length > 2 ? '（單回合上限 2 分）' : ''}！`,
+      });
+
+      pr.warmths.forEach(giverId => {
+        const giver = room.players.find(p => p.id === giverId);
+        if (!giver) return;
+        giver.warmthGiven += 1;
+        giver.warmthTokens += 1;
+        if (giver.warmthTokens >= 2) {
+          giver.warmthTokens -= 2;
+          giver.warmthConverted += 1;
+          giver.score += 1;
+          logs.push({
+            type: 'warmth-bonus', icon: '💖', playerId: giver.id, playerName: giver.name, points: 1,
+            text: `${giver.name} 集滿 2 枚暖心徽章，兌換 +1 分！`,
+          });
+        }
+      });
+    });
+
+    room.roundLog = logs;
+    room.history.push({
+      round: room.round,
+      hostName: host.name,
+      dilemmaTitle: room.currentDilemma.title,
+      dilemmaEmoji: room.currentDilemma.emoji,
+      aphorismText: chosen.card.text,
+      aphorismTags: chosen.card.tags,
+      actionText: chosen.actionText,
+      authorName: author.name,
+      synergyMatch: chosen.synergyMatch,
+      sticker,
+    });
+
+    if (room.settings.mode === 'score' && room.players.some(p => p.score >= room.settings.targetScore)) {
+      room.finishingCycle = true;
+    }
+    room.phase = 'stage-d';
+    return { ok: true };
+  }
+
+  function pickTiedLeaders(players, fn) {
+    const max = Math.max(...players.map(fn));
+    if (max <= 0) return { value: 0, names: [] };
+    return { value: max, names: players.filter(p => fn(p) === max).map(p => p.name) };
+  }
+
+  function computeAwards(room) {
+    const { AWARD_TITLES } = getData();
+    const titles = AWARD_TITLES[room.settings.awardStyle] || AWARD_TITLES.warm;
+    const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    const topScore = sorted[0] ? sorted[0].score : 0;
+    const winners = sorted.filter(p => p.score === topScore).map(p => p.name);
+    return {
+      topScore,
+      winners,
+      leaderboard: sorted.map(p => ({
+        id: p.id, name: p.name, avatar: p.avatar, score: p.score,
+        wins: p.wins, betSuccess: p.betSuccess, warmthGiven: p.warmthGiven,
+        warmthReceived: p.warmthReceived, synergyWins: p.synergyWins,
+      })),
+      specials: [
+        { key: 'wise', ...titles.wise, ...pickTiedLeaders(room.players, p => p.wins) },
+        { key: 'team', ...titles.team, ...pickTiedLeaders(room.players, p => p.betSuccess) },
+        { key: 'warm', ...titles.warm, ...pickTiedLeaders(room.players, p => p.warmthGiven + p.warmthReceived) },
+        { key: 'synergy', ...titles.synergy, ...pickTiedLeaders(room.players, p => p.synergyWins) },
+      ],
+    };
+  }
+
+  function buildClientView(room, viewerId, isSpectator) {
+    const { REACTION_STICKERS } = getData();
+    const viewer = room.players.find(p => p.id === viewerId) || null;
+    const host = currentHost(room);
+    const submitters = room.players.filter(p => p.id !== host.id);
+    const submittedCount = submitters.filter(p => p.submitted).length;
+
+    const publicPlayers = room.players.map((p, idx) => ({
+      id: p.id, name: p.name, avatar: p.avatar, isBot: p.isBot,
+      isOwner: p.id === room.ownerId, isHost: idx === room.hostIndex,
+      connected: true, score: p.score, betCharges: p.betCharges,
+      streak: p.streak, warmthTokens: p.warmthTokens,
+      submitted: room.phase === 'stage-b' ? p.submitted : false,
+      hostCount: p.hostCount, wins: p.wins, betSuccess: p.betSuccess,
+      warmthGiven: p.warmthGiven, warmthReceived: p.warmthReceived,
+      synergyWins: p.synergyWins,
+    }));
+
+    let proposalsView = [];
+    if (room.phase === 'stage-c') {
+      proposalsView = room.proposals.map((pr, idx) => ({
+        id: pr.id, label: `提案 ${String.fromCharCode(65 + idx)}`,
+        card: pr.card, actionText: pr.actionText, presetStyle: pr.presetStyle, isCustom: pr.isCustom,
+        betCount: pr.bets.length, warmthCount: pr.warmths.length,
+        isMine: Boolean(viewer && pr.authorId === viewer.id),
+        myBet: Boolean(viewer && pr.bets.includes(viewer.id)),
+        myWarmth: Boolean(viewer && pr.warmths.includes(viewer.id)),
+      }));
+    } else if (room.phase === 'stage-d') {
+      proposalsView = room.proposals.map((pr, idx) => {
+        const author = room.players.find(p => p.id === pr.authorId);
+        return {
+          id: pr.id, label: `提案 ${String.fromCharCode(65 + idx)}`,
+          card: pr.card, actionText: pr.actionText, presetStyle: pr.presetStyle,
+          presetTag: pr.presetTag, isCustom: pr.isCustom, isAuto: pr.isAuto,
+          synergyMatch: pr.synergyMatch, authorId: pr.authorId,
+          authorName: author ? author.name : '夥伴',
+          authorAvatar: author ? author.avatar : '🙂',
+          isWinner: pr.id === room.chosenProposalId,
+          betNames: pr.bets.map(id => (room.players.find(p => p.id === id) || {}).name).filter(Boolean),
+          warmthNames: pr.warmths.map(id => (room.players.find(p => p.id === id) || {}).name).filter(Boolean),
+        };
+      });
+    }
+
+    return {
+      code: room.code, phase: room.phase, settings: room.settings,
+      ownerId: room.ownerId, round: room.round, totalRoundsPlanned: room.totalRoundsPlanned,
+      finishingCycle: room.finishingCycle,
+      isLastRound: room.phase === 'stage-d' ? isGameFinished(room) : false,
+      hostId: host ? host.id : null, hostName: host ? host.name : '',
+      serverNow: Date.now(), deadlineAt: room.deadlineAt,
+      timerPaused: room.pausedTimerRemaining !== null,
+      dilemmaRemaining: (room.dilemmaDeck || []).length,
+      currentDilemma: room.currentDilemma,
+      players: publicPlayers,
+      submittedCount, totalSubmitters: submitters.length,
+      proposals: proposalsView,
+      chosenProposalId: room.chosenProposalId,
+      chosenSticker: room.chosenStickerId ? REACTION_STICKERS.find(s => s.id === room.chosenStickerId) : null,
+      roundLog: room.phase === 'stage-d' ? room.roundLog : [],
+      history: room.phase === 'end' ? room.history : [],
+      awards: room.phase === 'end' ? computeAwards(room) : null,
+      toast: room.toastBroadcast,
+      me: viewer
+        ? {
+            id: viewer.id, name: viewer.name, avatar: viewer.avatar,
+            isOwner: viewer.id === room.ownerId, isHost: Boolean(host && viewer.id === host.id),
+            isSpectator: false, score: viewer.score, betCharges: viewer.betCharges,
+            roundBetUsed: viewer.roundBetUsed, roundWarmthUsed: viewer.roundWarmthUsed,
+            warmthTokens: viewer.warmthTokens, submitted: viewer.submitted, hand: viewer.hand,
+          }
+        : { id: null, isOwner: false, isHost: false, isSpectator: Boolean(isSpectator) },
+    };
+  }
+
+  // ==================== Supabase 客戶端載入 ====================
+  let sdkPromise = null;
+  let clientInstance = null;
+  let activeConfigKey = '';
+
+  function loadSdk() {
+    if (globalThis.supabase && typeof globalThis.supabase.createClient === 'function') {
+      return Promise.resolve();
+    }
+    if (!sdkPromise) {
+      sdkPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => {
+          sdkPromise = null;
+          reject(new Error('無法載入 Supabase 連線模組，請確認網路連線正常'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return sdkPromise;
+  }
+
+  async function getClient(cfg) {
+    const url = (cfg.url || '').trim().replace(/\/$/, '');
+    const anonKey = (cfg.anonKey || '').trim();
+    if (!url || !anonKey) throw new Error('請先完成 Supabase 連線設定（URL 與 Anon Key）');
+    const key = `${url}|${anonKey}`;
+    if (clientInstance && activeConfigKey === key) return clientInstance;
+    await loadSdk();
+    clientInstance = globalThis.supabase.createClient(url, anonKey, {
+      realtime: { params: { eventsPerSecond: 10 } },
+    });
+    activeConfigKey = key;
+    return clientInstance;
+  }
+
+  async function fetchRow(sb, code) {
+    const { data, error } = await sb
+      .from('jingsi_rooms')
+      .select('code, phase, state, version')
+      .eq('code', code)
+      .maybeSingle();
+    if (error) throw new Error('讀取房間失敗：' + error.message);
+    return data;
+  }
+
+  async function mutateRoom(sb, code, mutator) {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const row = await fetchRow(sb, code);
+      if (!row) throw new Error('找不到這個房號，請確認是否輸入正確');
+      const room = JSON.parse(JSON.stringify(row.state));
+      const res = mutator(room);
+      if (res && res.ok === false) {
+        const err = new Error(res.error || '操作失敗');
+        err.userFacing = true;
+        throw err;
+      }
+      if (res && res.skipWrite) return res;
+
+      const { data: updated, error } = await sb
+        .from('jingsi_rooms')
+        .update({
+          phase: room.phase,
+          state: room,
+          version: Number(row.version) + 1,
+        })
+        .eq('code', code)
+        .eq('version', row.version)
+        .select('code')
+        .maybeSingle();
+
+      if (error) throw new Error('同步房間失敗：' + error.message);
+      if (updated) return res || { ok: true };
+      // 版本衝突代表同時有另一位玩家送出動作，稍候重試
+      await new Promise(r => setTimeout(r, 80 + attempt * 60));
+    }
+    throw new Error('目前多人同時操作中，請再試一次');
+  }
+
+  // AI 與倒數計時（僅在房主瀏覽器安全驅動，靠樂觀鎖避免重複觸發）
+  function makeDriver(sb, code, getSession) {
+    let busy = false;
+    let lastSig = '';
+    let timer = null;
+
+    function clear() {
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+
+    function maybeDrive(room) {
+      clear();
+      const s = getSession();
+      if (!room || s.isSpectator || s.playerId !== room.ownerId) return;
+      const host = currentHost(room);
+      if (!host) return;
+
+      const sig = `${room.phase}|${room.round}|${room.proposals.length}|${room.deadlineAt || ''}`;
+
+      // Stage B 倒數到期自動補齊
+      if (room.phase === 'stage-b' && room.deadlineAt && room.pausedTimerRemaining === null) {
+        const wait = Math.max(200, room.deadlineAt - Date.now() + 500);
+        timer = setTimeout(async () => {
+          if (busy) return;
+          busy = true;
+          try {
+            await mutateRoom(sb, code, r => {
+              if (r.phase !== 'stage-b' || !r.deadlineAt || Date.now() < r.deadlineAt) return { ok: true, skipWrite: true };
+              autoCompleteMissing(r);
+              return { ok: true };
+            });
+          } catch {} finally { busy = false; }
+        }, wait);
+      }
+
+      // AI 當事人自動進入出招階段
+      if (room.phase === 'stage-a' && host.isBot) {
+        if (lastSig === sig) return;
+        lastSig = sig;
+        timer = setTimeout(async () => {
+          try {
+            await mutateRoom(sb, code, r => {
+              if (r.phase !== 'stage-a' || !currentHost(r).isBot) return { ok: true, skipWrite: true };
+              r.phase = 'stage-b';
+              r.proposals = [];
+              r.players.forEach(p => { p.submitted = false; });
+              r.deadlineAt = r.settings.draftSeconds > 0 ? Date.now() + r.settings.draftSeconds * 1000 : null;
+              emitToast(r, '秘密出招開始！請選擇最適合的靜思語與行動', '🃏');
+              return { ok: true };
+            });
+          } catch {}
+        }, 2000);
+        return;
+      }
+
+      // AI 夥伴自動出招
+      if (room.phase === 'stage-b') {
+        const pendingBots = room.players.filter(p => p.isBot && p.id !== host.id && !p.submitted);
+        if (pendingBots.length && lastSig !== sig) {
+          lastSig = sig;
+          timer = setTimeout(async () => {
+            try {
+              await mutateRoom(sb, code, r => {
+                if (r.phase !== 'stage-b') return { ok: true, skipWrite: true };
+                const h = currentHost(r);
+                const bot = r.players.find(p => p.isBot && p.id !== h.id && !p.submitted);
+                if (!bot) return { ok: true, skipWrite: true };
+                let card = bot.hand[Math.floor(Math.random() * bot.hand.length)];
+                let pIdx = Math.floor(Math.random() * r.currentDilemma.presets.length);
+                for (const c of shuffle(bot.hand)) {
+                  const idx = r.currentDilemma.presets.findIndex(pr => c.tags.includes(pr.tag));
+                  if (idx >= 0) { card = c; pIdx = idx; break; }
+                }
+                return submitProposal(r, bot, { cardId: card.id, presetIndex: pIdx, customText: '' }, false);
+              });
+            } catch {}
+          }, 1200);
+        }
+        return;
+      }
+
+      // AI 夥伴自動共鳴與主持選擇
+      if (room.phase === 'stage-c') {
+        const pendingBotSupport = room.players.some(p => p.isBot && !p.roundWarmthUsed);
+        if (pendingBotSupport && lastSig !== sig) {
+          lastSig = sig;
+          timer = setTimeout(async () => {
+            try {
+              await mutateRoom(sb, code, r => {
+                if (r.phase !== 'stage-c') return { ok: true, skipWrite: true };
+                const h = currentHost(r);
+                const bot = r.players.find(p => p.isBot && !p.roundWarmthUsed);
+                if (!bot) return { ok: true, skipWrite: true };
+                const others = r.proposals.filter(pr => pr.authorId !== bot.id);
+                if (!others.length) return { ok: true, skipWrite: true };
+                const preferred = others.filter(pr => pr.synergyMatch);
+                const pool = preferred.length ? preferred : others;
+                const target = pool[Math.floor(Math.random() * pool.length)];
+                applySupport(r, bot, { proposalId: target.id, type: 'warmth', action: 'apply' });
+                if (bot.id !== h.id && !bot.roundBetUsed && bot.betCharges > 0 && Math.random() < 0.45) {
+                  applySupport(r, bot, { proposalId: target.id, type: 'bet', action: 'apply' });
+                }
+                return { ok: true };
+              });
+            } catch {}
+          }, 1400);
+        } else if (host.isBot) {
+          timer = setTimeout(async () => {
+            try {
+              await mutateRoom(sb, code, r => {
+                if (r.phase !== 'stage-c' || !currentHost(r).isBot || !r.proposals.length) return { ok: true, skipWrite: true };
+                const weighted = [];
+                r.proposals.forEach(pr => {
+                  const w = 1 + (pr.synergyMatch ? 2 : 0) + pr.warmths.length;
+                  for (let k = 0; k < w; k++) weighted.push(pr);
+                });
+                const picked = weighted[Math.floor(Math.random() * weighted.length)];
+                const stickers = getData().REACTION_STICKERS;
+                const st = stickers[Math.floor(Math.random() * stickers.length)];
+                return chooseWinner(r, picked.id, st.id);
+              });
+            } catch {}
+          }, 3600);
+        }
+      }
+    }
+
+    return { maybeDrive, clear };
+  }
+
+  // ==================== 對外公開 API ====================
+  globalThis.JINGSI_SUPABASE = {
+    async testConnection(cfg) {
+      const sb = await getClient(cfg);
+      const { error } = await sb.from('jingsi_rooms').select('code').limit(1);
+      if (error) throw new Error('資料表尚未建立或金鑰有誤：' + error.message);
+      return true;
+    },
+
+    async createRoom(cfg, { name, avatar }) {
+      const sb = await getClient(cfg);
+      const cleanName = cleanText(name, 10) || '房主';
+      const playerId = 'p_' + randomHex(12);
+      const playerToken = randomHex(28);
+      const chosenAvatar = AVATARS.includes(avatar) ? avatar : AVATARS[0];
+
+      for (let i = 0; i < 6; i++) {
+        const code = genCode();
+        const room = {
+          code,
+          ownerId: playerId,
+          phase: 'lobby',
+          settings: defaultSettings(),
+          players: [makePlayer({ id: playerId, token: playerToken, name: cleanName, avatar: chosenAvatar, isBot: false })],
+          round: 0,
+          totalRoundsPlanned: 0,
+          hostIndex: 0,
+          finishingCycle: false,
+          dilemmaDeck: [],
+          aphorismDeck: [],
+          currentDilemma: null,
+          proposals: [],
+          chosenProposalId: null,
+          chosenStickerId: null,
+          roundLog: [],
+          history: [],
+          deadlineAt: null,
+          pausedTimerRemaining: null,
+          toastBroadcast: null,
+        };
+        const { error } = await sb.from('jingsi_rooms').insert({ code, phase: 'lobby', state: room, version: 1 });
+        if (!error) {
+          return { ok: true, roomCode: code, playerId, playerToken, name: cleanName, avatar: chosenAvatar };
+        }
+        if (error.code !== '23505') throw new Error('建立房間失敗：' + error.message);
+      }
+      throw new Error('建立房號繁忙，請再試一次');
+    },
+
+    async joinRoom(cfg, code, { name, avatar, spectator, token }) {
+      const sb = await getClient(cfg);
+      const upper = String(code || '').toUpperCase();
+      if (spectator) {
+        const row = await fetchRow(sb, upper);
+        if (!row) throw new Error('找不到這個房號，請確認是否輸入正確');
+        return { ok: true, spectator: true, roomCode: upper };
+      }
+      return await mutateRoom(sb, upper, room => {
+        if (token) {
+          const existing = room.players.find(p => !p.isBot && p.token === token);
+          if (existing) {
+            return {
+              ok: true, rejoined: true, skipWrite: true,
+              roomCode: room.code, playerId: existing.id, playerToken: existing.token,
+              name: existing.name, avatar: existing.avatar,
+            };
+          }
+          return { ok: false, error: '找不到原本的座位紀錄' };
+        }
+        if (room.phase !== 'lobby') {
+          return { ok: false, error: '遊戲已經開始囉！你可以先用「教師投影幕／觀戰模式」一起參與' };
+        }
+        if (room.players.length >= MAX_PLAYERS) {
+          return { ok: false, error: `房間已滿（最多 ${MAX_PLAYERS} 人）` };
+        }
+        const cleanName = cleanText(name, 10);
+        if (!cleanName) return { ok: false, error: '請先輸入你的暱稱喔！' };
+        if (room.players.some(p => p.name.toLowerCase() === cleanName.toLowerCase())) {
+          return { ok: false, error: '房間裡已經有同名的夥伴了，加個座號或綽號區分一下吧！' };
+        }
+        const used = new Set(room.players.map(p => p.avatar));
+        const chosenAvatar = AVATARS.includes(avatar) ? avatar : (AVATARS.find(a => !used.has(a)) || AVATARS[0]);
+        const player = makePlayer({
+          id: 'p_' + randomHex(12),
+          token: randomHex(28),
+          name: cleanName,
+          avatar: chosenAvatar,
+          isBot: false,
+        });
+        room.players.push(player);
+        emitToast(room, `${player.avatar} ${player.name} 加入房間囉！`, '👋');
+        return {
+          ok: true, roomCode: room.code, playerId: player.id,
+          playerToken: player.token, name: player.name, avatar: player.avatar,
+        };
+      });
+    },
+
+    async action(cfg, code, actionName, body, token) {
+      const sb = await getClient(cfg);
+      const upper = String(code || '').toUpperCase();
+      return await mutateRoom(sb, upper, room => {
+        const player = room.players.find(p => !p.isBot && p.token === token);
+        if (!player) return { ok: false, error: '請先加入房間' };
+        const isOwner = player.id === room.ownerId;
+        const isRoundHost = currentHost(room).id === player.id;
+
+        switch (actionName) {
+          case 'settings': {
+            if (!isOwner) return { ok: false, error: '只有房主可以調整設定喔' };
+            if (room.phase !== 'lobby') return { ok: false, error: '遊戲進行中無法修改賽制' };
+            const s = room.settings;
+            if (body.mode === 'rounds' || body.mode === 'score') s.mode = body.mode;
+            if ([1, 2].includes(Number(body.roundsPerPlayer))) s.roundsPerPlayer = Number(body.roundsPerPlayer);
+            if ([5, 7, 10, 12].includes(Number(body.targetScore))) s.targetScore = Number(body.targetScore);
+            if ([0, 45, 60, 90].includes(Number(body.draftSeconds))) s.draftSeconds = Number(body.draftSeconds);
+            if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);
+            if (['all', 'junior', 'senior'].includes(body.level)) s.level = body.level;
+            if (['warm', 'fun'].includes(body.awardStyle)) s.awardStyle = body.awardStyle;
+            return { ok: true };
+          }
+          case 'bot': {
+            if (!isOwner) return { ok: false, error: '只有房主可以增減 AI 夥伴' };
+            if (room.phase !== 'lobby') return { ok: false, error: '遊戲進行中無法增減玩家' };
+            if (body.op === 'add') {
+              if (room.players.length >= MAX_PLAYERS) return { ok: false, error: `房間已滿（最多 ${MAX_PLAYERS} 人）` };
+              const botName = BOT_NAMES.find(n => !room.players.some(p => p.name === n)) || `AI夥伴${room.players.length}`;
+              room.players.push(makePlayer({ id: 'bot_' + randomHex(8), token: '', name: botName, avatar: '🤖', isBot: true }));
+              emitToast(room, `AI 練習夥伴「${botName}」已入座`, '🤖');
+            } else {
+              const idx = room.players.findIndex(p => p.isBot && (!body.botId || p.id === body.botId));
+              if (idx === -1) return { ok: false, error: '目前沒有 AI 夥伴' };
+              const [rm] = room.players.splice(idx, 1);
+              emitToast(room, `已移除 ${rm.name}`, '👋');
+            }
+            return { ok: true };
+          }
+          case 'start': {
+            if (!isOwner) return { ok: false, error: '只有房主可以開始遊戲喔' };
+            if (room.players.length < 3) return { ok: false, error: '至少需要 3 位玩家才能開桌（可先加入 AI 夥伴體驗！）' };
+            startGame(room);
+            return { ok: true };
+          }
+          case 'reroll': {
+            if (room.phase !== 'stage-a') return { ok: false, error: '目前無法換牌' };
+            if (!isOwner && !isRoundHost) return { ok: false, error: '只有當事人或房主可以換困境卡喔' };
+            if (!room.dilemmaDeck.length) return { ok: false, error: '已經沒有其他困境卡可換囉！' };
+            room.dilemmaDeck.unshift(room.currentDilemma);
+            room.currentDilemma = room.dilemmaDeck.pop();
+            emitToast(room, '已更換一張新的校園困境卡！', '🔄');
+            return { ok: true };
+          }
+          case 'go-stage-b': {
+            if (room.phase !== 'stage-a') return { ok: false, error: '目前不在困境階段' };
+            if (!isOwner && !isRoundHost) return { ok: false, error: '請由當事人或房主按確認開始' };
+            room.phase = 'stage-b';
+            room.proposals = [];
+            room.players.forEach(p => { p.submitted = false; });
+            room.deadlineAt = room.settings.draftSeconds > 0 ? Date.now() + room.settings.draftSeconds * 1000 : null;
+            emitToast(room, '秘密出招開始！請選擇最適合的靜思語與行動', '🃏');
+            return { ok: true };
+          }
+          case 'submit':
+            return submitProposal(room, player, body, false);
+          case 'force-reveal': {
+            if (room.phase !== 'stage-b') return { ok: false, error: '目前不在出招階段' };
+            if (!isOwner) return { ok: false, error: '只有房主可以提早結束倒數' };
+            autoCompleteMissing(room);
+            return { ok: true };
+          }
+          case 'go-stage-c': {
+            if (room.phase !== 'stage-b-ready') return { ok: false, error: '提案還沒全部收集完成' };
+            if (!isOwner && !isRoundHost) return { ok: false, error: '等待當事人或房主公開提案' };
+            room.phase = 'stage-c';
+            room.pausedTimerRemaining = null;
+            room.deadlineAt = room.settings.discussSeconds > 0 ? Date.now() + room.settings.discussSeconds * 1000 : null;
+            return { ok: true };
+          }
+          case 'toggle-timer': {
+            if (room.phase !== 'stage-c') return { ok: false, error: '目前沒有討論計時器' };
+            if (!isOwner && !isRoundHost) return { ok: false, error: '只有房主或當事人可控制計時器' };
+            if (room.pausedTimerRemaining !== null) {
+              room.deadlineAt = Date.now() + room.pausedTimerRemaining;
+              room.pausedTimerRemaining = null;
+            } else if (room.deadlineAt) {
+              room.pausedTimerRemaining = Math.max(0, room.deadlineAt - Date.now());
+              room.deadlineAt = null;
+            }
+            return { ok: true };
+          }
+          case 'support':
+            return applySupport(room, player, body);
+          case 'choose': {
+            if (!isRoundHost) return { ok: false, error: `請等待當事人「${currentHost(room).name}」做決定喔！` };
+            return chooseWinner(room, body.proposalId, body.stickerId);
+          }
+          case 'next': {
+            if (room.phase !== 'stage-d') return { ok: false, error: '尚未到結算階段' };
+            if (!isOwner && !isRoundHost) return { ok: false, error: '等待房主或當事人進入下一回合' };
+            if (isGameFinished(room)) {
+              room.phase = 'end';
+              room.deadlineAt = null;
+            } else {
+              room.round += 1;
+              room.hostIndex = (room.hostIndex + 1) % room.players.length;
+              startRound(room);
+            }
+            return { ok: true };
+          }
+          case 'restart': {
+            if (!isOwner) return { ok: false, error: '只有房主可以重新開局' };
+            if (body.toLobby) {
+              room.phase = 'lobby';
+              room.deadlineAt = null;
+              room.round = 0;
+              room.history = [];
+            } else {
+              startGame(room);
+            }
+            return { ok: true };
+          }
+          case 'leave': {
+            if (room.phase !== 'lobby') return { ok: true, skipWrite: true };
+            const idx = room.players.findIndex(p => p.id === player.id);
+            if (idx !== -1) {
+              room.players.splice(idx, 1);
+              if (room.ownerId === player.id) {
+                const nextOwner = room.players.find(p => !p.isBot);
+                if (nextOwner) room.ownerId = nextOwner.id;
+              }
+              emitToast(room, `${player.name} 離開了房間`, '👋');
+            }
+            return { ok: true };
+          }
+          default:
+            return { ok: false, error: '未知的操作' };
+        }
+      });
+    },
+
+    async subscribe(cfg, code, { getSession, onState, onConn }) {
+      const sb = await getClient(cfg);
+      const upper = String(code || '').toUpperCase();
+      const driver = makeDriver(sb, upper, getSession);
+      let lastVersion = -1;
+      let stopped = false;
+
+      function deliver(row) {
+        if (stopped || !row || !row.state) return;
+        const ver = Number(row.version || 0);
+        if (ver === lastVersion) return;
+        lastVersion = ver;
+        const s = getSession();
+        onState(buildClientView(row.state, s.playerId || null, s.isSpectator));
+        driver.maybeDrive(row.state);
+      }
+
+      // 首次拉取
+      const initial = await fetchRow(sb, upper);
+      if (!initial) throw new Error('找不到這個房號');
+      deliver(initial);
+      onConn(true);
+
+      // Supabase Realtime 訂閱
+      const channel = sb
+        .channel(`jingsi_room_${upper}_${randomHex(4)}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'jingsi_rooms', filter: `code=eq.${upper}` },
+          payload => {
+            if (payload && payload.new && payload.new.state) {
+              deliver(payload.new);
+            }
+          }
+        )
+        .subscribe(status => {
+          onConn(status === 'SUBSCRIBED');
+        });
+
+      // 安全備援輪詢（避免部分校園防火牆擋 WebSocket 時卡住）
+      const poll = setInterval(async () => {
+        if (stopped) return;
+        try {
+          const row = await fetchRow(sb, upper);
+          if (row) deliver(row);
+        } catch {}
+      }, 2500);
+
+      return () => {
+        stopped = true;
+        driver.clear();
+        clearInterval(poll);
+        try { sb.removeChannel(channel); } catch {}
+      };
+    },
+  };
+})();

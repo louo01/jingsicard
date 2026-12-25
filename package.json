@@ -1,0 +1,21 @@
+{
+  "name": "jingsi-card-game",
+  "version": "2.0.0",
+  "description": "心靈轉折王｜校園正向靜思語即時多人連線卡牌遊戲（50 句靜思語 × 20 張分級校園困境卡，零外部依賴）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js --open",
+    "open": "node server.js --open"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "card-game",
+    "multiplayer",
+    "education",
+    "jingsi",
+    "offline-first"
+  ]
+}

@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F8F3E9" />
+  <title>心靈轉折王｜校園正向靜思語連線卡牌遊戲</title>
+  <style>
+    /* =====================================================================
+       設計系統：三主色（靜心松綠 / 鎏金琥珀 / 暮陶紅）＋ 暖宣紙中性色
+       層次結構：背景（和紙紋理＋柔光球）→ 中景（霧面托盤）→ 前景（厚卡紙）
+       ===================================================================== */
+    :root {
+      /* 主色 1：靜心松綠 (Forest Jade) */
+      --jade: #1f6e5c;
+      --jade-deep: #154e41;
+      --jade-soft: #eaf4f1;
+      --jade-border: #b6dbd1;
+      --jade-glow: rgba(31, 110, 92, 0.22);
+
+      /* 主色 2：鎏金琥珀 (Burnished Amber Gold) */
+      --gold: #c68b2c;
+      --gold-deep: #966416;
+      --gold-light: #e7be71;
+      --gold-soft: #fbf3e2;
+      --gold-border: #e8cd99;
+      --gold-glow: rgba(198, 139, 44, 0.24);
+
+      /* 主色 3：暮陶紅 (Muted Terracotta) */
+      --terra: #bf5b4b;
+      --terra-deep: #933f32;
+      --terra-soft: #faece9;
+      --terra-border: #e7bfb8;
+      --terra-glow: rgba(191, 91, 75, 0.22);
+
+      /* 中性紙感與墨色 */
+      --bg-ivory: #f8f3e9;
+      --bg-sand: #efe6d6;
+      --bg-tray: rgba(255, 253, 249, 0.72);
+      --paper: #fffdf9;
+      --paper-pure: #ffffff;
+      --paper-tint: #f5efe4;
+      --ink: #2a231d;
+      --ink-2: #5d5247;
+      --ink-3: #8c7f72;
+      --line: rgba(42, 35, 29, 0.10);
+      --line-strong: rgba(42, 35, 29, 0.17);
+
+      /* 柔和多層陰影（前中後景深） */
+      --shadow-tray:
+        0 18px 42px -18px rgba(42, 35, 29, 0.14),
+        0 4px 14px -4px rgba(42, 35, 29, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --shadow-card:
+        0 12px 28px -10px rgba(42, 35, 29, 0.13),
+        0 3px 9px -2px rgba(42, 35, 29, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      --shadow-card-hover:
+        0 22px 42px -12px rgba(42, 35, 29, 0.19),
+        0 8px 18px -6px rgba(42, 35, 29, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      --shadow-float:
+        0 28px 60px -16px rgba(42, 35, 29, 0.28),
+        0 8px 20px -6px rgba(42, 35, 29, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      /* 圓角與動效 */
+      --r-xl: 28px;
+      --r-lg: 22px;
+      --r-md: 16px;
+      --r-sm: 12px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      margin: 0;
+      padding: 0;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg-ivory);
+      background-image:
+        radial-gradient(ellipse 75% 55% at 15% -5%, rgba(231, 190, 113, 0.30), transparent 65%),
+        radial-gradient(ellipse 65% 55% at 92% 10%, rgba(31, 110, 92, 0.11), transparent 62%),
+        radial-gradient(ellipse 70% 55% at 78% 102%, rgba(191, 91, 75, 0.13), transparent 62%),
+        linear-gradient(165deg, #fcf9f3 0%, #f6efe2 52%, #eee3d1 100%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      position: relative;
+      font-feature-settings: "palt" 1;
+    }
+
+    /* 背景層：柔和散景光暈 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -10%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 22% 32%, rgba(231, 190, 113, 0.16), transparent 34%),
+        radial-gradient(circle at 80% 62%, rgba(31, 110, 92, 0.10), transparent 32%);
+      animation: ambientDrift 18s ease-in-out infinite alternate;
+    }
+
+    /* 背景層：細緻和紙纖維噪點材質（純 SVG，離線可用） */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+    }
+
+    header, main, .modal-backdrop, #toast { position: relative; z-index: 2; }
+
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    .hidden { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ==================== 順滑動畫 ==================== */
+    @keyframes ambientDrift {
+      0% { transform: translate3d(-1%, -1%, 0) scale(1); }
+      100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.04); }
+    }
+    @keyframes viewEnter {
+      0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes cardDeal {
+      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.96); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes revealFlip {
+      0% { opacity: 0; transform: perspective(900px) rotateY(-12deg) translate3d(0, 16px, 0) scale(0.96); }
+      100% { opacity: 1; transform: perspective(900px) rotateY(0) translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -5px, 0); }
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(191, 91, 75, 0.30); }
+      50% { box-shadow: 0 0 0 7px rgba(191, 91, 75, 0); }
+    }
+    @keyframes modalFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes modalPop {
+      0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.95); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      100% { transform: translateX(260%) skewX(-18deg); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0.95; }
+      100% { transform: translate3d(0, 108vh, 0) rotate(680deg); opacity: 0.1; }
+    }
+
+    .anim-pop { animation: viewEnter 0.42s var(--ease) both; }
+    .anim-deal { animation: cardDeal 0.42s var(--ease) both; }
+    .anim-flip { animation: revealFlip 0.54s var(--ease) both; }
+    .anim-float { animation: floatGentle 4.2s ease-in-out infinite; }
+
+    .confetti-piece {
+      position: fixed;
+      top: -24px;
+      width: 9px;
+      height: 15px;
+      border-radius: 3px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==================== Toast 浮層訊息 ==================== */
+    #toast {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate3d(-50%, -18px, 0) scale(0.96);
+      z-index: 1400;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease), transform 0.34s var(--ease);
+      max-width: calc(100vw - 28px);
+    }
+    #toast.show { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+    .toast-inner {
+      background: rgba(42, 35, 29, 0.94);
+      backdrop-filter: blur(12px);
+      color: var(--bg-ivory);
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 16px 32px -8px rgba(42, 35, 29, 0.32);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: center;
+    }
+
+    /* ==================== 頂部導覽列（霧面玻璃層） ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(248, 243, 233, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 4px 20px -12px rgba(42, 35, 29, 0.14);
+      padding-top: env(safe-area-inset-top);
+    }
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 11px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      justify-content: space-between;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--jade);
+      box-shadow: 0 0 0 3px var(--jade-glow);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .conn-dot.offline {
+      background: var(--terra);
+      box-shadow: 0 0 0 3px var(--terra-glow);
+    }
+    .score-strip {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 3px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .score-strip::-webkit-scrollbar { display: none; }
+
+    .player-pill {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px 5px 9px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px -4px rgba(42, 35, 29, 0.12), inset 0 1px 0 #fff;
+      transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .player-pill.is-host {
+      background: var(--terra-soft);
+      border-color: var(--terra-border);
+      color: var(--terra-deep);
+    }
+    .player-pill.is-me {
+      border-color: var(--gold-border);
+      box-shadow: 0 0 0 2px var(--gold-glow), 0 3px 10px -4px rgba(42, 35, 29, 0.12);
+    }
+    .player-pill.offline { opacity: 0.5; }
+    .pill-score {
+      background: var(--ink);
+      color: var(--bg-ivory);
+      border-radius: 999px;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill-meta { font-size: 11px; color: var(--ink-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* ==================== 容器與卡片材質 ==================== */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 22px 16px max(56px, env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .container { padding: 32px 28px 72px; }
+    }
+
+    /* 中景托盤 */
+    .card {
+      background: var(--paper);
+      border-radius: var(--r-xl);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      padding: 24px 22px;
+      position: relative;
+    }
+    @media (min-width: 640px) {
+      .card { padding: 28px 30px; }
+    }
+    .card-warm {
+      background: linear-gradient(160deg, var(--gold-soft) 0%, #f6ebd4 100%);
+      border-color: var(--gold-border);
+      box-shadow: var(--shadow-tray);
+    }
+    .card-glass {
+      background: var(--bg-tray);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: var(--shadow-tray);
+    }
+
+    /* 徽章系統（嚴格三色） */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge-amber { background: var(--gold-soft); color: var(--gold-deep); border-color: var(--gold-border); }
+    .badge-coral { background: var(--terra-soft); color: var(--terra-deep); border-color: var(--terra-border); }
+    .badge-sage { background: var(--jade-soft); color: var(--jade-deep); border-color: var(--jade-border); }
+    .badge-rose { background: var(--terra-soft); color: var(--terra-deep); border-color: var(--terra-border); }
+    .badge-dark { background: var(--ink); color: var(--bg-ivory); border-color: var(--ink); }
+    .badge-soft { background: var(--paper-tint); color: var(--ink-2); border-color: var(--line); }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    /* ==================== 按鈕（柔和厚感＋順滑回彈） ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: var(--r-md);
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      min-height: 48px;
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.18s var(--ease),
+        box-shadow 0.22s var(--ease),
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        opacity 0.2s ease;
+    }
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 52%);
+      pointer-events: none;
+    }
+    .btn:hover:not(:disabled) { transform: translate3d(0, -1.5px, 0); }
+    .btn:active:not(:disabled) { transform: translate3d(0, 1.5px, 0) scale(0.985); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none !important; }
+    .btn-sm { min-height: 36px; padding: 6px 14px; font-size: 12.5px; border-radius: 11px; font-weight: 700; }
+    .btn-lg { min-height: 54px; padding: 14px 30px; font-size: 16.5px; border-radius: 18px; }
+    .btn-block { width: 100%; }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #d19634 0%, var(--gold) 100%);
+      color: #fff;
+      border-color: rgba(150, 100, 22, 0.35);
+      box-shadow: 0 3px 0 var(--gold-deep), 0 10px 20px -8px rgba(150, 100, 22, 0.42);
+    }
+    .btn-amber:hover:not(:disabled) {
+      box-shadow: 0 4px 0 var(--gold-deep), 0 14px 26px -8px rgba(150, 100, 22, 0.48);
+    }
+    .btn-amber:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--gold-deep), 0 4px 10px -4px rgba(150, 100, 22, 0.35);
+    }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #ca6857 0%, var(--terra) 100%);
+      color: #fff;
+      border-color: rgba(147, 63, 50, 0.35);
+      box-shadow: 0 3px 0 var(--terra-deep), 0 10px 20px -8px rgba(147, 63, 50, 0.42);
+    }
+    .btn-coral:hover:not(:disabled) {
+      box-shadow: 0 4px 0 var(--terra-deep), 0 14px 26px -8px rgba(147, 63, 50, 0.48);
+    }
+    .btn-coral:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--terra-deep), 0 4px 10px -4px rgba(147, 63, 50, 0.35);
+    }
+
+    .btn-sage {
+      background: linear-gradient(180deg, #257c68 0%, var(--jade) 100%);
+      color: #fff;
+      border-color: rgba(21, 78, 65, 0.35);
+      box-shadow: 0 3px 0 var(--jade-deep), 0 10px 20px -8px rgba(21, 78, 65, 0.42);
+    }
+    .btn-sage:hover:not(:disabled) {
+      box-shadow: 0 4px 0 var(--jade-deep), 0 14px 26px -8px rgba(21, 78, 65, 0.48);
+    }
+    .btn-sage:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--jade-deep), 0 4px 10px -4px rgba(21, 78, 65, 0.35);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 253, 249, 0.9);
+      color: var(--ink);
+      border-color: var(--line-strong);
+      box-shadow: 0 2px 6px -3px rgba(42, 35, 29, 0.12), inset 0 1px 0 #fff;
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--paper-pure); border-color: rgba(42, 35, 29, 0.24); }
+    .btn-soft-sage { background: var(--jade-soft); color: var(--jade-deep); border-color: var(--jade-border); }
+    .btn-soft-rose { background: var(--terra-soft); color: var(--terra-deep); border-color: var(--terra-border); }
+    .btn-soft-coral { background: var(--terra-soft); color: var(--terra-deep); border-color: var(--terra-border); }
+    .btn-active-sage { background: var(--jade); color: #fff; border-color: var(--jade-deep); box-shadow: 0 4px 12px -4px var(--jade-glow); }
+    .btn-active-rose { background: var(--terra); color: #fff; border-color: var(--terra-deep); box-shadow: 0 4px 12px -4px var(--terra-glow); }
+
+    /* 輸入框 */
+    .input, .select {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--line-strong);
+      background: var(--bg-ivory);
+      color: var(--ink);
+      font-size: 15.5px;
+      font-weight: 600;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(42, 35, 29, 0.04);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--jade);
+      background: #fff;
+      box-shadow: 0 0 0 4px var(--jade-glow), inset 0 1px 2px rgba(42, 35, 29, 0.03);
+    }
+    .code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding-left: calc(16px + 0.3em);
+    }
+
+    /* ==================== 首頁 ==================== */
+    .home-top-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .hero {
+      text-align: center;
+      margin: 8px 0 34px;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--paper);
+      color: var(--jade-deep);
+      border: 1px solid var(--jade-border);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 16px -6px rgba(31, 110, 92, 0.18), inset 0 1px 0 #fff;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6.4vw, 58px);
+      font-weight: 900;
+      margin: 16px 0 12px;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--ink);
+    }
+    .hero p {
+      font-size: clamp(14.5px, 2vw, 17px);
+      color: var(--ink-2);
+      font-weight: 500;
+      max-width: 620px;
+      margin: 0 auto;
+      line-height: 1.75;
+    }
+    .hero p strong { color: var(--ink); font-weight: 800; }
+
+    .home-grid {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 860px) {
+      .home-grid { grid-template-columns: 1.08fr 0.92fr; align-items: start; gap: 26px; }
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-sand);
+      padding: 5px;
+      border-radius: var(--r-md);
+      margin-bottom: 22px;
+      box-shadow: inset 0 1px 3px rgba(42, 35, 29, 0.08);
+    }
+    .mode-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--ink-2);
+      transition: all 0.22s var(--ease);
+    }
+    .mode-tab.active {
+      background: var(--paper-pure);
+      color: var(--ink);
+      box-shadow: 0 4px 12px -4px rgba(42, 35, 29, 0.14), inset 0 1px 0 #fff;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      letter-spacing: 0.02em;
+      margin-bottom: 7px;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .avatar-btn {
+      font-size: 22px;
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: transform 0.2s var(--ease), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .avatar-btn:hover { transform: translate3d(0, -2px, 0); border-color: var(--line-strong); }
+    .avatar-btn.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      transform: scale(1.06);
+      box-shadow: 0 0 0 3px var(--gold-glow), 0 6px 14px -6px rgba(150, 100, 22, 0.3);
+    }
+
+    .reconnect-banner {
+      background: var(--jade-soft);
+      border: 1.5px solid var(--jade-border);
+      border-radius: var(--r-lg);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 22px -10px rgba(31, 110, 92, 0.2);
+    }
+
+    .rule-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(42, 35, 29, 0.06);
+    }
+    .rule-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .rule-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px -4px rgba(42, 35, 29, 0.14);
+    }
+
+    /* ==================== 房間大廳 ==================== */
+    .lobby-grid {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 880px) {
+      .lobby-grid { grid-template-columns: 1.12fr 0.88fr; align-items: start; gap: 26px; }
+    }
+
+    .room-code-card {
+      background: linear-gradient(155deg, #fffcf5 0%, var(--gold-soft) 100%);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--r-xl);
+      padding: 28px 22px;
+      text-align: center;
+      position: relative;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .room-code-card::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: calc(var(--r-xl) - 8px);
+      border: 1px solid rgba(198, 139, 44, 0.24);
+      pointer-events: none;
+    }
+    .room-code-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--gold-deep);
+      text-transform: uppercase;
+    }
+    .room-code-text {
+      font-size: clamp(42px, 8.5vw, 62px);
+      font-weight: 900;
+      letter-spacing: 0.26em;
+      padding-left: 0.26em;
+      color: var(--ink);
+      margin: 8px 0 14px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .player-roster {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .roster-card {
+      background: var(--bg-ivory);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 10px -5px rgba(42, 35, 29, 0.10);
+      transition: transform 0.2s var(--ease);
+    }
+    .roster-card:hover { transform: translate3d(0, -1px, 0); }
+    .roster-card .av { font-size: 26px; flex-shrink: 0; }
+    .roster-card .nm { font-size: 14px; font-weight: 800; line-height: 1.25; word-break: break-all; }
+    .roster-card .rl { font-size: 11px; color: var(--ink-3); font-weight: 700; margin-top: 2px; }
+    .roster-remove {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--terra-border);
+      background: var(--terra-soft);
+      color: var(--terra-deep);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      transition: transform 0.15s ease;
+    }
+    .roster-remove:hover { transform: scale(1.1); }
+
+    .setting-row { display: grid; gap: 7px; margin-bottom: 15px; }
+    .setting-label { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+    .seg-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .seg-btn {
+      flex: 1 1 auto;
+      min-width: 72px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-ivory);
+      color: var(--ink-2);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.2s var(--ease);
+    }
+    .seg-btn:hover:not(:disabled) { border-color: var(--line-strong); color: var(--ink); }
+    .seg-btn.active {
+      background: var(--jade);
+      border-color: var(--jade-deep);
+      color: #fff;
+      box-shadow: 0 4px 12px -4px var(--jade-glow);
+    }
+    .seg-btn:disabled { opacity: 0.62; cursor: default; }
+
+    /* ==================== 計時器 ==================== */
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 8px -4px rgba(42, 35, 29, 0.12);
+    }
+    .timer-box.urgent {
+      background: var(--terra-soft);
+      border-color: var(--terra);
+      color: var(--terra-deep);
+      animation: pulseUrgent 1s ease-in-out infinite;
+    }
+
+    /* ==================== 階段標題與困境卡 ==================== */
+    .stage-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .stage-header h2 {
+      font-size: clamp(23px, 3.8vw, 32px);
+      font-weight: 900;
+      margin: 12px 0 6px;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .dilemma-card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--paper);
+      border-radius: 32px;
+      border: 1.5px solid var(--terra-border);
+      box-shadow: var(--shadow-card-hover);
+      overflow: hidden;
+      position: relative;
+    }
+    .dilemma-card::before {
+      content: "";
+      position: absolute;
+      inset: 14px 10px 10px;
+      border-radius: 22px;
+      border: 1px solid rgba(191, 91, 75, 0.14);
+      pointer-events: none;
+    }
+    .dilemma-stripe {
+      height: 6px;
+      background: linear-gradient(90deg, var(--terra) 0%, var(--gold-light) 50%, var(--jade) 100%);
+    }
+    .dilemma-body { padding: 28px 24px 30px; }
+    @media (min-width: 640px) { .dilemma-body { padding: 36px 40px 38px; } }
+    .dilemma-head { display: flex; gap: 18px; align-items: center; margin: 18px 0 20px; }
+    .dilemma-emoji {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 22px;
+      background: linear-gradient(145deg, var(--bg-ivory) 0%, var(--bg-sand) 100%);
+      border: 1px solid var(--line);
+      font-size: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -8px rgba(42, 35, 29, 0.18), inset 0 1px 0 #fff;
+    }
+    .dilemma-title {
+      font-size: clamp(21px, 3.4vw, 29px);
+      font-weight: 900;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+    .dilemma-text {
+      background: var(--bg-ivory);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 18px 22px;
+      font-size: clamp(15px, 2.1vw, 17.5px);
+      line-height: 1.8;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0;
+      box-shadow: inset 0 2px 5px rgba(42, 35, 29, 0.03);
+    }
+
+    .dilemma-mini {
+      background: var(--bg-tray);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--terra-border);
+      border-radius: var(--r-lg);
+      padding: 15px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-tray);
+    }
+
+    /* ==================== 手牌與行動選項（厚卡紙質感） ==================== */
+    .hand-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (min-width: 580px) { .hand-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .hand-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+
+    .hand-card {
+      text-align: left;
+      background: linear-gradient(175deg, #ffffff 0%, #fcf8f0 100%);
+      border: 1.5px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 20px 20px 18px;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.28s var(--ease),
+        box-shadow 0.28s var(--ease),
+        border-color 0.22s ease;
+    }
+    .hand-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: translateX(-140%) skewX(-18deg);
+      pointer-events: none;
+    }
+    .hand-card:hover {
+      transform: translate3d(0, -5px, 0);
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--gold-border);
+    }
+    .hand-card:hover::after {
+      animation: sheenSweep 0.75s var(--ease);
+    }
+    .hand-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(175deg, #fffdf6 0%, var(--gold-soft) 100%);
+      transform: translate3d(0, -6px, 0) scale(1.015);
+      box-shadow: 0 0 0 4px var(--gold-glow), var(--shadow-card-hover);
+    }
+    .hand-card.selected::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: calc(var(--r-lg) - 6px);
+      border: 1px solid rgba(198, 139, 44, 0.3);
+      pointer-events: none;
+    }
+    .hand-card-quote {
+      font-size: clamp(16px, 1.9vw, 18px);
+      font-weight: 800;
+      line-height: 1.6;
+      margin: 12px 0 10px;
+      color: var(--ink);
+    }
+    .hand-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+      padding-top: 8px;
+      border-top: 1px solid rgba(42, 35, 29, 0.06);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 700px) { .preset-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+
+    .preset-btn {
+      text-align: left;
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 15px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      transition: all 0.22s var(--ease);
+    }
+    .preset-btn:hover {
+      background: var(--paper-pure);
+      border-color: var(--line-strong);
+      transform: translate3d(0, -2px, 0);
+      box-shadow: 0 8px 18px -10px rgba(42, 35, 29, 0.16);
+    }
+    .preset-btn.synergy {
+      border-color: var(--gold-border);
+      background: linear-gradient(160deg, #fffdf7 0%, var(--gold-soft) 100%);
+    }
+    .preset-btn.selected {
+      background: var(--jade-soft);
+      border-color: var(--jade);
+      box-shadow: 0 0 0 3px var(--jade-glow), 0 8px 18px -10px rgba(31, 110, 92, 0.28);
+    }
+    .preset-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--bg-sand);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .preset-btn.selected .preset-num { background: var(--jade); color: #fff; }
+    .preset-text { font-size: 14.5px; font-weight: 600; line-height: 1.58; color: var(--ink); }
+    .preset-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+
+    .starter-chip {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-ivory);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.18s var(--ease);
+    }
+    .starter-chip:hover { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold-deep); }
+
+    /* ==================== 提案卡片區 ==================== */
+    .proposals-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    @media (min-width: 700px) { .proposals-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
+    @media (min-width: 1040px) { .proposals-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+
+    .proposal-card {
+      background: linear-gradient(175deg, #ffffff 0%, #fbf7ef 100%);
+      border: 1.5px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 22px 20px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .proposal-card:hover {
+      transform: translate3d(0, -3px, 0);
+      box-shadow: var(--shadow-card-hover);
+    }
+    .proposal-card.is-mine {
+      border-style: dashed;
+      border-color: var(--gold-border);
+      background: #fffdf7;
+    }
+    .proposal-card.is-winner {
+      border: 2px solid var(--gold);
+      background: linear-gradient(170deg, #fffdf5 0%, var(--gold-soft) 100%);
+      box-shadow: 0 0 0 5px var(--gold-glow), var(--shadow-card-hover);
+    }
+    .proposal-card.is-winner::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: calc(var(--r-lg) - 6px);
+      border: 1px solid rgba(198, 139, 44, 0.34);
+      pointer-events: none;
+    }
+    .prop-quote {
+      font-size: clamp(16.5px, 1.9vw, 18.5px);
+      font-weight: 800;
+      line-height: 1.58;
+      margin: 12px 0 12px;
+      color: var(--ink);
+    }
+    .prop-action {
+      background: var(--bg-ivory);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.58;
+      color: var(--ink);
+    }
+    .prop-actions-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* ==================== 進度條與狀態標籤 ==================== */
+    .progress-bar-wrap {
+      height: 10px;
+      background: var(--bg-sand);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(42, 35, 29, 0.10);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--jade) 100%);
+      transition: width 0.45s var(--ease);
+    }
+    .status-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: center; }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-ivory);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      transition: all 0.25s var(--ease);
+    }
+    .status-chip.done {
+      background: var(--jade-soft);
+      border-color: var(--jade-border);
+      color: var(--jade-deep);
+    }
+
+    /* ==================== 排行榜、頒獎與回顧牆 ==================== */
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-radius: var(--r-md);
+      background: var(--bg-ivory);
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .lb-row.first {
+      background: linear-gradient(100deg, #fffdf4 0%, var(--gold-soft) 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 8px 20px -10px var(--gold-glow);
+    }
+    .awards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin: 22px 0;
+    }
+    .award-card {
+      background: linear-gradient(180deg, #fff 0%, #fcf8f0 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .history-item {
+      background: var(--bg-ivory);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+
+    /* ==================== 彈窗（前景最高層） ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(42, 35, 29, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      animation: modalFade 0.22s ease both;
+    }
+    .modal-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      max-width: 470px;
+      width: 100%;
+      padding: 26px 24px;
+      box-shadow: var(--shadow-float);
+      animation: modalPop 0.32s var(--ease) both;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+    }
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .sticker-btn {
+      border: 1.5px solid var(--line);
+      background: var(--bg-ivory);
+      border-radius: var(--r-md);
+      padding: 14px 10px;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink);
+      transition: all 0.2s var(--ease);
+    }
+    .sticker-btn:hover { border-color: var(--gold-border); transform: translate3d(0, -1px, 0); }
+    .sticker-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+
+    /* ==================== 列印學習單 ==================== */
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      body::before, body::after, .topbar, .no-print, #toast, .modal-backdrop { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card, .history-item, .award-card, .lb-row { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" role="status" aria-live="polite">
+    <div class="toast-inner"><span id="toast-icon">✨</span><span id="toast-text"></span></div>
+  </div>
+
+  <!-- 頂部常駐列 -->
+  <header id="topbar" class="topbar hidden">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="conn-dot" id="conn-dot" title="連線狀態"></span>
+        <span class="badge badge-dark num" id="tb-room">房號 ----</span>
+        <span class="badge badge-amber num" id="tb-round">大廳等待</span>
+        <span class="badge badge-soft num" id="tb-target"></span>
+      </div>
+      <div class="topbar-right">
+        <span id="tb-timer" class="timer-box hidden">⏱ <span id="tb-timer-val">00:00</span></span>
+        <button class="btn btn-ghost btn-sm" id="sound-btn" onclick="toggleSound()">🔊</button>
+        <button class="btn btn-ghost btn-sm" id="tb-leave-btn" onclick="openLeaveModal()">離開</button>
+      </div>
+      <div class="score-strip" id="score-strip"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. 首頁：建立／加入房間 ==================== -->
+    <section id="view-home" class="anim-pop">
+      <div class="home-top-tools">
+        <button class="btn btn-ghost btn-sm" id="btn-net-mode" onclick="openSupabaseModal()">
+          <span class="conn-dot" id="home-mode-dot"></span>
+          <span id="home-mode-label">偵測連線模式⋯</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="home-sound-btn" onclick="toggleSound()">🔊 音效開</button>
+      </div>
+
+      <div class="hero">
+        <div class="hero-kicker anim-float">
+          <span>🎴</span> 50 句靜思語 × 20 校園困境｜即時多人連線版
+        </div>
+        <h1>心靈轉折王</h1>
+        <p>
+          手機、平板、電腦同時連線開玩！用正向智慧化解校園小煩惱，透過<strong>標籤契合</strong>、<strong>心電感應押寶</strong>與<strong>雙贏真心加溫</strong>，享受溫暖又刺激的無攻擊競技！
+        </p>
+      </div>
+
+      <div id="reconnect-banner" class="reconnect-banner hidden">
+        <div>
+          <div style="font-weight:800;font-size:15px;">🔄 偵測到你上次所在的房間：<span id="rc-code" class="num"></span>（<span id="rc-name"></span>）</div>
+          <div style="font-size:12.5px;color:var(--jade-deep);font-weight:600;margin-top:2px;">重新整理或切換 App 後可一鍵回到原座位</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sage btn-sm" onclick="attemptReconnect()">回到房間</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearSavedSession()">清除紀錄</button>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <div class="card">
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="tab-create" onclick="switchHomeTab('create')">✨ 建立新房間</button>
+            <button class="mode-tab" id="tab-join" onclick="switchHomeTab('join')">🚪 輸入房號加入</button>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <label class="field-label" for="input-nickname">你的暱稱（最多 10 字）</label>
+            <input id="input-nickname" class="input" type="text" maxlength="10" placeholder="例如：小晴、阿宇、王老師" />
+          </div>
+
+          <div id="join-code-wrap" class="hidden" style="margin-bottom:18px;">
+            <label class="field-label" for="input-room-code">4 碼房號</label>
+            <input id="input-room-code" class="input code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+          </div>
+
+          <div style="margin-bottom:22px;">
+            <label class="field-label">選一個代表頭像</label>
+            <div id="avatar-grid" class="avatar-grid"></div>
+          </div>
+
+          <button id="btn-create-room" class="btn btn-amber btn-lg btn-block" onclick="handleCreateRoom()">
+            🚀 建立房間並當房主
+          </button>
+          <button id="btn-join-room" class="btn btn-sage btn-lg btn-block hidden" onclick="handleJoinRoom(false)">
+            🎮 加入房間一起玩
+          </button>
+
+          <div id="spectator-entry" class="hidden" style="margin-top:12px;">
+            <button class="btn btn-ghost btn-block btn-sm" onclick="handleJoinRoom(true)">
+              📺 以「教師投影幕／觀戰模式」加入這個房間
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card card-warm">
+            <h2 style="margin:0 0 14px;font-size:17.5px;font-weight:900;letter-spacing:-0.01em;">🏆 正向競技新亮點（無攻擊、不扣分）</h2>
+            <div style="font-size:14px;line-height:1.65;color:var(--ink);">
+              <div class="rule-item">
+                <span class="rule-icon">✨</span>
+                <div><strong>契合閃耀 +1 分：</strong>所選靜思語與行動標籤相呼應，獲選時額外加分！</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-icon">🔥</span>
+                <div><strong>連勝火花 +1 分：</strong>連續 2 回合以上被當事人選中，獲得自我突破連勝獎勵！</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-icon">🤝</span>
+                <div><strong>貼心共鳴（匿名押寶）：</strong>每局 2 張押寶券，押中當事人選擇 +1 分，連中 2 次再 +1 分！</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-icon">❤️</span>
+                <div><strong>真心加溫（雙贏經濟）：</strong>每回合免費送 1 顆愛心！作者 +1 分（單回合上限 2），送出者得 1 枚暖心徽章，集滿 2 枚自動 +1 分！</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-glass">
+            <h3 style="margin:0 0 8px;font-size:15px;font-weight:800;">🌐 同區網與跨區域網路皆可連線</h3>
+            <p style="margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2);font-weight:500;">
+              支援教室同 Wi-Fi 的<strong>區網即時連線</strong>，也可一鍵切換 <strong>Supabase 跨網路連線</strong>，讓不同學校、家庭或 4G／5G 手機平板同時開玩！
+            </p>
+            <div id="home-lan-box" class="hidden" style="margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;font-weight:700;color:var(--jade-deep);word-break:break-all;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 房間大廳 ==================== -->
+    <section id="view-lobby" class="hidden anim-pop">
+      <div class="lobby-grid">
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="room-code-card">
+            <div class="room-code-label">房間代碼（請同學輸入這 4 碼）</div>
+            <div id="lobby-code" class="room-code-text">----</div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+              <button class="btn btn-amber btn-sm" onclick="copyInviteLink()">📋 複製邀請連結</button>
+              <button class="btn btn-ghost btn-sm" onclick="copyRoomCode()">複製房號</button>
+            </div>
+            <div id="lobby-lan-hint" style="margin-top:14px;font-size:12.5px;color:var(--gold-deep);font-weight:600;word-break:break-all;"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <h2 style="margin:0;font-size:18px;font-weight:900;">
+                👥 已入座夥伴（<span id="lobby-player-count" class="num">0</span> / 8）
+              </h2>
+              <div id="lobby-bot-controls" class="hidden">
+                <button class="btn btn-soft-sage btn-sm" onclick="botAction('add')">🤖 ＋AI 夥伴</button>
+              </div>
+            </div>
+            <div id="lobby-roster" class="player-roster"></div>
+            <p style="margin:16px 0 0;font-size:12.5px;color:var(--ink-3);font-weight:600;line-height:1.6;">
+              至少 3 位夥伴即可開局。想先單人試玩或示範規則？房主可以點「＋AI 夥伴」補滿人數！
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:8px;">
+            <h2 style="margin:0;font-size:18px;font-weight:900;">⚙️ 賽制設定</h2>
+            <span id="lobby-owner-badge" class="badge badge-soft">僅房主可調整</span>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">結算方式（皆保證每人當同樣多次當事人）</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="mode" data-val="rounds" onclick="updateSetting('mode','rounds')">輪數制（最公平）</button>
+              <button class="seg-btn" data-setting="mode" data-val="score" onclick="updateSetting('mode','score')">目標分制（補完該輪）</button>
+            </div>
+          </div>
+
+          <div class="setting-row" id="row-rounds">
+            <div class="setting-label">每人輪流當幾次「當事人」？</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="1" onclick="updateSetting('roundsPerPlayer',1)">1 次（快節奏）</button>
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="2" onclick="updateSetting('roundsPerPlayer',2)">2 次（完整版）</button>
+            </div>
+          </div>
+
+          <div class="setting-row hidden" id="row-score">
+            <div class="setting-label">目標獲勝分數</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="targetScore" data-val="5" onclick="updateSetting('targetScore',5)">5 分</button>
+              <button class="seg-btn" data-setting="targetScore" data-val="7" onclick="updateSetting('targetScore',7)">7 分</button>
+              <button class="seg-btn" data-setting="targetScore" data-val="10" onclick="updateSetting('targetScore',10)">10 分</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">出招倒數計時（階段 B）</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="draftSeconds" data-val="0" onclick="updateSetting('draftSeconds',0)">不限</button>
+              <button class="seg-btn" data-setting="draftSeconds" data-val="45" onclick="updateSetting('draftSeconds',45)">45秒</button>
+              <button class="seg-btn" data-setting="draftSeconds" data-val="60" onclick="updateSetting('draftSeconds',60)">60秒</button>
+              <button class="seg-btn" data-setting="draftSeconds" data-val="90" onclick="updateSetting('draftSeconds',90)">90秒</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">討論倒數計時（階段 C）</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="discussSeconds" data-val="0" onclick="updateSetting('discussSeconds',0)">不限</button>
+              <button class="seg-btn" data-setting="discussSeconds" data-val="60" onclick="updateSetting('discussSeconds',60)">60秒</button>
+              <button class="seg-btn" data-setting="discussSeconds" data-val="90" onclick="updateSetting('discussSeconds',90)">90秒</button>
+              <button class="seg-btn" data-setting="discussSeconds" data-val="120" onclick="updateSetting('discussSeconds',120)">120秒</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">困境卡年段適性</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="level" data-val="all" onclick="updateSetting('level','all')">全部 20 張</button>
+              <button class="seg-btn" data-setting="level" data-val="junior" onclick="updateSetting('level','junior')">國小高年級</button>
+              <button class="seg-btn" data-setting="level" data-val="senior" onclick="updateSetting('level','senior')">國高中進階</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">頒獎稱號風格</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="awardStyle" data-val="warm" onclick="updateSetting('awardStyle','warm')">溫馨校園版</button>
+              <button class="seg-btn" data-setting="awardStyle" data-val="fun" onclick="updateSetting('awardStyle','fun')">輕鬆活力版</button>
+            </div>
+          </div>
+
+          <button id="btn-start-game" class="btn btn-coral btn-lg btn-block" style="margin-top:14px;" onclick="startGameReq()">
+            🚀 開始遊戲
+          </button>
+          <p id="lobby-wait-msg" class="hidden" style="text-align:center;font-size:13px;font-weight:700;color:var(--ink-3);margin:14px 0 0;">
+            ⏳ 等待房主確認人數並開始遊戲⋯⋯
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 階段 A：抽出校園困境卡 ==================== -->
+    <section id="view-stage-a" class="hidden anim-pop">
+      <div class="stage-header">
+        <span class="badge badge-coral" style="font-size:13px;padding:6px 15px;">
+          階段 A｜本回合當事人：<strong id="sa-host-name"></strong>
+        </span>
+        <h2>今天的故事發生了這件事⋯⋯</h2>
+      </div>
+
+      <div class="dilemma-card">
+        <div class="dilemma-stripe"></div>
+        <div class="dilemma-body">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+            <div style="display:flex;flex-wrap:wrap;gap:7px;">
+              <span class="badge badge-coral num">困境卡 #<span id="sa-id">01</span></span>
+              <span class="badge badge-soft" id="sa-level">國小高年級</span>
+            </div>
+            <span class="badge badge-amber" id="sa-mood">心情：焦急又委屈</span>
+          </div>
+          <div class="dilemma-head">
+            <div class="dilemma-emoji" id="sa-emoji">😰</div>
+            <h3 class="dilemma-title" id="sa-title"></h3>
+          </div>
+          <p class="dilemma-text" id="sa-text"></p>
+          <div style="margin-top:18px;background:var(--gold-soft);border:1px solid var(--gold-border);border-radius:16px;padding:12px 16px;font-size:13.5px;font-weight:700;color:var(--gold-deep);">
+            💡 思考引導：<span id="sa-hint"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="sa-controls" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px;">
+        <button id="btn-reroll" class="btn btn-ghost" onclick="rerollReq()">
+          🔄 換一張困境卡（剩 <span id="sa-deck-left" class="num">0</span>）
+        </button>
+        <button id="btn-go-b" class="btn btn-coral btn-lg" onclick="goStageBReq()">
+          確認困境，開始秘密出招！ →
+        </button>
+      </div>
+      <p id="sa-wait-msg" class="hidden" style="text-align:center;margin-top:20px;font-size:14px;font-weight:700;color:var(--ink-3);">
+        ⏳ 請聆聽當事人唸出困境，等待開始出招⋯⋯
+      </p>
+    </section>
+
+    <!-- ==================== 4. 階段 B：秘密出招 ==================== -->
+    <section id="view-stage-b" class="hidden anim-pop">
+      <div class="dilemma-mini">
+        <div style="font-size:30px;flex-shrink:0;" id="sb-emoji">😰</div>
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;">
+            <span class="badge badge-coral">當事人：<span id="sb-host-name"></span></span>
+            <strong style="font-size:14.5px;" id="sb-title"></strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--ink-2);font-weight:500;line-height:1.58;" id="sb-text"></div>
+        </div>
+      </div>
+
+      <!-- 等待畫面 -->
+      <div id="sb-waiting-panel" class="card hidden" style="text-align:center;padding:42px 26px;max-width:680px;margin:10px auto;">
+        <div style="font-size:54px;margin-bottom:12px;" class="anim-float" id="sb-wait-emoji">👂</div>
+        <h2 style="margin:0 0 10px;font-size:clamp(22px,3.2vw,26px);font-weight:900;" id="sb-wait-title">夥伴們正在用心想提案⋯⋯</h2>
+        <p style="margin:0 0 24px;font-size:14.5px;color:var(--ink-2);font-weight:500;line-height:1.7;" id="sb-wait-desc"></p>
+        <div style="max-width:440px;margin:0 auto;">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;color:var(--ink-2);" class="num">
+            已完成：<span id="sb-prog-text">0 / 0</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="sb-prog-bar" style="width:0%;"></div>
+          </div>
+        </div>
+        <div class="status-chips" id="sb-status-chips"></div>
+        <div id="sb-force-wrap" class="hidden" style="margin-top:26px;">
+          <button class="btn btn-soft-coral btn-sm" onclick="forceRevealReq()">
+            ⏭ 提前結束倒數（未送出者由小幫手代選）
+          </button>
+        </div>
+      </div>
+
+      <!-- 選牌畫面 -->
+      <div id="sb-draft-panel" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+          <h2 style="margin:0;font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+            <span class="badge badge-amber">步驟 1</span>
+            選 1 張「靜思語心法卡」（從你的專屬 5 張手牌中挑）
+          </h2>
+          <span style="font-size:12.5px;font-weight:700;color:var(--ink-3);" class="num">
+            已完成：<span id="sb-draft-prog">0 / 0</span>
+          </span>
+        </div>
+
+        <div class="hand-grid" id="hand-grid"></div>
+
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+            <h3 style="margin:0;font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+              <span class="badge badge-sage">步驟 2</span>
+              點選 1 個具體做法（不同風格 6 選 1）
+            </h3>
+            <span id="synergy-tip" class="badge badge-amber">✨ 先選靜思語，會亮出契合標籤！</span>
+          </div>
+
+          <div class="preset-grid" id="preset-grid"></div>
+
+          <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;">
+              <label for="custom-input" style="font-size:13px;font-weight:700;color:var(--ink-2);">
+                ✍️ （選填）改寫成你自己的暖心建議：
+              </label>
+              <span id="custom-active-badge" class="badge badge-sage hidden">將送出你輸入的文字</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;">
+              <button type="button" class="starter-chip" onclick="appendStarter('我會先⋯⋯再⋯⋯')">我會先⋯⋯再⋯⋯</button>
+              <button type="button" class="starter-chip" onclick="appendStarter('我想溫柔跟他說：「」')">我想溫柔跟他說：「」</button>
+              <button type="button" class="starter-chip" onclick="appendStarter('明天我可以試著')">明天我可以試著</button>
+            </div>
+            <input id="custom-input" class="input" type="text" maxlength="45" placeholder="寫下你最想給當事人的一句話或做法（最多 45 字）" oninput="onCustomInput()" />
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;">
+            <span id="draft-summary" style="font-size:13.5px;font-weight:700;color:var(--ink-2);">請完成步驟 1 與步驟 2</span>
+            <button id="btn-submit-proposal" class="btn btn-sage btn-lg" onclick="submitProposalReq()">
+              送出我的溫暖提案！ ✓
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 階段 B-Ready：防暴雷過場 ==================== -->
+    <section id="view-stage-b-ready" class="hidden anim-pop">
+      <div class="card card-warm" style="max-width:540px;margin:40px auto;text-align:center;padding:42px 28px;">
+        <div style="font-size:64px;margin-bottom:12px;" class="anim-float">🎉</div>
+        <span class="badge badge-sage" style="margin-bottom:12px;">秘密收集完畢</span>
+        <h2 style="margin:6px 0 12px;font-size:28px;font-weight:900;letter-spacing:-0.02em;">全部提案都到齊囉！</h2>
+        <p style="margin:0 0 28px;font-size:15px;color:var(--ink-2);font-weight:500;line-height:1.7;">
+          系統已經幫大家<strong>匿名洗牌</strong>完畢！請所有人一起抬頭看自己的螢幕或投影幕，準備開始共鳴與討論。
+        </p>
+        <button id="btn-go-c" class="btn btn-amber btn-lg btn-block" onclick="goStageCReq()">
+          🎭 揭曉匿名提案 →
+        </button>
+        <p id="sbr-wait-msg" class="hidden" style="font-size:13px;font-weight:700;color:var(--ink-3);margin:16px 0 0;">
+          ⏳ 等待當事人或房主點擊揭曉⋯⋯
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 階段 C：匿名公開與正向共鳴 ==================== -->
+    <section id="view-stage-c" class="hidden anim-pop">
+      <div class="dilemma-mini" style="align-items:center;">
+        <div style="font-size:32px;flex-shrink:0;" id="sc-emoji">😰</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:3px;">
+            <span class="badge badge-coral">當事人：<span id="sc-host-name"></span></span>
+            <strong style="font-size:15.5px;" id="sc-title"></strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--ink-2);font-weight:500;line-height:1.55;" id="sc-text"></div>
+        </div>
+        <button id="btn-toggle-timer" class="btn btn-ghost btn-sm hidden" onclick="toggleTimerReq()">⏸ 暫停</button>
+      </div>
+
+      <div class="card card-warm" style="padding:14px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;font-weight:700;">
+        <span class="badge badge-dark">🎭 匿名公開中</span>
+        <span>🤝 貼心共鳴：押中 <strong>+1 分</strong>（剩 <strong id="sc-bet-left" class="num">-</strong> 次）</span>
+        <span>❤️ 真心加溫：作者 <strong>+1 分</strong>，你得 <strong>1 暖心徽章</strong>（2 枚換 +1 分！目前 <strong id="sc-warmth-tokens" class="num">0</strong>/2）</span>
+      </div>
+
+      <div class="proposals-grid" id="sc-proposals-grid"></div>
+
+      <div class="card card-glass" style="text-align:center;padding:16px 22px;">
+        <span id="sc-bottom-hint" style="font-size:14.5px;font-weight:800;"></span>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 階段 D：翻牌揭曉與結算 ==================== -->
+    <section id="view-stage-d" class="hidden anim-pop">
+      <div class="stage-header">
+        <span class="badge badge-sage" style="font-size:13px;padding:6px 15px;">🎉 揭曉時刻</span>
+        <h2><span id="sd-host-name" style="color:var(--terra);"></span> 選出了本回合最觸動的一張！</h2>
+        <div id="sd-sticker-wrap" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="proposals-grid" id="sd-reveal-grid"></div>
+
+      <div class="card" style="max-width:740px;margin:0 auto 22px;">
+        <h3 style="margin:0 0 14px;font-size:17.5px;font-weight:900;">📊 本回合正向得分明細</h3>
+        <div id="sd-log" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </div>
+
+      <div id="sd-cycle-note" class="hidden" style="text-align:center;margin-bottom:14px;">
+        <span class="badge badge-amber" style="font-size:13px;padding:7px 16px;">🏁 已有夥伴達到目標分數！系統會補完本輪，讓每個人當過一樣多次當事人</span>
+      </div>
+
+      <div style="text-align:center;">
+        <button id="btn-next-round" class="btn btn-amber btn-lg" onclick="nextRoundReq()">進入下一回合 →</button>
+        <p id="sd-wait-msg" class="hidden" style="font-size:13px;font-weight:700;color:var(--ink-3);margin-top:12px;">
+          ⏳ 等待當事人或房主進入下一回合⋯⋯
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 8. 最終頒獎與金句回顧牆 ==================== -->
+    <section id="view-end" class="hidden anim-pop">
+      <div class="stage-header">
+        <div style="font-size:60px;" class="anim-float">🏆</div>
+        <h2>遊戲圓滿結束！感謝每一位溫暖的夥伴</h2>
+        <p id="end-winner-line" style="font-size:18px;font-weight:800;color:var(--gold-deep);margin:6px 0 0;"></p>
+      </div>
+
+      <div class="card" style="max-width:760px;margin:0 auto 22px;">
+        <h3 style="margin:0 0 16px;font-size:18px;font-weight:900;">🥇 最終積分榜</h3>
+        <div id="end-leaderboard"></div>
+      </div>
+
+      <div class="awards-grid" id="end-awards"></div>
+
+      <div class="card" style="margin-top:22px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+          <h3 style="margin:0;font-size:18px;font-weight:900;">📖 本局溫暖金句回顧牆</h3>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="copyHistory()">📋 複製文字紀錄</button>
+            <button class="btn btn-soft-sage btn-sm" onclick="window.print()">🖨️ 列印學習單</button>
+          </div>
+        </div>
+        <div id="end-history"></div>
+      </div>
+
+      <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px;">
+        <button id="btn-end-restart" class="btn btn-amber btn-lg" onclick="restartReq(false)">🔄 同批人再玩一局</button>
+        <button id="btn-end-lobby" class="btn btn-ghost btn-lg" onclick="restartReq(true)">⚙️ 回大廳改設定</button>
+        <button class="btn btn-ghost btn-lg" onclick="leaveNow()">回首頁</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 當事人選擇貼紙並確認獲勝提案 Modal -->
+  <div id="choose-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:19px;font-weight:900;">👑 確認選出這張提案</h3>
+        <button class="btn btn-ghost btn-sm" style="min-height:32px;padding:0 10px;" onclick="closeChooseModal()">×</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-2);font-weight:600;margin:10px 0 12px;line-height:1.55;">
+        送給作者一張「感受回饋貼紙」，讓他知道這句話為什麼打動你：
+      </p>
+      <div id="choose-preview" style="background:var(--bg-ivory);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.55;margin-bottom:10px;"></div>
+      <div class="sticker-grid" id="sticker-grid"></div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeChooseModal()">再想想</button>
+        <button class="btn btn-amber" style="flex:1.4;" onclick="confirmChoose()">確認揭曉！ 🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 離開房間確認 Modal -->
+  <div id="leave-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;text-align:center;">
+      <div style="font-size:40px;margin-bottom:8px;">🚪</div>
+      <h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">確定要離開這個房間嗎？</h3>
+      <p style="margin:0 0 22px;font-size:13.5px;color:var(--ink-2);font-weight:500;line-height:1.6;">
+        若遊戲進行中，你稍後仍可從首頁一鍵回到原座位。
+      </p>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeLeaveModal()">取消</button>
+        <button class="btn btn-coral" style="flex:1;" onclick="leaveNow()">確定離開</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 跨區域網路 Supabase 連線設定 Modal -->
+  <div id="supabase-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:19px;font-weight:900;">🌐 連線模式設定</h3>
+        <button class="btn btn-ghost btn-sm" style="min-height:32px;padding:0 10px;" onclick="closeSupabaseModal()">×</button>
+      </div>
+
+      <div class="mode-tabs" style="margin-bottom:16px;">
+        <button class="mode-tab" id="net-tab-lan" onclick="selectNetMode('lan')">🏠 區網／主機模式</button>
+        <button class="mode-tab" id="net-tab-supabase" onclick="selectNetMode('supabase')">☁️ 跨網路 Supabase</button>
+      </div>
+
+      <div id="net-lan-desc" style="font-size:13.5px;color:var(--ink-2);line-height:1.68;background:var(--bg-ivory);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:16px;">
+        適合教室同一 Wi-Fi 或部署在 Render／Zeabur 的主機模式。無需外部資料庫，由伺服器嚴格隱藏手牌與匿名作者。
+      </div>
+
+      <div id="net-sb-fields" class="hidden" style="margin-bottom:14px;">
+        <p style="font-size:13px;color:var(--ink-2);line-height:1.65;margin:0 0 12px;">
+          適合<strong>不同 Wi-Fi、4G／5G 手機、不同學校或家庭</strong>同時遊玩（也可直接放在 GitHub Pages）。請先在 Supabase SQL Editor 執行 <code>supabase-schema.sql</code>，再貼上專案連線資訊：
+        </p>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="sb-url-input">Supabase Project URL</label>
+          <input id="sb-url-input" class="input" type="url" placeholder="https://xxxxxxxx.supabase.co" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="sb-key-input">Anon / Publishable Key</label>
+          <input id="sb-key-input" class="input" type="text" placeholder="eyJhbGciOi... 或 sb_publishable_..." />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-soft-sage btn-sm" style="flex:1;" onclick="testAndSaveSupabase()">測試並儲存連線</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearSupabaseOverride()">清除</button>
+        </div>
+      </div>
+
+      <button class="btn btn-amber btn-block" onclick="closeSupabaseModal()">完成</button>
+    </div>
+  </div>
+
+  <!-- 共用題庫、可選設定檔與 Supabase 轉接層（離線亦可安全載入） -->
+  <script src="data.js"></script>
+  <script src="config.js"></script>
+  <script src="supabase-mode.js"></script>
+
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'jingsi_turn_session_v2';
+    const SOUND_KEY = 'jingsi_turn_sound_v2';
+    const SB_CFG_KEY = 'jingsi_supabase_cfg_v1';
+
+    const fallbackData = globalThis.JINGSI_DATA || {
+      TAGS: {},
+      REACTION_STICKERS: [],
+      AWARD_TITLES: {},
+    };
+
+    const appConfig = {
+      tags: fallbackData.TAGS || {},
+      reactionStickers: fallbackData.REACTION_STICKERS || [],
+      avatars: ['🐼', '🦊', '🐰', '🐻', '🐱', '🐶', '🐨', '🐯', '🦁', '🐸', '🐧', '🦄'],
+      lanUrls: [],
+      hasLanBackend: false,
+      mode: 'lan', // 'lan' | 'supabase'
+      supabase: { url: '', anonKey: '' },
+    };
+
+    let session = {
+      roomCode: '',
+      playerToken: '',
+      playerId: '',
+      name: '',
+      avatar: '🐼',
+      isSpectator: false,
+      mode: 'lan',
+    };
+
+    let homeTab = 'create';
+    let selectedAvatar = '🐼';
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== '0';
+    let eventSource = null;
+    let supabaseUnsub = null;
+    let roomState = null;
+    let lastToastId = null;
+    let lastPhase = null;
+    let serverOffsetMs = 0;
+    let timerInterval = null;
+    let lastBeepSecond = null;
+
+    let draft = { round: 0, cardId: null, presetIndex: null, customText: '' };
+    let pendingChoose = { proposalId: null, stickerId: 'understood' };
+
+    // ==================== 安全工具 ====================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function tagHtml(tag) {
+      const style = appConfig.tags[tag] || { bg: '#FBF3E2', color: '#8A5C12', border: '#E9CE99' };
+      return `<span class="tag-pill" style="background:${style.bg};color:${style.color};border-color:${style.border};">${esc(tag)}</span>`;
+    }
+
+    // ==================== 音效（Web Audio API） ====================
+    let audioCtx = null;
+    function playTone(freq = 520, dur = 0.08, type = 'sine', vol = 0.05) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function playChime() {
+      playTone(523.25, 0.14, 'triangle', 0.07);
+      setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.07), 90);
+      setTimeout(() => playTone(783.99, 0.28, 'triangle', 0.085), 185);
+    }
+
+    function updateSoundButtons() {
+      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('home-sound-btn').textContent = soundEnabled ? '🔊 音效開' : '🔇 已靜音';
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0');
+      updateSoundButtons();
+      if (soundEnabled) playTone(640, 0.06);
+    }
+
+    // ==================== Toast & Confetti（統一三色） ====================
+    let toastTimer = null;
+    function showToast(text, icon = '✨', ms = 2400) {
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-text').textContent = text;
+      const el = document.getElementById('toast');
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function launchConfetti(count = 40) {
+      const colors = ['#1F6E5C', '#C68B2C', '#E7BE71', '#BF5B4B', '#FBF3E2'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.2 + Math.random() * 2.0) + 's';
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4600);
+      }
+    }
+
+    // ==================== Session / Supabase 設定 ====================
+    function saveSession() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch {}
+    }
+    function loadSavedSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+    function clearSavedSession() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      document.getElementById('reconnect-banner').classList.add('hidden');
+    }
+
+    function loadSupabaseCfg() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null');
+        if (saved && saved.url && saved.anonKey) return saved;
+      } catch {}
+      const fileCfg = globalThis.JINGSI_CONFIG || {};
+      if (fileCfg.SUPABASE_URL && fileCfg.SUPABASE_ANON_KEY) {
+        return { url: fileCfg.SUPABASE_URL, anonKey: fileCfg.SUPABASE_ANON_KEY };
+      }
+      return { url: '', anonKey: '' };
+    }
+
+    function isSupabaseReady() {
+      return Boolean(appConfig.supabase.url && appConfig.supabase.anonKey);
+    }
+
+    function updateNetModeUI() {
+      const label = document.getElementById('home-mode-label');
+      const dot = document.getElementById('home-mode-dot');
+      if (appConfig.mode === 'supabase') {
+        label.textContent = isSupabaseReady() ? '跨網路 Supabase（已設定）' : '跨網路 Supabase（點此設定）';
+        dot.classList.toggle('offline', !isSupabaseReady());
+      } else {
+        label.textContent = appConfig.hasLanBackend ? '區網／主機即時連線' : '點此設定連線模式';
+        dot.classList.toggle('offline', !appConfig.hasLanBackend);
+      }
+
+      document.getElementById('net-tab-lan').classList.toggle('active', appConfig.mode === 'lan');
+      document.getElementById('net-tab-supabase').classList.toggle('active', appConfig.mode === 'supabase');
+      document.getElementById('net-lan-desc').classList.toggle('hidden', appConfig.mode !== 'lan');
+      document.getElementById('net-sb-fields').classList.toggle('hidden', appConfig.mode !== 'supabase');
+    }
+
+    function openSupabaseModal() {
+      document.getElementById('sb-url-input').value = appConfig.supabase.url || '';
+      document.getElementById('sb-key-input').value = appConfig.supabase.anonKey || '';
+      updateNetModeUI();
+      document.getElementById('supabase-modal').classList.remove('hidden');
+    }
+    function closeSupabaseModal() {
+      document.getElementById('supabase-modal').classList.add('hidden');
+    }
+    function selectNetMode(mode) {
+      if (mode === 'lan' && !appConfig.hasLanBackend) {
+        showToast('目前為靜態網頁，請使用 Supabase 跨網路模式', 'ℹ️');
+        return;
+      }
+      appConfig.mode = mode;
+      updateNetModeUI();
+      playTone(580, 0.05);
+    }
+    async function testAndSaveSupabase() {
+      const url = document.getElementById('sb-url-input').value.trim();
+      const anonKey = document.getElementById('sb-key-input').value.trim();
+      if (!url || !anonKey) return showToast('請填寫 Project URL 與 Anon Key', '✏️');
+      try {
+        showToast('正在測試 Supabase 連線⋯', '🔄', 4000);
+        await globalThis.JINGSI_SUPABASE.testConnection({ url, anonKey });
+        appConfig.supabase = { url, anonKey };
+        appConfig.mode = 'supabase';
+        localStorage.setItem(SB_CFG_KEY, JSON.stringify(appConfig.supabase));
+        updateNetModeUI();
+        playChime();
+        showToast('Supabase 連線成功！可跨網路同時遊玩', '✅');
+      } catch (err) {
+        showToast(err.message, '⚠️', 4000);
+      }
+    }
+    function clearSupabaseOverride() {
+      localStorage.removeItem(SB_CFG_KEY);
+      appConfig.supabase = loadSupabaseCfg();
+      document.getElementById('sb-url-input').value = appConfig.supabase.url || '';
+      document.getElementById('sb-key-input').value = appConfig.supabase.anonKey || '';
+      if (!isSupabaseReady() && appConfig.hasLanBackend) appConfig.mode = 'lan';
+      updateNetModeUI();
+      showToast('已清除瀏覽器自訂連線設定', '🧹');
+    }
+
+    // ==================== 統一 API 呼叫層（自動切換 LAN / Supabase） ====================
+    async function lanFetch(path, body = null, method = 'POST') {
+      const headers = { 'Content-Type': 'application/json' };
+      if (session.playerToken) headers['X-Player-Token'] = session.playerToken;
+      const res = await fetch(path, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => ({ ok: false, error: '連線異常' }));
+      if (!res.ok) throw new Error(data.error || `操作失敗（${res.status}）`);
+      return data;
+    }
+
+    async function roomAction(actionName, body = {}) {
+      if (session.mode === 'supabase') {
+        return await globalThis.JINGSI_SUPABASE.action(
+          appConfig.supabase,
+          session.roomCode,
+          actionName,
+          body,
+          session.playerToken
+        );
+      }
+      return await lanFetch(`/api/rooms/${session.roomCode}/${actionName}`, body);
+    }
+
+    // ==================== View 切換 ====================
+    function showSection(id) {
+      const all = ['view-home', 'view-lobby', 'view-stage-a', 'view-stage-b', 'view-stage-b-ready', 'view-stage-c', 'view-stage-d', 'view-end'];
+      all.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+      document.getElementById('topbar').classList.toggle('hidden', id === 'view-home');
+    }
+
+    // ==================== 首頁互動 ====================
+    function renderAvatars() {
+      const grid = document.getElementById('avatar-grid');
+      grid.innerHTML = appConfig.avatars.map(av => `
+        <button type="button" class="avatar-btn ${av === selectedAvatar ? 'selected' : ''}" onclick="pickAvatar('${av}')">${av}</button>
+      `).join('');
+    }
+    function pickAvatar(av) {
+      selectedAvatar = av;
+      playTone(580, 0.05);
+      renderAvatars();
+    }
+
+    function switchHomeTab(tab) {
+      homeTab = tab;
+      document.getElementById('tab-create').classList.toggle('active', tab === 'create');
+      document.getElementById('tab-join').classList.toggle('active', tab === 'join');
+      document.getElementById('join-code-wrap').classList.toggle('hidden', tab !== 'join');
+      document.getElementById('btn-create-room').classList.toggle('hidden', tab !== 'create');
+      document.getElementById('btn-join-room').classList.toggle('hidden', tab !== 'join');
+      document.getElementById('spectator-entry').classList.toggle('hidden', tab !== 'join');
+    }
+
+    async function handleCreateRoom() {
+      const name = document.getElementById('input-nickname').value.trim();
+      if (!name) return showToast('請先輸入你的暱稱喔！', '✏️');
+      if (appConfig.mode === 'supabase' && !isSupabaseReady()) {
+        openSupabaseModal();
+        return showToast('請先填入 Supabase 連線資訊', '🌐');
+      }
+      try {
+        const res = appConfig.mode === 'supabase'
+          ? await globalThis.JINGSI_SUPABASE.createRoom(appConfig.supabase, { name, avatar: selectedAvatar })
+          : await lanFetch('/api/rooms', { name, avatar: selectedAvatar });
+        session = {
+          roomCode: res.roomCode,
+          playerToken: res.playerToken,
+          playerId: res.playerId,
+          name: res.name,
+          avatar: res.avatar,
+          isSpectator: false,
+          mode: appConfig.mode,
+        };
+        saveSession();
+        playChime();
+        connectStream();
+      } catch (err) {
+        showToast(err.message, '⚠️', 3600);
+      }
+    }
+
+    async function handleJoinRoom(isSpectator) {
+      const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+      if (code.length !== 4) return showToast('請輸入正確的 4 碼房號！', '🔢');
+      const name = document.getElementById('input-nickname').value.trim();
+      if (!isSpectator && !name) return showToast('請先輸入你的暱稱喔！', '✏️');
+      if (appConfig.mode === 'supabase' && !isSupabaseReady()) {
+        openSupabaseModal();
+        return showToast('請先填入 Supabase 連線資訊', '🌐');
+      }
+      try {
+        const payload = { name, avatar: selectedAvatar, spectator: Boolean(isSpectator) };
+        const res = appConfig.mode === 'supabase'
+          ? await globalThis.JINGSI_SUPABASE.joinRoom(appConfig.supabase, code, payload)
+          : await lanFetch(`/api/rooms/${code}/join`, payload);
+        session = {
+          roomCode: res.roomCode,
+          playerToken: res.playerToken || '',
+          playerId: res.playerId || '',
+          name: res.name || '投影幕',
+          avatar: res.avatar || '📺',
+          isSpectator: Boolean(isSpectator),
+          mode: appConfig.mode,
+        };
+        if (!isSpectator) saveSession();
+        playChime();
+        connectStream();
+      } catch (err) {
+        showToast(err.message, '⚠️', 3600);
+      }
+    }
+
+    async function attemptReconnect() {
+      const saved = loadSavedSession();
+      if (!saved || !saved.roomCode || !saved.playerToken) return clearSavedSession();
+      const mode = saved.mode || (appConfig.hasLanBackend ? 'lan' : 'supabase');
+      if (mode === 'supabase' && !isSupabaseReady()) {
+        openSupabaseModal();
+        return showToast('請先填入 Supabase 連線資訊再重連', '🌐');
+      }
+      try {
+        const res = mode === 'supabase'
+          ? await globalThis.JINGSI_SUPABASE.joinRoom(appConfig.supabase, saved.roomCode, { token: saved.playerToken })
+          : await lanFetch(`/api/rooms/${saved.roomCode}/join`, { token: saved.playerToken });
+        session = { ...saved, mode, name: res.name, avatar: res.avatar, playerId: res.playerId, isSpectator: false };
+        appConfig.mode = mode;
+        connectStream();
+        showToast('已成功回到原座位！', '🎉');
+      } catch {
+        clearSavedSession();
+        showToast('上次的房間已關閉，請重新建立或加入', 'ℹ️');
+      }
+    }
+
+    // ==================== 即時連線串流（SSE / Supabase Realtime） ====================
+    function disconnectStream() {
+      if (eventSource) { eventSource.close(); eventSource = null; }
+      if (supabaseUnsub) { supabaseUnsub(); supabaseUnsub = null; }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    async function connectStream() {
+      disconnectStream();
+      timerInterval = setInterval(updateTimerUI, 250);
+
+      if (session.mode === 'supabase') {
+        try {
+          supabaseUnsub = await globalThis.JINGSI_SUPABASE.subscribe(appConfig.supabase, session.roomCode, {
+            getSession: () => session,
+            onState: onStateUpdate,
+            onConn: ok => document.getElementById('conn-dot').classList.toggle('offline', !ok),
+          });
+        } catch (err) {
+          showToast(err.message, '⚠️', 4000);
+          leaveNow();
+        }
+        return;
+      }
+
+      const qs = session.isSpectator
+        ? 'spectator=1'
+        : `token=${encodeURIComponent(session.playerToken)}`;
+      const es = new EventSource(`/api/rooms/${session.roomCode}/stream?${qs}`);
+      eventSource = es;
+      es.onopen = () => document.getElementById('conn-dot').classList.remove('offline');
+      es.onerror = () => document.getElementById('conn-dot').classList.add('offline');
+      es.onmessage = ev => {
+        try { onStateUpdate(JSON.parse(ev.data)); } catch {}
+      };
+    }
+
+    function onStateUpdate(next) {
+      serverOffsetMs = (next.serverNow || Date.now()) - Date.now();
+      const prevPhase = lastPhase;
+      roomState = next;
+      lastPhase = next.phase;
+
+      if (next.phase === 'stage-b' && draft.round !== next.round) {
+        draft = { round: next.round, cardId: null, presetIndex: null, customText: '' };
+        const inp = document.getElementById('custom-input');
+        if (inp) inp.value = '';
+      }
+
+      if (next.toast && next.toast.id !== lastToastId) {
+        lastToastId = next.toast.id;
+        showToast(next.toast.text, next.toast.icon || '✨');
+      }
+
+      if (prevPhase && prevPhase !== next.phase) {
+        if (next.phase === 'stage-b-ready' || next.phase === 'stage-c') playChime();
+        if (next.phase === 'stage-d') { playChime(); launchConfetti(36); }
+        if (next.phase === 'end') { playChime(); launchConfetti(60); }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      renderTopbar();
+      updateTimerUI();
+
+      switch (next.phase) {
+        case 'lobby': renderLobby(); showSection('view-lobby'); break;
+        case 'stage-a': renderStageA(); showSection('view-stage-a'); break;
+        case 'stage-b': renderStageB(); showSection('view-stage-b'); break;
+        case 'stage-b-ready': renderStageBReady(); showSection('view-stage-b-ready'); break;
+        case 'stage-c': renderStageC(); showSection('view-stage-c'); break;
+        case 'stage-d': renderStageD(); showSection('view-stage-d'); break;
+        case 'end': renderEnd(); showSection('view-end'); break;
+      }
+    }
+
+    // ==================== 頂部列與計時器 ====================
+    function renderTopbar() {
+      const s = roomState;
+      document.getElementById('tb-room').textContent = `房號 ${s.code}`;
+      if (s.phase === 'lobby') {
+        document.getElementById('tb-round').textContent = '大廳等待';
+        document.getElementById('tb-target').textContent = s.settings.mode === 'rounds'
+          ? `每人 ${s.settings.roundsPerPlayer} 輪`
+          : `目標 ${s.settings.targetScore} 分`;
+      } else if (s.phase === 'end') {
+        document.getElementById('tb-round').textContent = '最終結算';
+        document.getElementById('tb-target').textContent = `共 ${s.round} 回合`;
+      } else {
+        document.getElementById('tb-round').textContent = s.totalRoundsPlanned
+          ? `第 ${s.round} / ${s.totalRoundsPlanned} 回合`
+          : `第 ${s.round} 回合`;
+        document.getElementById('tb-target').textContent = s.settings.mode === 'score'
+          ? `目標 ${s.settings.targetScore} 分${s.finishingCycle ? '（補完本輪）' : ''}`
+          : '公平輪數制';
+      }
+
+      document.getElementById('score-strip').innerHTML = s.players.map(p => {
+        const cls = ['player-pill'];
+        if (s.phase !== 'lobby' && p.isHost) cls.push('is-host');
+        if (p.id === s.me.id) cls.push('is-me');
+        if (!p.connected) cls.push('offline');
+        const streak = p.streak >= 2 ? ` 🔥${p.streak}` : '';
+        const status = s.phase === 'lobby'
+          ? (p.isOwner ? '房主' : (p.isBot ? 'AI' : ''))
+          : `🤝${p.betCharges}${p.warmthTokens ? ` 💖${p.warmthTokens}` : ''}`;
+        return `
+          <div class="${cls.join(' ')}">
+            <span>${p.isHost && s.phase !== 'lobby' ? '👑' : esc(p.avatar)}</span>
+            <span>${esc(p.name)}${streak}</span>
+            ${s.phase !== 'lobby' ? `<span class="pill-score">${p.score}</span>` : ''}
+            ${status ? `<span class="pill-meta">${status}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTimerUI() {
+      const box = document.getElementById('tb-timer');
+      const val = document.getElementById('tb-timer-val');
+      if (!roomState || (!roomState.deadlineAt && !roomState.timerPaused)) {
+        box.classList.add('hidden');
+        lastBeepSecond = null;
+        return;
+      }
+      box.classList.remove('hidden');
+      if (roomState.timerPaused) {
+        val.textContent = '已暫停';
+        box.classList.remove('urgent');
+        return;
+      }
+      const now = Date.now() + serverOffsetMs;
+      const sec = Math.max(0, Math.ceil((roomState.deadlineAt - now) / 1000));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      val.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      box.classList.toggle('urgent', sec <= 10 && sec > 0);
+      if (sec <= 5 && sec > 0 && sec !== lastBeepSecond) {
+        lastBeepSecond = sec;
+        playTone(720, 0.05, 'triangle', 0.045);
+      }
+    }
+
+    // ==================== 大廳 ====================
+    function renderLobby() {
+      const s = roomState;
+      const isOwner = s.me.isOwner;
+      document.getElementById('lobby-code').textContent = s.code;
+      document.getElementById('lobby-player-count').textContent = s.players.length;
+
+      const inviteUrl = getInviteUrl();
+      document.getElementById('lobby-lan-hint').textContent = session.mode === 'supabase'
+        ? `跨網路邀請網址：${inviteUrl}`
+        : `同 Wi-Fi 裝置請開啟：${inviteUrl}`;
+
+      document.getElementById('lobby-bot-controls').classList.toggle('hidden', !isOwner);
+      document.getElementById('lobby-owner-badge').textContent = isOwner ? '你是房主（可調整）' : '僅房主可調整';
+      document.getElementById('btn-start-game').classList.toggle('hidden', !isOwner);
+      document.getElementById('lobby-wait-msg').classList.toggle('hidden', isOwner);
+      document.getElementById('btn-start-game').disabled = s.players.length < 3;
+
+      document.getElementById('lobby-roster').innerHTML = s.players.map((p, i) => `
+        <div class="roster-card anim-deal" style="animation-delay:${i * 40}ms;">
+          <div class="av">${esc(p.avatar)}</div>
+          <div style="min-width:0;">
+            <div class="nm">${esc(p.name)}</div>
+            <div class="rl">${p.isOwner ? '👑 房主' : p.isBot ? '🤖 AI 夥伴' : (p.connected ? '● 已連線' : '○ 離線中')}</div>
+          </div>
+          ${isOwner && p.isBot ? `<button class="roster-remove" title="移除" onclick="botAction('remove','${esc(p.id)}')">×</button>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('row-rounds').classList.toggle('hidden', s.settings.mode !== 'rounds');
+      document.getElementById('row-score').classList.toggle('hidden', s.settings.mode !== 'score');
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        const key = btn.dataset.setting;
+        const val = btn.dataset.val;
+        btn.classList.toggle('active', String(s.settings[key]) === String(val));
+        btn.disabled = !isOwner;
+      });
+    }
+
+    function getInviteUrl() {
+      const base = (session.mode === 'lan' && appConfig.lanUrls[0])
+        ? appConfig.lanUrls[0]
+        : `${location.origin}${location.pathname}`;
+      return `${base.replace(/\/$/, '')}/?room=${roomState.code}${session.mode === 'supabase' ? '&mode=supabase' : ''}`;
+    }
+
+    async function copyInviteLink() {
+      const url = getInviteUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('已複製邀請連結！貼到群組即可加入', '📋');
+      } catch {
+        showToast(url, '🔗', 4000);
+      }
+    }
+
+    async function copyRoomCode() {
+      try {
+        await navigator.clipboard.writeText(roomState.code);
+        showToast(`已複製房號 ${roomState.code}`, '📋');
+      } catch {
+        showToast(`房號：${roomState.code}`, '🔢');
+      }
+    }
+
+    async function updateSetting(key, val) {
+      try { await roomAction('settings', { [key]: val }); playTone(540, 0.05); }
+      catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function botAction(op, botId) {
+      try { await roomAction('bot', { op, botId }); playTone(op === 'add' ? 620 : 380, 0.06); }
+      catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function startGameReq() {
+      try { await roomAction('start', {}); playChime(); }
+      catch (err) { showToast(err.message, '⚠️'); }
+    }
+
+    // ==================== 階段 A ====================
+    function renderStageA() {
+      const s = roomState;
+      const d = s.currentDilemma;
+      const canControl = s.me.isOwner || s.me.isHost;
+
+      document.getElementById('sa-host-name').textContent = s.hostName;
+      document.getElementById('sa-id').textContent = d.id;
+      document.getElementById('sa-level').textContent = d.level === 'senior' ? '國高中進階' : '國小高年級';
+      document.getElementById('sa-mood').textContent = `心情：${d.mood}`;
+      document.getElementById('sa-emoji').textContent = d.emoji;
+      document.getElementById('sa-title').textContent = d.title;
+      document.getElementById('sa-text').textContent = d.text;
+      document.getElementById('sa-hint').textContent = d.promptHint;
+      document.getElementById('sa-deck-left').textContent = s.dilemmaRemaining;
+
+      document.getElementById('sa-controls').classList.toggle('hidden', !canControl);
+      document.getElementById('sa-wait-msg').classList.toggle('hidden', canControl);
+      document.getElementById('btn-reroll').disabled = s.dilemmaRemaining === 0;
+    }
+    async function rerollReq() {
+      try { await roomAction('reroll', {}); playTone(490, 0.08); } catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function goStageBReq() {
+      try { await roomAction('go-stage-b', {}); playTone(640, 0.08); } catch (err) { showToast(err.message, '⚠️'); }
+    }
+
+    // ==================== 階段 B ====================
+    function renderStageB() {
+      const s = roomState;
+      const d = s.currentDilemma;
+      document.getElementById('sb-emoji').textContent = d.emoji;
+      document.getElementById('sb-host-name').textContent = s.hostName;
+      document.getElementById('sb-title').textContent = d.title;
+      document.getElementById('sb-text').textContent = d.text;
+
+      const isWaiting = s.me.isSpectator || s.me.isHost || s.me.submitted;
+      document.getElementById('sb-waiting-panel').classList.toggle('hidden', !isWaiting);
+      document.getElementById('sb-draft-panel').classList.toggle('hidden', isWaiting);
+
+      const pct = s.totalSubmitters > 0 ? Math.round((s.submittedCount / s.totalSubmitters) * 100) : 0;
+      document.getElementById('sb-prog-text').textContent = `${s.submittedCount} / ${s.totalSubmitters}`;
+      document.getElementById('sb-draft-prog').textContent = `${s.submittedCount} / ${s.totalSubmitters}`;
+      document.getElementById('sb-prog-bar').style.width = `${pct}%`;
+
+      if (isWaiting) {
+        if (s.me.isHost) {
+          document.getElementById('sb-wait-emoji').textContent = '👑';
+          document.getElementById('sb-wait-title').textContent = '你是本回合當事人！';
+          document.getElementById('sb-wait-desc').textContent = '大家可以一邊陪伴聊聊你的心情，一邊等待夥伴們秘密選出最貼心的智慧。';
+        } else if (s.me.isSpectator) {
+          document.getElementById('sb-wait-emoji').textContent = '📺';
+          document.getElementById('sb-wait-title').textContent = '全班秘密出招中⋯⋯';
+          document.getElementById('sb-wait-desc').textContent = '請同學在自己的手機／平板上挑選 1 張靜思語與行動方案！';
+        } else {
+          document.getElementById('sb-wait-emoji').textContent = '✅';
+          document.getElementById('sb-wait-title').textContent = '你的溫暖提案已秘密送出！';
+          document.getElementById('sb-wait-desc').textContent = '系統將等全部夥伴送出後一起匿名洗牌揭曉，先深呼吸休息一下～';
+        }
+        const submitters = s.players.filter(p => !p.isHost);
+        document.getElementById('sb-status-chips').innerHTML = submitters.map(p => `
+          <span class="status-chip ${p.submitted ? 'done' : ''}">
+            ${p.submitted ? '✓' : '⏳'} ${esc(p.avatar)} ${esc(p.name)}
+          </span>
+        `).join('');
+        document.getElementById('sb-force-wrap').classList.toggle('hidden', !s.me.isOwner);
+      } else {
+        renderHandAndPresets();
+      }
+    }
+
+    function renderHandAndPresets() {
+      const s = roomState;
+      const d = s.currentDilemma;
+      const selectedCard = (s.me.hand || []).find(c => c.id === draft.cardId) || null;
+      const usingCustom = draft.customText.trim().length > 0;
+
+      document.getElementById('hand-grid').innerHTML = (s.me.hand || []).map((card, i) => {
+        const isSel = draft.cardId === card.id;
+        return `
+          <button type="button" class="hand-card anim-deal ${isSel ? 'selected' : ''}" style="animation-delay:${i * 45}ms;" onclick="pickHandCard(${card.id})">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;">
+              ${card.tags.map(tagHtml).join('')}
+              ${isSel ? '<span style="margin-left:auto;font-size:12px;font-weight:800;color:var(--gold-deep);">已選 ✓</span>' : ''}
+            </div>
+            <div class="hand-card-quote">${esc(card.text)}</div>
+            <div class="hand-card-foot">
+              <span>靜思語 #${String(card.id).padStart(2, '0')}</span>
+              <span>${isSel ? '點別張可更換' : '點擊選取'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('synergy-tip').textContent = selectedCard
+        ? `✨ 搭配「${selectedCard.tags.join('、')}」選項，獲選可多 +1 分！`
+        : '✨ 先選靜思語，會亮出契合標籤！';
+
+      document.getElementById('preset-grid').innerHTML = d.presets.map((pr, idx) => {
+        const isSel = !usingCustom && draft.presetIndex === idx;
+        const isSynergy = Boolean(selectedCard && selectedCard.tags.includes(pr.tag));
+        return `
+          <button type="button" class="preset-btn ${isSel ? 'selected' : ''} ${isSynergy ? 'synergy' : ''}" onclick="pickPreset(${idx})">
+            <span class="preset-num">${isSel ? '✓' : idx + 1}</span>
+            <div style="flex:1;min-width:0;">
+              <div class="preset-meta">
+                <span class="badge badge-soft" style="padding:2px 8px;font-size:11px;">${esc(pr.style)}</span>
+                ${tagHtml(pr.tag)}
+                ${isSynergy ? '<span class="badge badge-amber" style="padding:2px 8px;font-size:11px;">✨ 契合 +1</span>' : ''}
+              </div>
+              <div class="preset-text">${esc(pr.text)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('custom-active-badge').classList.toggle('hidden', !usingCustom);
+      const summary = document.getElementById('draft-summary');
+      if (!selectedCard) {
+        summary.textContent = '還沒選擇「靜思語心法卡」喔！';
+      } else if (!usingCustom && draft.presetIndex === null) {
+        summary.textContent = '已選心法卡！再選 1 個具體做法或自己寫一句～';
+      } else if (usingCustom) {
+        summary.textContent = '將送出你的自訂文字！準備好了嗎？';
+      } else {
+        const pr = d.presets[draft.presetIndex];
+        summary.textContent = selectedCard.tags.includes(pr.tag)
+          ? '✨ 完美契合！獲選可享額外 +1 契合加分！'
+          : '已選妥心法與做法，可點送出！';
+      }
+    }
+
+    function pickHandCard(cardId) { draft.cardId = cardId; playTone(660, 0.05); renderHandAndPresets(); }
+    function pickPreset(idx) {
+      draft.presetIndex = idx;
+      if (draft.customText.trim()) {
+        draft.customText = '';
+        document.getElementById('custom-input').value = '';
+      }
+      playTone(580, 0.05);
+      renderHandAndPresets();
+    }
+    function onCustomInput() { draft.customText = document.getElementById('custom-input').value; renderHandAndPresets(); }
+    function appendStarter(text) {
+      const inp = document.getElementById('custom-input');
+      inp.value = text;
+      inp.focus();
+      draft.customText = text;
+      renderHandAndPresets();
+    }
+    async function submitProposalReq() {
+      if (!draft.cardId) return showToast('請先在上方選 1 張靜思語心法卡！', '🃏');
+      const customText = draft.customText.trim();
+      if (!customText && draft.presetIndex === null) return showToast('請點選 1 個具體做法，或自己寫一句建議！', '💡');
+      try {
+        await roomAction('submit', { cardId: draft.cardId, presetIndex: customText ? null : draft.presetIndex, customText });
+        playTone(740, 0.09, 'triangle');
+        showToast('提案已秘密送出！', '✅');
+      } catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function forceRevealReq() {
+      try { await roomAction('force-reveal', {}); } catch (err) { showToast(err.message, '⚠️'); }
+    }
+
+    // ==================== 階段 B-Ready ====================
+    function renderStageBReady() {
+      const canControl = roomState.me.isOwner || roomState.me.isHost;
+      document.getElementById('btn-go-c').classList.toggle('hidden', !canControl);
+      document.getElementById('sbr-wait-msg').classList.toggle('hidden', canControl);
+    }
+    async function goStageCReq() {
+      try { await roomAction('go-stage-c', {}); } catch (err) { showToast(err.message, '⚠️'); }
+    }
+
+    // ==================== 階段 C ====================
+    function renderStageC() {
+      const s = roomState;
+      const d = s.currentDilemma;
+      document.getElementById('sc-emoji').textContent = d.emoji;
+      document.getElementById('sc-host-name').textContent = s.hostName;
+      document.getElementById('sc-title').textContent = d.title;
+      document.getElementById('sc-text').textContent = d.text;
+
+      const canTimer = (s.me.isOwner || s.me.isHost) && s.settings.discussSeconds > 0;
+      const timerBtn = document.getElementById('btn-toggle-timer');
+      timerBtn.classList.toggle('hidden', !canTimer);
+      timerBtn.textContent = s.timerPaused ? '▶️ 繼續' : '⏸ 暫停';
+
+      document.getElementById('sc-bet-left').textContent = s.me.isSpectator ? '-' : s.me.betCharges;
+      document.getElementById('sc-warmth-tokens').textContent = s.me.isSpectator ? '-' : s.me.warmthTokens;
+
+      document.getElementById('sc-proposals-grid').innerHTML = s.proposals.map((pr, idx) => {
+        const showInteract = !s.me.isSpectator;
+        const betBtnCls = pr.myBet ? 'btn btn-sm btn-active-sage' : 'btn btn-sm btn-soft-sage';
+        const warmBtnCls = pr.myWarmth ? 'btn btn-sm btn-active-rose' : 'btn btn-sm btn-soft-rose';
+        const betLabel = pr.myBet ? '✓ 已共鳴（收回）' : `🤝 貼心共鳴${pr.betCount ? ` (${pr.betCount})` : ''}`;
+        const warmLabel = pr.myWarmth ? '✓ 已加溫（收回）' : `❤️ 真心加溫${pr.warmthCount ? ` (${pr.warmthCount})` : ''}`;
+        return `
+          <div class="proposal-card anim-deal ${pr.isMine ? 'is-mine' : ''}" style="animation-delay:${idx * 55}ms;">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <span class="badge badge-dark">${esc(pr.label)}</span>
+                  <span class="badge badge-soft">${esc(pr.presetStyle)}</span>
+                </div>
+                ${pr.isMine ? '<span class="badge badge-amber">我的提案</span>' : ''}
+              </div>
+              <div class="prop-quote">「${esc(pr.card.text)}」</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                ${pr.card.tags.map(tagHtml).join('')}
+              </div>
+              <div class="prop-action">${esc(pr.actionText)}</div>
+              ${!showInteract ? `<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-sage num">🤝 ${pr.betCount} 共鳴</span>
+                <span class="badge badge-rose num">❤️ ${pr.warmthCount} 加溫</span>
+              </div>` : ''}
+            </div>
+
+            ${showInteract ? `
+              <div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line);">
+                <div class="prop-actions-bar">
+                  <button class="${betBtnCls}" ${s.me.isHost ? 'disabled title="當事人不能押寶喔"' : ''} onclick="supportReq('${esc(pr.id)}','bet',${pr.myBet ? "'undo'" : "'apply'"})">${betLabel}</button>
+                  <button class="${warmBtnCls}" onclick="supportReq('${esc(pr.id)}','warmth',${pr.myWarmth ? "'undo'" : "'apply'"})">${warmLabel}</button>
+                </div>
+                ${s.me.isHost ? `<button class="btn btn-amber btn-block btn-sm" style="min-height:44px;font-size:14px;" onclick="openChooseModal('${esc(pr.id)}')">👑 就決定是這張！</button>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('sc-bottom-hint').textContent = s.me.isHost
+        ? '👑 討論完成後，點選你「聽了最舒服／最想試試看」的提案吧！'
+        : `討論完成後，將由當事人「${s.hostName}」選出獲勝提案並贈送感受貼紙！`;
+    }
+
+    async function toggleTimerReq() {
+      try { await roomAction('toggle-timer', {}); } catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function supportReq(proposalId, type, action) {
+      try {
+        const res = await roomAction('support', { proposalId, type, action });
+        playTone(action === 'undo' ? 400 : 680, 0.07, 'triangle');
+        if (res.message) showToast(res.message, type === 'bet' ? '🤝' : '❤️');
+      } catch (err) {
+        showToast(err.message, '😊');
+      }
+    }
+
+    function openChooseModal(proposalId) {
+      const pr = roomState.proposals.find(p => p.id === proposalId);
+      if (!pr) return;
+      pendingChoose = { proposalId, stickerId: (appConfig.reactionStickers[0] || {}).id || 'understood' };
+      document.getElementById('choose-preview').textContent = `「${pr.card.text}」— ${pr.actionText}`;
+      renderStickerButtons();
+      document.getElementById('choose-modal').classList.remove('hidden');
+    }
+    function renderStickerButtons() {
+      document.getElementById('sticker-grid').innerHTML = appConfig.reactionStickers.map(st => `
+        <button type="button" class="sticker-btn ${pendingChoose.stickerId === st.id ? 'active' : ''}" onclick="pickSticker('${esc(st.id)}')">
+          <span style="font-size:28px;">${esc(st.emoji)}</span>
+          <span>${esc(st.label)}</span>
+        </button>
+      `).join('');
+    }
+    function pickSticker(id) { pendingChoose.stickerId = id; playTone(620, 0.05); renderStickerButtons(); }
+    function closeChooseModal() { document.getElementById('choose-modal').classList.add('hidden'); }
+    async function confirmChoose() {
+      if (!pendingChoose.proposalId) return;
+      try {
+        await roomAction('choose', { proposalId: pendingChoose.proposalId, stickerId: pendingChoose.stickerId });
+        closeChooseModal();
+      } catch (err) { showToast(err.message, '⚠️'); }
+    }
+
+    // ==================== 階段 D ====================
+    function renderStageD() {
+      const s = roomState;
+      document.getElementById('sd-host-name').textContent = s.hostName;
+      document.getElementById('sd-sticker-wrap').innerHTML = s.chosenSticker
+        ? `<span class="badge badge-amber" style="font-size:13.5px;padding:7px 16px;">回饋貼紙：${esc(s.chosenSticker.emoji)} ${esc(s.chosenSticker.label)}</span>`
+        : '';
+
+      document.getElementById('sd-reveal-grid').innerHTML = s.proposals.map((pr, i) => `
+        <div class="proposal-card anim-flip ${pr.isWinner ? 'is-winner' : ''}" style="animation-delay:${i * 95}ms;">
+          <div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge ${pr.isWinner ? 'badge-amber' : 'badge-soft'}">
+                ${pr.isWinner ? '👑 獲選提案' : esc(pr.label)}
+              </span>
+              <span style="font-size:13.5px;font-weight:800;">${esc(pr.authorAvatar)} ${esc(pr.authorName)}</span>
+            </div>
+            <div class="prop-quote">「${esc(pr.card.text)}」</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+              ${pr.card.tags.map(tagHtml).join('')}
+              ${pr.synergyMatch ? '<span class="badge badge-amber">✨ 契合閃耀</span>' : ''}
+              ${pr.isAuto ? '<span class="badge badge-soft">小幫手代選</span>' : ''}
+            </div>
+            <div class="prop-action">${esc(pr.actionText)}</div>
+            <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">
+              ${pr.betNames.map(n => `<span class="badge badge-sage">🤝 ${esc(n)} 共鳴</span>`).join('')}
+              ${pr.warmthNames.map(n => `<span class="badge badge-rose">❤️ ${esc(n)} 加溫</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('sd-log').innerHTML = s.roundLog.map(item => `
+        <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:var(--bg-ivory);border:1px solid var(--line);font-size:14px;font-weight:700;">
+          <span style="font-size:19px;">${esc(item.icon)}</span>
+          <span style="flex:1;line-height:1.5;">${esc(item.text)}</span>
+          <span class="badge badge-sage num">+${item.points}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('sd-cycle-note').classList.toggle('hidden', !s.finishingCycle || s.isLastRound);
+      const canControl = s.me.isOwner || s.me.isHost;
+      const btn = document.getElementById('btn-next-round');
+      btn.textContent = s.isLastRound ? '🏆 查看最終頒獎台 →' : '進入下一回合 →';
+      btn.classList.toggle('hidden', !canControl);
+      document.getElementById('sd-wait-msg').classList.toggle('hidden', canControl);
+    }
+
+    async function nextRoundReq() {
+      try { await roomAction('next', {}); playTone(620, 0.08); } catch (err) { showToast(err.message, '⚠️'); }
+    }
+
+    // ==================== 結算與金句回顧牆 ====================
+    function renderEnd() {
+      const s = roomState;
+      const aw = s.awards;
+      if (!aw) return;
+      document.getElementById('end-winner-line').textContent =
+        `總冠軍：${aw.winners.join('、')}（${aw.topScore} 分）`;
+
+      document.getElementById('end-leaderboard').innerHTML = aw.leaderboard.map((p, idx) => {
+        const isFirst = p.score === aw.topScore;
+        const medal = isFirst ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
+        return `
+          <div class="lb-row ${isFirst ? 'first' : ''}">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="num" style="font-size:22px;width:30px;text-align:center;font-weight:900;">${medal}</span>
+              <span style="font-size:24px;">${esc(p.avatar)}</span>
+              <div>
+                <div style="font-size:17px;font-weight:900;">${esc(p.name)}</div>
+                <div class="num" style="font-size:12px;color:var(--ink-2);font-weight:600;margin-top:2px;">
+                  獲選 ${p.wins}｜契合 ${p.synergyWins}｜押中 ${p.betSuccess}｜加溫 ${p.warmthGiven + p.warmthReceived}
+                </div>
+              </div>
+            </div>
+            <span class="num" style="font-size:22px;font-weight:900;color:var(--gold-deep);">${p.score} 分</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('end-awards').innerHTML = aw.specials.map(sp => `
+        <div class="award-card">
+          <div style="font-size:34px;margin-bottom:6px;">${esc(sp.icon)}</div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--gold-deep);letter-spacing:0.03em;">${esc(sp.title)}</div>
+          <div style="font-size:19px;font-weight:900;margin:8px 0 5px;">
+            ${sp.names.length ? esc(sp.names.join('、')) : '從缺'}
+          </div>
+          <div class="num" style="font-size:12px;color:var(--ink-3);font-weight:600;">
+            ${esc(sp.desc)} ${sp.value} 次
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('end-history').innerHTML = s.history.map(h => `
+        <div class="history-item">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:8px;">
+            <span class="badge badge-dark num">第 ${h.round} 回合</span>
+            <span style="font-size:13.5px;font-weight:800;">${esc(h.dilemmaEmoji)} ${esc(h.dilemmaTitle)}</span>
+            <span class="badge badge-soft">當事人：${esc(h.hostName)}</span>
+          </div>
+          <div style="font-size:16px;font-weight:800;line-height:1.55;margin-bottom:5px;">「${esc(h.aphorismText)}」</div>
+          <div style="font-size:13.5px;color:var(--ink-2);font-weight:500;line-height:1.6;">
+            行動：${esc(h.actionText)}（作者：${esc(h.authorName)}）
+            ${h.sticker ? `｜${esc(h.sticker.emoji)} ${esc(h.sticker.label)}` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('btn-end-restart').classList.toggle('hidden', !s.me.isOwner);
+      document.getElementById('btn-end-lobby').classList.toggle('hidden', !s.me.isOwner);
+    }
+
+    async function copyHistory() {
+      const s = roomState;
+      const lines = [
+        `【心靈轉折王｜本局溫暖金句紀錄】（房號 ${s.code}）`,
+        `總冠軍：${s.awards.winners.join('、')}（${s.awards.topScore} 分）`,
+        '',
+        ...s.history.map(h =>
+          `第 ${h.round} 回合｜${h.dilemmaTitle}\n靜思語：「${h.aphorismText}」\n行動：${h.actionText}（${h.authorName}）`
+        ),
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n\n'));
+        showToast('已複製整局金句紀錄！', '📋');
+      } catch {
+        showToast('瀏覽器不支援自動複製，請使用列印功能', 'ℹ️');
+      }
+    }
+
+    async function restartReq(toLobby) {
+      try { await roomAction('restart', { toLobby }); } catch (err) { showToast(err.message, '⚠️'); }
+    }
+
+    // ==================== 離開房間 ====================
+    function openLeaveModal() { document.getElementById('leave-modal').classList.remove('hidden'); }
+    function closeLeaveModal() { document.getElementById('leave-modal').classList.add('hidden'); }
+
+    async function leaveNow() {
+      closeLeaveModal();
+      const wasPhase = roomState ? roomState.phase : null;
+      if (roomState && !session.isSpectator && session.playerToken) {
+        try { await roomAction('leave', {}); } catch {}
+      }
+      disconnectStream();
+      roomState = null;
+      lastPhase = null;
+      lastToastId = null;
+      if (wasPhase === 'lobby' || wasPhase === 'end' || session.isSpectator) clearSavedSession();
+      showSection('view-home');
+      checkSavedBanner();
+    }
+
+    function checkSavedBanner() {
+      const saved = loadSavedSession();
+      const banner = document.getElementById('reconnect-banner');
+      if (saved && saved.roomCode && saved.playerToken) {
+        document.getElementById('rc-code').textContent = saved.roomCode;
+        document.getElementById('rc-name').textContent = saved.name || '';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // ==================== 初始化（自動偵測區網 / Supabase） ====================
+    async function init() {
+      updateSoundButtons();
+      renderAvatars();
+      checkSavedBanner();
+      appConfig.supabase = loadSupabaseCfg();
+
+      const params = new URLSearchParams(location.search);
+      const roomParam = (params.get('room') || '').trim().toUpperCase();
+      const modeParam = (params.get('mode') || '').trim().toLowerCase();
+
+      if (roomParam.length === 4) {
+        switchHomeTab('join');
+        document.getElementById('input-room-code').value = roomParam;
+      }
+
+      document.getElementById('input-room-code').addEventListener('input', e => {
+        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      });
+      document.getElementById('input-nickname').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          homeTab === 'create' ? handleCreateRoom() : handleJoinRoom(false);
+        }
+      });
+
+      // 探測是否有 Node 區網後端（若為 GitHub Pages 純靜態，將自動切換到 Supabase 模式）
+      try {
+        const res = await fetch('/api/info', { cache: 'no-store' });
+        if (res.ok) {
+          const info = await res.json();
+          appConfig.hasLanBackend = true;
+          appConfig.tags = info.tags || appConfig.tags;
+          appConfig.reactionStickers = info.reactionStickers || appConfig.reactionStickers;
+          appConfig.avatars = info.avatars || appConfig.avatars;
+          appConfig.lanUrls = info.lanUrls || [];
+          if (!isSupabaseReady() && info.supabase && info.supabase.url && info.supabase.anonKey) {
+            appConfig.supabase = info.supabase;
+          }
+          if (appConfig.avatars.length) {
+            selectedAvatar = appConfig.avatars[0];
+            renderAvatars();
+          }
+          if (appConfig.lanUrls.length) {
+            const box = document.getElementById('home-lan-box');
+            box.classList.remove('hidden');
+            box.textContent = `同區網連線網址：${appConfig.lanUrls.join(' / ')}`;
+          }
+        }
+      } catch {
+        appConfig.hasLanBackend = false;
+      }
+
+      if (modeParam === 'supabase' || !appConfig.hasLanBackend) {
+        appConfig.mode = 'supabase';
+      } else {
+        appConfig.mode = 'lan';
+      }
+      updateNetModeUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>

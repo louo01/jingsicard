@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: jingsi-card-game
+    runtime: node
+    plan: free
+    buildCommand: echo "No build step required (zero dependencies)"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 20

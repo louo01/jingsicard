@@ -27,7 +27,14 @@ function normalizeLevel(lv) {
 const PORT = Number(process.env.PORT) || 3000;
 const SHOULD_OPEN = process.argv.includes('--open');
 const PUBLIC_DIR = __dirname;
-const PUBLIC_FILES = new Set(['/index.html', '/data.js', '/config.js', '/supabase-mode.js']);
+const PUBLIC_FILES = new Set([
+  '/index.html',
+  '/data.js',
+  '/config.js',
+  '/supabase-mode.js',
+  '/bgm_village_suite.mp3',
+  '/bgm_village_suite.ogg',
+]);
 const MAX_PLAYERS = 8;
 const HAND_SIZE = 5;
 const ROOM_TTL_MS = 3 * 60 * 60 * 1000;
@@ -42,6 +49,8 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
 };
 
 /** @type {Map<string, any>} */
@@ -130,7 +139,7 @@ const REMIND_AFTER_MS = 90 * 1000;
 function defaultSettings() {
   return {
     mode: 'rounds',        // 'rounds' | 'score'
-    roundsPerPlayer: 3,    // 1..10（預設每人 3 次）
+    roundsPerPlayer: 2,    // 1..10（預設每人 2 次）
     targetScore: 7,        // 5 | 7 | 10
     draftSeconds: 0,       // 0 (不限，預設) | 45 | 60 | 90
     discussSeconds: 0,     // 0 (不限，預設) | 60 | 90 | 120
@@ -1235,7 +1244,7 @@ setInterval(() => {
 }, 10 * 60 * 1000).unref();
 
 // ==================== HTTP 伺服器路由 ====================
-function serveStatic(reqPath, res) {
+function serveStatic(req, reqPath, res) {
   const safePath = reqPath === '/' ? '/index.html' : reqPath;
   if (!PUBLIC_FILES.has(safePath)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -1246,17 +1255,57 @@ function serveStatic(reqPath, res) {
     res.writeHead(403);
     return res.end('Forbidden');
   }
-  fs.readFile(fullPath, (err, content) => {
-    if (err) {
+  fs.stat(fullPath, (err, stat) => {
+    if (err || !stat.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       return res.end('Not Found');
     }
     const ext = path.extname(fullPath).toLowerCase();
+    const isMedia = ext === '.mp3' || ext === '.ogg';
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const total = stat.size;
+    const range = req && req.headers ? req.headers.range : null;
+
+    if (range && isMedia) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+      if (!m) {
+        res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+        return res.end();
+      }
+      let start = m[1] ? parseInt(m[1], 10) : 0;
+      let end = m[2] ? parseInt(m[2], 10) : total - 1;
+      if (!m[1] && m[2]) {
+        start = Math.max(0, total - parseInt(m[2], 10));
+        end = total - 1;
+      }
+      if (isNaN(start) || isNaN(end) || start > end || start >= total) {
+        res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+        return res.end();
+      }
+      end = Math.min(end, total - 1);
+      res.writeHead(206, {
+        'Content-Type': contentType,
+        'Content-Range': `bytes ${start}-${end}/${total}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Cache-Control': 'public, max-age=86400',
+      });
+      if (req.method === 'HEAD') return res.end();
+      const stream = fs.createReadStream(fullPath, { start, end });
+      stream.on('error', () => { if (!res.headersSent) res.writeHead(500); res.end(); });
+      return stream.pipe(res);
+    }
+
     res.writeHead(200, {
-      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+      'Content-Type': contentType,
+      'Content-Length': total,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': isMedia ? 'public, max-age=86400' : 'no-cache',
     });
-    res.end(content);
+    if (req && req.method === 'HEAD') return res.end();
+    const stream = fs.createReadStream(fullPath);
+    stream.on('error', () => { if (!res.headersSent) res.writeHead(500); res.end(); });
+    stream.pipe(res);
   });
 }
 
@@ -1650,9 +1699,9 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { ok: false, error: '未知的操作' });
     }
 
-    // 靜態網頁
-    if (req.method === 'GET') {
-      return serveStatic(pathname, res);
+    // 靜態網頁與音訊
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      return serveStatic(req, pathname, res);
     }
 
     sendJson(res, 404, { ok: false, error: 'Not Found' });

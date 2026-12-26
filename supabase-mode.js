@@ -55,7 +55,7 @@
   function defaultSettings() {
     return {
       mode: 'rounds',
-      roundsPerPlayer: 3,
+      roundsPerPlayer: 2,
       targetScore: 7,
       draftSeconds: 0,
       discussSeconds: 0,

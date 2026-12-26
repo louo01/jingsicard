@@ -1859,7 +1859,8 @@
       </div>
       <div class="topbar-right">
         <span id="tb-timer" class="timer-box hidden"><span id="tb-timer-val">⏱ 00:00</span></span>
-        <button class="btn btn-ghost btn-sm" id="sound-btn" onclick="toggleSound()">🔊</button>
+        <button class="btn btn-ghost btn-sm" id="bgm-btn" onclick="toggleBgm()" title="背景音樂開關">🎵</button>
+        <button class="btn btn-ghost btn-sm" id="sound-btn" onclick="toggleSound()" title="音效開關">🔊</button>
         <button class="btn btn-ghost btn-sm" id="tb-leave-btn" onclick="openLeaveModal()">離開</button>
       </div>
       <div class="score-strip" id="score-strip"></div>
@@ -1875,6 +1876,7 @@
           <span id="home-mode-label">偵測連線模式⋯</span>
         </button>
         <button class="btn btn-ghost btn-sm" id="btn-aphorism-list" onclick="openAphorismModal()">📜 100 句靜思語</button>
+        <button class="btn btn-ghost btn-sm" id="home-bgm-btn" onclick="toggleBgm()">🎵 音樂開</button>
         <button class="btn btn-ghost btn-sm" id="home-sound-btn" onclick="toggleSound()">🔊 音效開</button>
       </div>
 
@@ -2102,14 +2104,14 @@
             </div>
             <div class="seg-group">
               <button class="seg-btn" data-setting="roundsPerPlayer" data-val="1" onclick="updateSetting('roundsPerPlayer',1)">1 回</button>
-              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="2" onclick="updateSetting('roundsPerPlayer',2)">2 回</button>
-              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="3" onclick="updateSetting('roundsPerPlayer',3)">3 回（預設）</button>
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="2" onclick="updateSetting('roundsPerPlayer',2)">2 回（預設）</button>
+              <button class="seg-btn" data-setting="roundsPerPlayer" data-val="3" onclick="updateSetting('roundsPerPlayer',3)">3 回</button>
               <button class="seg-btn" data-setting="roundsPerPlayer" data-val="4" onclick="updateSetting('roundsPerPlayer',4)">4 回</button>
               <button class="seg-btn" data-setting="roundsPerPlayer" data-val="5" onclick="updateSetting('roundsPerPlayer',5)">5 回</button>
             </div>
             <div class="rounds-stepper">
               <button type="button" class="stepper-btn" id="btn-rounds-minus" onclick="adjustRounds(-1)" aria-label="減少回合">−</button>
-              <span class="rounds-stepper-val num" id="rounds-stepper-val">每人 3 回</span>
+              <span class="rounds-stepper-val num" id="rounds-stepper-val">每人 2 回</span>
               <button type="button" class="stepper-btn" id="btn-rounds-plus" onclick="adjustRounds(1)" aria-label="增加回合">＋</button>
               <span style="font-size:12.5px;color:var(--ink-3);font-weight:700;padding-left:4px;">可自由調整 1～10 回</span>
             </div>
@@ -2630,6 +2632,12 @@
     </div>
   </div>
 
+  <!-- 背景音樂（兩首合成一首連續循環播放，MP3 支援全裝置含 iPhone／iPad，OGG 為備援） -->
+  <audio id="bgm-audio" loop preload="auto" playsinline>
+    <source src="bgm_village_suite.mp3" type="audio/mpeg" />
+    <source src="bgm_village_suite.ogg" type="audio/ogg" />
+  </audio>
+
   <!-- 共用題庫、可選設定檔與 Supabase 轉接層（離線亦可安全載入） -->
   <script src="data.js"></script>
   <script src="config.js"></script>
@@ -2640,6 +2648,7 @@
 
     const STORAGE_KEY = 'jingsi_turn_session_v2';
     const SOUND_KEY = 'jingsi_turn_sound_v2';
+    const BGM_KEY = 'jingsi_turn_bgm_v1';
     const SB_CFG_KEY = 'jingsi_supabase_cfg_v1';
 
     const fallbackData = window.JINGSI_DATA || {
@@ -2688,6 +2697,10 @@
     let selectedAvatar = '🐼';
     let selectedScenario = 'elementary';
     let soundEnabled = storageGet(SOUND_KEY) !== '0';
+    let bgmEnabled = storageGet(BGM_KEY) !== '0';
+    let bgmUnlocked = false;
+    let bgmPlaying = false;
+    let bgmResumeBound = false;
     let eventSource = null;
     let supabaseUnsub = null;
     let roomState = null;
@@ -2763,6 +2776,90 @@
       storageSet(SOUND_KEY, soundEnabled ? '1' : '0');
       updateSoundButtons();
       if (soundEnabled) playTone(640, 0.06);
+    }
+
+    // ==================== 背景音樂（兩首合成一首連續循環播放） ====================
+    const BGM_VOLUME = 0.28;
+    function getBgmAudio() {
+      return document.getElementById('bgm-audio');
+    }
+
+    function updateBgmButtons() {
+      const topBtn = document.getElementById('bgm-btn');
+      const homeBtn = document.getElementById('home-bgm-btn');
+      if (topBtn) topBtn.textContent = bgmEnabled ? '🎵' : '🔇';
+      if (homeBtn) homeBtn.textContent = bgmEnabled ? '🎵 音樂開' : '🔇 音樂關';
+    }
+
+    function tryPlayBgm() {
+      const audio = getBgmAudio();
+      if (!audio || !bgmEnabled) return;
+      audio.volume = BGM_VOLUME;
+      audio.loop = true;
+      if (!audio.paused) {
+        bgmPlaying = true;
+        return;
+      }
+      try {
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            bgmUnlocked = true;
+            bgmPlaying = true;
+            updateBgmButtons();
+          }).catch(function () {
+            bgmPlaying = false;
+          });
+        } else {
+          bgmUnlocked = true;
+          bgmPlaying = true;
+        }
+      } catch (_e) {
+        bgmPlaying = false;
+      }
+    }
+
+    function bindBgmAutoUnlock() {
+      if (bgmResumeBound) return;
+      bgmResumeBound = true;
+      const unlockHandler = function () {
+        if (!bgmEnabled) return;
+        const audio = getBgmAudio();
+        if (audio && audio.paused) tryPlayBgm();
+        if (bgmUnlocked) {
+          document.removeEventListener('pointerdown', unlockHandler, true);
+          document.removeEventListener('touchstart', unlockHandler, true);
+          document.removeEventListener('click', unlockHandler, true);
+          document.removeEventListener('keydown', unlockHandler, true);
+        }
+      };
+      document.addEventListener('pointerdown', unlockHandler, true);
+      document.addEventListener('touchstart', unlockHandler, true);
+      document.addEventListener('click', unlockHandler, true);
+      document.addEventListener('keydown', unlockHandler, true);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && bgmEnabled && bgmUnlocked) {
+          const audio = getBgmAudio();
+          if (audio && audio.paused) tryPlayBgm();
+        }
+      });
+    }
+
+    function toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      storageSet(BGM_KEY, bgmEnabled ? '1' : '0');
+      const audio = getBgmAudio();
+      if (bgmEnabled) {
+        tryPlayBgm();
+        showToast('背景音樂已開啟', '🎵', 1600);
+      } else {
+        if (audio) {
+          try { audio.pause(); } catch (_e) {}
+        }
+        bgmPlaying = false;
+        showToast('背景音樂已暫停', '🔇', 1600);
+      }
+      updateBgmButtons();
     }
 
     // ==================== Toast & Confetti（統一三色） ====================
@@ -3333,7 +3430,7 @@
 
       document.getElementById('row-rounds').classList.toggle('hidden', s.settings.mode !== 'rounds');
       document.getElementById('row-score').classList.toggle('hidden', s.settings.mode !== 'score');
-      const rp = Number(s.settings.roundsPerPlayer) || 3;
+      const rp = Number(s.settings.roundsPerPlayer) || 2;
       const previewEl = document.getElementById('lobby-rounds-preview');
       if (previewEl) {
         const calcPlayers = Math.max(3, s.players.length);
@@ -3388,7 +3485,7 @@
     }
     async function adjustRounds(delta) {
       if (!roomState || !roomState.me.isOwner) return;
-      const cur = Number(roomState.settings.roundsPerPlayer) || 3;
+      const cur = Number(roomState.settings.roundsPerPlayer) || 2;
       const next = Math.max(1, Math.min(10, cur + delta));
       if (next === cur) return;
       await updateSetting('roundsPerPlayer', next);
@@ -4307,6 +4404,9 @@
 
     async function init() {
       updateSoundButtons();
+      updateBgmButtons();
+      bindBgmAutoUnlock();
+      tryPlayBgm();
       renderHomeScenarios();
       renderAvatars();
       checkSavedBanner();

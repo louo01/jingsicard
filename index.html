@@ -1939,7 +1939,7 @@
       </div>
       <div class="topbar-right">
         <span id="tb-timer" class="timer-box hidden"><span id="tb-timer-val">⏱ 00:00</span></span>
-        <button class="btn btn-ghost btn-sm" id="bgm-btn" onclick="toggleBgm()" title="背景音樂開關">🎵</button>
+        <button class="btn btn-ghost btn-sm" id="bgm-btn" onclick="toggleBgm()" title="背景音樂已關閉（點擊開啟）">🔇</button>
         <button class="btn btn-ghost btn-sm" id="sound-btn" onclick="toggleSound()" title="音效開關">🔊</button>
         <button class="btn btn-ghost btn-sm" id="tb-leave-btn" onclick="openLeaveModal()">離開</button>
       </div>
@@ -1956,7 +1956,7 @@
           <span id="home-mode-label">偵測中⋯</span>
         </button>
         <div class="audio-pill" role="group" aria-label="聲音設定">
-          <button type="button" class="audio-pill-btn" id="home-bgm-btn" onclick="toggleBgm()" title="背景音樂開關" aria-label="背景音樂開關">🎵</button>
+          <button type="button" class="audio-pill-btn is-muted" id="home-bgm-btn" onclick="toggleBgm()" title="背景音樂已關閉（點擊開啟）" aria-label="背景音樂開關">🔇</button>
           <span class="audio-pill-divider" aria-hidden="true"></span>
           <button type="button" class="audio-pill-btn" id="home-sound-btn" onclick="toggleSound()" title="音效開關" aria-label="音效開關">🔊</button>
         </div>
@@ -2730,7 +2730,7 @@
   </div>
 
   <!-- 背景音樂（兩首合成一首連續循環播放，MP3 支援全裝置含 iPhone／iPad，OGG 為備援） -->
-  <audio id="bgm-audio" loop preload="auto" playsinline>
+  <audio id="bgm-audio" loop preload="none" playsinline>
     <source src="bgm_village_suite.mp3" type="audio/mpeg" />
     <source src="bgm_village_suite.ogg" type="audio/ogg" />
   </audio>
@@ -2745,7 +2745,7 @@
 
     const STORAGE_KEY = 'jingsi_turn_session_v2';
     const SOUND_KEY = 'jingsi_turn_sound_v2';
-    const BGM_KEY = 'jingsi_turn_bgm_v1';
+    const BGM_KEY = 'jingsi_turn_bgm_v2';
     const SB_CFG_KEY = 'jingsi_supabase_cfg_v1';
 
     const fallbackData = window.JINGSI_DATA || {
@@ -2794,7 +2794,7 @@
     let selectedAvatar = '🐼';
     let selectedScenario = 'elementary';
     let soundEnabled = storageGet(SOUND_KEY) !== '0';
-    let bgmEnabled = storageGet(BGM_KEY) !== '0';
+    let bgmEnabled = storageGet(BGM_KEY) === '1';
     let bgmUnlocked = false;
     let bgmPlaying = false;
     let bgmResumeBound = false;

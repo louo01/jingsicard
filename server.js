@@ -34,7 +34,11 @@ const PUBLIC_FILES = new Set([
   '/config.js',
   '/supabase-mode.js',
   '/manifest.json',
-  '/icon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
+  '/icons-3d.webp',
+  '/icons-3d.png',
   '/bgm_village_suite.mp3',
   '/bgm_village_suite.ogg',
 ]);
@@ -53,6 +57,7 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
@@ -1440,11 +1445,12 @@ function serveStatic(req, reqPath, res) {
       return stream.pipe(res);
     }
 
+    const isCacheable = isMedia || ext === '.png' || ext === '.webp' || ext === '.svg';
     res.writeHead(200, {
       'Content-Type': contentType,
       'Content-Length': total,
       'Accept-Ranges': 'bytes',
-      'Cache-Control': isMedia ? 'public, max-age=86400' : 'no-cache',
+      'Cache-Control': isCacheable ? 'public, max-age=86400' : 'no-cache',
     });
     if (req && req.method === 'HEAD') return res.end();
     const stream = fs.createReadStream(fullPath);

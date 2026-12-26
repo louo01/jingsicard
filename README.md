@@ -88,7 +88,11 @@ jingsi-card-game/          # 完全單層結構，無任何子資料夾
 ├── bgm_village_suite.mp3  # 合成背景音樂（MP3 主檔，支援全裝置循環播放）
 ├── bgm_village_suite.ogg  # 合成背景音樂（OGG 備援檔）
 ├── manifest.json          # PWA 加入主畫面設定（全螢幕開啟）
-├── icon.svg               # 應用程式向量圖示
+├── icon-192.png           # 3D 立體應用程式圖示（192×192）
+├── icon-512.png           # 3D 立體應用程式高解析圖示（512×512）
+├── apple-touch-icon.png   # iPhone／iPad 主畫面圖示（180×180）
+├── icons-3d.webp          # 全遊戲 112 枚 3D 立體小圖示圖集（WebP 主檔，288 KB）
+├── icons-3d.png           # 全遊戲 112 枚 3D 立體小圖示圖集（PNG 備援檔）
 ├── 啟動遊戲.bat            # Windows 一鍵啟動
 ├── start.command          # macOS 一鍵啟動
 ├── start.sh               # Linux 一鍵啟動

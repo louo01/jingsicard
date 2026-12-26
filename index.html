@@ -8,8 +8,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="心靈轉折王" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preload" as="image" type="image/webp" href="icons-3d.webp" />
   <title>心靈轉折王｜校園正向靜思語連線卡牌遊戲</title>
   <style>
     /* =====================================================================
@@ -1519,6 +1521,44 @@
     body.is-spectator .player-pill { font-size: 15px; padding: 7px 14px; }
     body.is-spectator .dilemma-title { font-size: clamp(34px, 5vw, 48px); }
     body.is-spectator .dilemma-text { font-size: clamp(26px, 3.2vw, 33px); }
+
+    /* ==================== 3D 立體小圖示系統（112 枚單一圖集＋語意對應，全遊戲覆蓋） ==================== */
+    .i3d {
+      display: inline-block;
+      width: 1.32em;
+      height: 1.32em;
+      vertical-align: -0.26em;
+      background-image: url("icons-3d.webp");
+      background-size: 800% 1400%;
+      background-repeat: no-repeat;
+      flex-shrink: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 2px rgba(42, 35, 29, 0.16));
+    }
+    body.no-webp .i3d { background-image: url("icons-3d.png"); }
+    .btn .i3d { width: 1.26em; height: 1.26em; vertical-align: -0.24em; }
+    .badge .i3d { width: 1.22em; height: 1.22em; vertical-align: -0.22em; }
+    .audio-pill-btn .i3d { width: 1.32em; height: 1.32em; vertical-align: middle; }
+    .avatar-btn .i3d { width: 1.36em; height: 1.36em; vertical-align: middle; filter: drop-shadow(0 2px 3px rgba(42, 35, 29, 0.18)); }
+    .roster-card .av .i3d { width: 1.25em; height: 1.25em; vertical-align: middle; filter: drop-shadow(0 2px 4px rgba(42, 35, 29, 0.2)); }
+    .player-pill .i3d { width: 1.3em; height: 1.3em; vertical-align: -0.24em; }
+    .dilemma-emoji .i3d,
+    .dilemma-mini-emoji .i3d,
+    .host-banner-icon .i3d,
+    .remind-banner-icon .i3d,
+    .trick-emoji .i3d,
+    .award-card .i3d {
+      width: 1.18em;
+      height: 1.18em;
+      vertical-align: middle;
+      filter: drop-shadow(0 4px 8px rgba(42, 35, 29, 0.18));
+    }
+    .rule-icon .i3d { width: 1.22em; height: 1.22em; vertical-align: middle; }
+    .sticker-btn .i3d { width: 1.32em; height: 1.32em; vertical-align: middle; }
+    .toast .i3d { width: 1.3em; height: 1.3em; vertical-align: -0.22em; }
+    .hero-kicker .i3d { width: 1.28em; height: 1.28em; vertical-align: -0.24em; }
+    .mode-card-btn .mc-top .i3d { width: 1.32em; height: 1.32em; vertical-align: -0.22em; }
+    .stage-header .i3d { filter: drop-shadow(0 5px 10px rgba(42, 35, 29, 0.2)); }
     .deck-layer.l1 {
       display: flex;
       flex-direction: column;
@@ -5438,6 +5478,147 @@
       }
     }
 
+    // ==================== 3D 立體小圖示自動轉換系統（112 枚 3D 圖集＋情境語意對應，全遊戲 156 個圖示全覆蓋） ====================
+    var ICON_3D_POS = {
+      '🐼': '0% 0%', '🦊': '14.2857% 0%', '🐰': '28.5714% 0%', '🐻': '42.8571% 0%',
+      '🐱': '57.1429% 0%', '🐶': '71.4286% 0%', '🐨': '85.7143% 0%', '🐯': '100% 0%',
+      '🦁': '0% 7.6923%', '🐸': '14.2857% 7.6923%', '🐧': '28.5714% 7.6923%', '🦄': '42.8571% 7.6923%',
+      '🤖': '57.1429% 7.6923%', '🥇': '71.4286% 7.6923%', '🥈': '85.7143% 7.6923%', '🥉': '100% 7.6923%',
+      '🎒': '0% 15.3846%', '🎓': '14.2857% 15.3846%', '🏡': '28.5714% 15.3846%', '🌍': '42.8571% 15.3846%',
+      '🌟': '57.1429% 15.3846%', '🌪': '71.4286% 15.3846%', '🔍': '85.7143% 15.3846%', '🪞': '100% 15.3846%',
+      '🧭': '0% 23.0769%', '👑': '14.2857% 23.0769%', '🏆': '28.5714% 23.0769%', '🎁': '42.8571% 23.0769%',
+      '🃏': '57.1429% 23.0769%', '🎴': '71.4286% 23.0769%', '✨': '85.7143% 23.0769%', '🔥': '100% 23.0769%',
+      '🍃': '0% 30.7692%', '🔔': '14.2857% 30.7692%', '🫖': '28.5714% 30.7692%', '🍵': '42.8571% 30.7692%',
+      '❤': '57.1429% 30.7692%', '💖': '71.4286% 30.7692%', '💗': '85.7143% 30.7692%', '🤝': '100% 30.7692%',
+      '🫶': '0% 38.4615%', '🚀': '14.2857% 38.4615%', '☀': '28.5714% 38.4615%', '💡': '42.8571% 38.4615%',
+      '🧠': '57.1429% 38.4615%', '🔮': '71.4286% 38.4615%', '🎉': '85.7143% 38.4615%', '🎭': '100% 38.4615%',
+      '🎵': '0% 46.1538%', '🔊': '14.2857% 46.1538%', '🔇': '28.5714% 46.1538%', '📖': '42.8571% 46.1538%',
+      '📜': '57.1429% 46.1538%', '⚙': '71.4286% 46.1538%', '📋': '85.7143% 46.1538%', '🖨': '100% 46.1538%',
+      '🖼': '0% 53.8462%', '📱': '14.2857% 53.8462%', '📺': '28.5714% 53.8462%', '🔄': '42.8571% 53.8462%',
+      '⏰': '57.1429% 53.8462%', '⏳': '71.4286% 53.8462%', '⚠': '85.7143% 53.8462%', '✅': '100% 53.8462%',
+      '⏱': '0% 61.5385%', 'ℹ': '14.2857% 61.5385%', '✏': '28.5714% 61.5385%', '👥': '42.8571% 61.5385%',
+      '🤫': '57.1429% 61.5385%', '🎮': '71.4286% 61.5385%', '📦': '85.7143% 61.5385%', '👂': '100% 61.5385%',
+      '⏭': '0% 69.2308%', '🎯': '14.2857% 69.2308%', '📊': '28.5714% 69.2308%', '🏁': '42.8571% 69.2308%',
+      '🚪': '57.1429% 69.2308%', '☁': '71.4286% 69.2308%', '🧹': '85.7143% 69.2308%', '🔗': '100% 69.2308%',
+      '🌐': '0% 76.9231%', '⏸': '14.2857% 76.9231%', '▶': '28.5714% 76.9231%', '😊': '42.8571% 76.9231%',
+      '😰': '57.1429% 76.9231%', '😔': '71.4286% 76.9231%', '🔢': '85.7143% 76.9231%', '💬': '100% 76.9231%',
+      '💔': '0% 84.6154%', '⚖': '14.2857% 84.6154%', '🏀': '28.5714% 84.6154%', '📚': '42.8571% 84.6154%',
+      '🎨': '57.1429% 84.6154%', '🎤': '71.4286% 84.6154%', '☔': '85.7143% 84.6154%', '🚗': '100% 84.6154%',
+      '🧧': '0% 92.3077%', '🛋': '14.2857% 92.3077%', '💳': '28.5714% 92.3077%', '🧸': '42.8571% 92.3077%',
+      '☕': '57.1429% 92.3077%', '🧩': '71.4286% 92.3077%', '🥤': '85.7143% 92.3077%', '🏺': '100% 92.3077%',
+      '📞': '0% 100%', '🛌': '14.2857% 100%', '💼': '28.5714% 100%', '🚇': '42.8571% 100%',
+      '🍜': '57.1429% 100%', '🏢': '71.4286% 100%', '💵': '85.7143% 100%', '🫣': '100% 100%',
+      '🏠': '28.5714% 15.3846%', '📉': '28.5714% 69.2308%', '💧': '85.7143% 92.3077%', '⚡': '100% 23.0769%',
+      '🖊': '28.5714% 61.5385%', '🤐': '57.1429% 61.5385%', '📝': '85.7143% 46.1538%', '♻': '0% 30.7692%',
+      '🥦': '57.1429% 100%', '😣': '57.1429% 76.9231%', '🚽': '85.7143% 69.2308%', '🚌': '100% 84.6154%',
+      '🏃': '42.8571% 69.2308%', '🧽': '85.7143% 69.2308%', '📅': '71.4286% 53.8462%', '👟': '28.5714% 92.3077%',
+      '🌧': '71.4286% 69.2308%', '📣': '71.4286% 84.6154%', '🧴': '28.5714% 15.3846%', '📲': '14.2857% 53.8462%',
+      '🫂': '0% 38.4615%', '🪑': '42.8571% 61.5385%', '✋': '100% 76.9231%', '💸': '85.7143% 100%',
+      '🛠': '71.4286% 46.1538%', '🌫': '71.4286% 69.2308%', '🌅': '28.5714% 38.4615%', '🎸': '0% 46.1538%',
+      '🍽': '57.1429% 100%', '🧺': '85.7143% 69.2308%', '🏥': '85.7143% 30.7692%', '🕊': '28.5714% 15.3846%',
+      '🎂': '85.7143% 38.4615%', '🗣': '100% 76.9231%', '😬': '100% 100%', '🛒': '100% 30.7692%',
+      '📈': '28.5714% 69.2308%', '🧍': '42.8571% 61.5385%', '🎗': '71.4286% 30.7692%', '💭': '100% 76.9231%',
+      '🌼': '85.7143% 23.0769%', '🛤': '0% 23.0769%',
+      '🙂': '42.8571% 76.9231%', '👋': '100% 30.7692%'
+    };
+    var _i3dSkipTags = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, TITLE: 1, NOSCRIPT: 1 };
+    var _i3dKeys = Object.keys(ICON_3D_POS).sort(function (a, b) { return b.length - a.length; });
+    var _i3dRx = new RegExp('(' + _i3dKeys.map(function (k) {
+      return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\uFE0F?';
+    }).join('|') + ')', 'g');
+
+    function _shouldSkip3DNode(el) {
+      if (!el || el.nodeType !== 1) return true;
+      if (_i3dSkipTags[el.tagName]) return true;
+      if (el.classList && (el.classList.contains('i3d') || el.classList.contains('no-3d'))) return true;
+      return false;
+    }
+
+    function _upgrade3DTextNode(node) {
+      if (!node || node.nodeType !== 3 || !node.nodeValue) return;
+      var parent = node.parentNode;
+      if (!parent || _shouldSkip3DNode(parent)) return;
+      var txt = node.nodeValue;
+      _i3dRx.lastIndex = 0;
+      if (!_i3dRx.test(txt)) return;
+      _i3dRx.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var last = 0, m;
+      while ((m = _i3dRx.exec(txt)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        }
+        var raw = m[0];
+        var key = raw.replace(/\uFE0F/g, '');
+        var pos = ICON_3D_POS[key];
+        if (pos) {
+          var sp = document.createElement('span');
+          sp.className = 'i3d';
+          sp.setAttribute('role', 'img');
+          sp.setAttribute('aria-label', raw);
+          sp.style.backgroundPosition = pos;
+          frag.appendChild(sp);
+        } else {
+          frag.appendChild(document.createTextNode(raw));
+        }
+        last = m.index + raw.length;
+      }
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      parent.replaceChild(frag, node);
+    }
+
+    function upgrade3DIconsIn(root) {
+      if (!root) return;
+      if (root.nodeType === 3) { _upgrade3DTextNode(root); return; }
+      if (_shouldSkip3DNode(root)) return;
+      var list = [];
+      try {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (n) {
+            var p = n.parentNode;
+            if (!p || _shouldSkip3DNode(p)) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        }, false);
+        var cur;
+        while ((cur = walker.nextNode())) list.push(cur);
+      } catch (_e) {
+        for (var i = 0; i < root.childNodes.length; i++) upgrade3DIconsIn(root.childNodes[i]);
+        return;
+      }
+      for (var j = 0; j < list.length; j++) _upgrade3DTextNode(list[j]);
+    }
+
+    function init3DIcons() {
+      // 偵測舊版瀏覽器是否支援 WebP，不支援則自動改用 icons-3d.png
+      try {
+        var c = document.createElement('canvas');
+        if (c.getContext && c.getContext('2d')) {
+          if (c.toDataURL('image/webp').indexOf('data:image/webp') !== 0) {
+            document.body.classList.add('no-webp');
+          }
+        }
+      } catch (_e) {}
+
+      upgrade3DIconsIn(document.body);
+      if (typeof MutationObserver !== 'undefined') {
+        var obs = new MutationObserver(function (muts) {
+          for (var i = 0; i < muts.length; i++) {
+            var mu = muts[i];
+            if (mu.type === 'characterData') {
+              _upgrade3DTextNode(mu.target);
+            } else if (mu.addedNodes && mu.addedNodes.length) {
+              for (var j = 0; j < mu.addedNodes.length; j++) {
+                upgrade3DIconsIn(mu.addedNodes[j]);
+              }
+            }
+          }
+        });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    }
+
+    init3DIcons();
     init();
   </script>
 </body>

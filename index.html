@@ -2103,7 +2103,7 @@
             <!-- 分頁 3：錦囊妙計 -->
             <div id="mpanel-trick" class="hidden" style="font-size:14.5px;line-height:1.65;color:var(--ink);">
               <p style="margin:0 0 12px;color:var(--ink-2);font-size:14px;">
-                房主可在大廳自由切換<strong>「經典純淨版」</strong>或<strong>「刺激錦囊版」</strong>。錦囊牌堆<strong>共 20 張（5 種功能卡各 4 張）</strong>，每人開局從牌堆<strong>蓋牌抽出 1 張</strong>：
+                房主可在大廳自由切換<strong>「經典純淨版」</strong>或<strong>「刺激錦囊版」</strong>。錦囊牌堆<strong>共 20 張（5 種功能卡各 4 張）</strong>，每人開局從牌堆<strong>蓋牌抽出 2 張</strong>：
               </p>
               <div class="rule-item">
                 <span class="rule-icon">🌟</span>
@@ -2258,7 +2258,7 @@
             <div class="setting-label">遊戲模式（錦囊妙計卡）</div>
             <div class="seg-group">
               <button class="seg-btn" data-setting="tricksEnabled" data-val="false" onclick="updateSetting('tricksEnabled',false)">🍃 經典純淨版（無功能牌）</button>
-              <button class="seg-btn" data-setting="tricksEnabled" data-val="true" onclick="updateSetting('tricksEnabled',true)">🎁 刺激錦囊版（開局抽 1 張）</button>
+              <button class="seg-btn" data-setting="tricksEnabled" data-val="true" onclick="updateSetting('tricksEnabled',true)">🎁 刺激錦囊版（開局抽 2 張）</button>
             </div>
           </div>
 
@@ -3744,13 +3744,13 @@
         draft.useTrickUid = null;
       }
 
-      const cardsHtml = tricks.map(t => {
+      const cardsHtml = tricks.map((t, idx) => {
         if (!trickUi.revealed[t.uid]) {
           return `
             <button type="button" class="trick-back-btn" onclick="flipTrickCard('${esc(t.uid)}')">
               <div class="trick-back-icon">🎁</div>
               <div>
-                <div style="font-size:15px;font-weight:900;letter-spacing:0.02em;">點擊抽出你的錦囊妙計卡</div>
+                <div style="font-size:15px;font-weight:900;letter-spacing:0.02em;">點擊抽出第 ${idx + 1} 張錦囊卡</div>
                 <div style="font-size:12px;color:var(--gold-light);font-weight:600;margin-top:3px;">從錦囊牌堆隨機蓋牌抽出・全程保密</div>
               </div>
             </button>

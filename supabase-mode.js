@@ -7,6 +7,7 @@
   const ROOT = typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : {});
   const MAX_PLAYERS = 8;
   const HAND_SIZE = 5;
+  const OPENING_TRICKS = 2;
   const AVATARS = ['🐼', '🦊', '🐰', '🐻', '🐱', '🐶', '🐨', '🐯', '🦁', '🐸', '🐧', '🦄'];
   const BOT_NAMES = ['小暖機器人', '點燈夥伴', '同理小助教', '星光隊友', '向陽小幫手', '寬心學長', '微笑精靈'];
 
@@ -112,19 +113,151 @@
     return shuffle(deck);
   }
 
-  function drawTrick(room) {
+  function drawTrick(room, avoidIds) {
     if (!room.trickDeck || room.trickDeck.length === 0) {
       room.trickDeck = buildTrickDeck();
+    }
+    if (avoidIds && avoidIds.size > 0) {
+      const diffIdx = room.trickDeck.findIndex(t => !avoidIds.has(t.id));
+      if (diffIdx !== -1) return room.trickDeck.splice(diffIdx, 1)[0];
     }
     return room.trickDeck.pop();
   }
 
-  function drawAphorism(room) {
+  function drawOpeningTricks(room) {
+    const tricks = [];
+    const usedIds = new Set();
+    for (let i = 0; i < OPENING_TRICKS; i++) {
+      const tr = drawTrick(room, usedIds);
+      tricks.push(tr);
+      usedIds.add(tr.id);
+    }
+    return tricks;
+  }
+
+  const FAMILY_ONLY_IDS = new Set([2, 23, 24, 26, 51, 52, 53, 54, 55, 56, 58, 60]);
+  const PARENTING_ONLY_IDS = new Set([55, 59, 60]);
+  const ECO_ONLY_IDS = new Set([31, 32, 100]);
+
+  const DILEMMA_MATCH_RULES = [
+    { rx: /父母|爸媽|孝|長輩|阿公|阿嬤|獨居|公婆|岳父|教養|子女|孩子/, tags: ['#感恩', '#同理'], kw: ['父母', '孝順', '報恩', '知恩', '陪伴父母', '傳家', '對子女要放心', '家庭是永遠的學校'] },
+    { rx: /環保|垃圾|冷氣|寶特瓶|地球|廚餘|浪費|資源/, tags: ['#感恩', '#行動'], kw: ['環保', '垃圾變黃金', '愛護身邊物', '疼惜大地', '愛山、愛海', '惜福就會造福'] },
+    { rx: /小抄|作弊|抄襲|抄\s*AI|說謊|謊|多找|弄丟|偷拿|詐騙|募款|翹課|電子煙|直銷/, tags: ['#誠實', '#行動'], kw: ['謊言', '是非要分明', '做壞事不能多我一人', '言重則信重', '對的事，做就對了', '自己做的功夫才牢靠', '不對的事'] },
+    { rx: /撞倒|摔破|打破|弄髒|弄壞|忘記做|忘記.*家事|傳錯訊息|犯了.*錯誤|掉棒|借東西不還/, tags: ['#誠實', '#溝通'], kw: ['不怕錯', '改過', '為自己找藉口', '學點頭，學低頭', '理直要氣和', '原諒別人', '盡本分', '言重則信重'] },
+    { rx: /亂切車道|插隊|噪音|冷戰|送錯餐|罵|脾氣|路怒|外放|酸|批評|綽號|網路上跟陌生人/, tags: ['#轉念', '#包容'], kw: ['生氣，就是拿別人的錯誤', '發脾氣', '學點頭，學低頭', '原諒別人，就是善待自己', '理直要氣和', '莫讓批評', '聽到壞話要善解', '口吐蓮花', '話多不如話少'] },
+    { rx: /吵起來|排練|意見不同|意見不合|擺爛|搶功勞|收尾苦工|跨部門|合作|室友|輪班/, tags: ['#溝通', '#包容'], kw: ['心不平、氣不和', '團體和諧', '心合、齊力', '有心，就能零距離', '身體力行做好榜樣', '理直要氣和', '縮小自己', '是非要放得下'] },
+    { rx: /考砸|考試|落選|失敗|作業|拖延|沒自信|怯場|撞牆|倦怠|十字路口|志願|值日生|打掃|廁所|上台|朗讀|打工|社團|甄選|不擅長|比較|學霸/, tags: ['#毅力', '#轉念'], kw: ['從失敗中站起來', '克服困難', '信心、毅力、勇氣', '不要小看自己', '滴水穿石', '善用時間', '空過一天', '甘願做，歡喜受', '盡本分', '無心做事', '不求事事如意', '守住現在', '多一個好習慣', '自己吃的飯'] },
+    { rx: /好朋友|新同學|吃醋|已讀|排擠|變故|離別|畢業|分班|羨慕|潮流|曖昧|感情|偏心|紀念日|稱讚|不熟|下雨|傘|忘記帶|毛孩|寵物|推車/, tags: ['#同理', '#感恩'], kw: ['心美看什麼都美', '計較得少', '欣賞他人', '有心，就能零距離', '幸福不是', '屋寬不如心寬', '清茶淡香', '有苦的人走不過來', '付出無所求', '帶著微笑', '面帶笑容', '增一分感恩心', '口說好話', '時時好心', '清淡生活', '歡喜心'] },
+  ];
+
+  function buildDilemmaScorer(dilemma) {
+    const d = dilemma || {};
+    const titleCtx = `${d.title || ''}`;
+    const fullCtx = `${titleCtx} ${d.mood || ''} ${d.text || ''}`;
+    const isFamilyTheme = d.level === 'family' || /父母|爸媽|孝|長輩|阿公|阿嬤|獨居|公婆|岳父|教養|子女|孩子|家庭|家人|手足|兄弟|姊妹/.test(fullCtx);
+    const isEcoTheme = /環保|垃圾|冷氣|寶特瓶|地球|廚餘|浪費|資源|回收|環境|自然/.test(fullCtx);
+    const isSchoolStudent = d.level === 'elementary' || d.level === 'secondary';
+    const presetTags = new Set((d.presets || []).map(p => p.tag).filter(Boolean));
+
+    const boostTags = {};
+    const boostKw = new Set();
+    DILEMMA_MATCH_RULES.forEach(r => {
+      const titleHit = r.rx.test(titleCtx);
+      const bodyHit = r.rx.test(fullCtx);
+      if (titleHit || bodyHit) {
+        const w = titleHit ? 4 : 1;
+        r.tags.forEach(t => { boostTags[t] = (boostTags[t] || 0) + w; });
+        r.kw.forEach(k => boostKw.add(titleHit ? `T:${k}` : `B:${k}`));
+      }
+    });
+    if (d.level === 'family') boostTags['#感恩'] = (boostTags['#感恩'] || 0) + 1;
+
+    return card => {
+      let s = 0;
+      let mismatch = false;
+      if (!isFamilyTheme && FAMILY_ONLY_IDS.has(card.id)) mismatch = true;
+      if (isSchoolStudent && !isFamilyTheme && PARENTING_ONLY_IDS.has(card.id)) mismatch = true;
+      if (!isEcoTheme && ECO_ONLY_IDS.has(card.id)) mismatch = true;
+
+      (card.tags || []).forEach(t => {
+        s += boostTags[t] || 0;
+        if (presetTags.has(t)) s += 1;
+      });
+      boostKw.forEach(entry => {
+        const isTitle = entry.startsWith('T:');
+        const kw = entry.slice(2);
+        if (card.text.includes(kw)) s += isTitle ? 12 : 3;
+      });
+      if (mismatch) s -= 100;
+      return { score: s, mismatch };
+    };
+  }
+
+  function drawAphorism(room, excludeIds) {
     const { APHORISM_CARDS } = getData();
     if (!room.aphorismDeck || room.aphorismDeck.length === 0) {
       room.aphorismDeck = shuffle(APHORISM_CARDS);
     }
-    return room.aphorismDeck.pop();
+    const ex = excludeIds || new Set();
+    let candidates = room.aphorismDeck.filter(c => !ex.has(c.id));
+    if (!candidates.length) {
+      room.aphorismDeck = shuffle(APHORISM_CARDS);
+      candidates = room.aphorismDeck.filter(c => !ex.has(c.id));
+      if (!candidates.length) candidates = room.aphorismDeck;
+    }
+
+    let picked = null;
+    if (room.currentDilemma) {
+      const scoreFn = buildDilemmaScorer(room.currentDilemma);
+      const evaluated = shuffle(candidates).map(c => {
+        const res = scoreFn(c);
+        return { card: c, score: res.score, mismatch: res.mismatch };
+      });
+      const safe = evaluated.filter(e => !e.mismatch);
+      const basePool = safe.length ? safe : evaluated;
+      basePool.sort((a, b) => b.score - a.score);
+
+      const maxScore = basePool[0].score;
+      const minKeep = Math.min(basePool.length, 16);
+      const maxKeep = Math.min(basePool.length, 32);
+      let drawPool;
+      if (maxScore >= 4) {
+        const threshold = Math.max(2, Math.floor(maxScore * 0.4));
+        const strong = basePool.filter(e => e.score >= threshold);
+        drawPool = strong.length >= minKeep
+          ? strong.slice(0, maxKeep)
+          : basePool.slice(0, Math.min(basePool.length, 24));
+      } else {
+        drawPool = basePool;
+      }
+
+      const totalW = drawPool.reduce((acc, e) => acc + 1 + Math.max(0, e.score), 0);
+      let roll = Math.random() * totalW;
+      picked = drawPool[0].card;
+      for (let i = 0; i < drawPool.length; i++) {
+        roll -= (1 + Math.max(0, drawPool[i].score));
+        if (roll <= 0) { picked = drawPool[i].card; break; }
+      }
+    } else {
+      picked = candidates[candidates.length - 1];
+    }
+
+    const idx = room.aphorismDeck.findIndex(c => c.id === picked.id);
+    if (idx !== -1) room.aphorismDeck.splice(idx, 1);
+    return picked;
+  }
+
+  function dealOpeningHands(room) {
+    room.players.forEach(p => {
+      const hand = [];
+      const ids = new Set();
+      for (let i = 0; i < HAND_SIZE; i++) {
+        const c = drawAphorism(room, ids);
+        hand.push(c);
+        ids.add(c.id);
+      }
+      p.hand = hand;
+    });
   }
 
   const VALID_LEVELS = new Set(['elementary', 'secondary', 'family', 'general', 'all']);
@@ -155,11 +288,13 @@
     return room.finishingCycle && cycleComplete;
   }
 
-  function startRound(room) {
-    if (!room.dilemmaDeck || room.dilemmaDeck.length === 0) {
-      room.dilemmaDeck = buildDilemmaDeck(room.settings.level);
+  function startRound(room, keepCurrentDilemma) {
+    if (!keepCurrentDilemma) {
+      if (!room.dilemmaDeck || room.dilemmaDeck.length === 0) {
+        room.dilemmaDeck = buildDilemmaDeck(room.settings.level);
+      }
+      room.currentDilemma = room.dilemmaDeck.pop();
     }
-    room.currentDilemma = room.dilemmaDeck.pop();
     room.proposals = [];
     room.chosenProposalId = null;
     room.chosenStickerId = null;
@@ -181,6 +316,7 @@
 
   function startGame(room) {
     room.dilemmaDeck = buildDilemmaDeck(room.settings.level);
+    room.currentDilemma = room.dilemmaDeck.pop();
     room.aphorismDeck = shuffle(getData().APHORISM_CARDS);
     room.trickDeck = room.settings.tricksEnabled ? buildTrickDeck() : [];
     room.round = 1;
@@ -192,8 +328,8 @@
 
     room.players.forEach(p => {
       p.score = 0;
-      p.hand = Array.from({ length: HAND_SIZE }, () => drawAphorism(room));
-      p.tricks = room.settings.tricksEnabled ? [drawTrick(room)] : [];
+      p.hand = [];
+      p.tricks = room.settings.tricksEnabled ? drawOpeningTricks(room) : [];
       p.pendingPeek = null;
       p.betCharges = room.settings.betChargesInit;
       p.streak = 0;
@@ -212,7 +348,8 @@
       p.roundWarmthUsed = false;
       p.hostCount = 0;
     });
-    startRound(room);
+    dealOpeningHands(room);
+    startRound(room, true);
   }
 
   function useMulliganTrick(room, player, { trickUid, cardIds }) {
@@ -239,10 +376,12 @@
       return true;
     });
     room.aphorismDeck.unshift(...shuffle(removed));
+    const handIds = new Set(player.hand.map(c => c.id));
     const drawn = [];
     for (let i = 0; i < removed.length; i++) {
-      const nc = drawAphorism(room);
+      const nc = drawAphorism(room, handIds);
       player.hand.push(nc);
+      handIds.add(nc.id);
       drawn.push(nc.id);
     }
     player.lastDrawnCardId = drawn[drawn.length - 1] || null;
@@ -261,65 +400,28 @@
     if (trIdx === -1) return { ok: false, error: '你沒有【三選一錦囊】卡' };
 
     player.tricks.splice(trIdx, 1);
-    player.pendingPeek = [drawAphorism(room), drawAphorism(room), drawAphorism(room)];
+    const excludeIds = new Set((player.hand || []).map(c => c.id));
+    const peekCards = [];
+    for (let i = 0; i < 3; i++) {
+      const c = drawAphorism(room, excludeIds);
+      peekCards.push(c);
+      excludeIds.add(c.id);
+    }
+    player.pendingPeek = peekCards;
     return { ok: true };
   }
 
   function pickBestFitCardFromDeck(room, player) {
     const { APHORISM_CARDS } = getData();
-    const d = room.currentDilemma || {};
-    const titleCtx = `${d.title || ''}`;
-    const fullCtx = `${titleCtx} ${d.mood || ''} ${d.text || ''}`;
     const handIds = new Set((player.hand || []).map(c => c.id));
-    const rules = [
-      // 1. 家庭・孝順・長輩
-      { rx: /父母|爸媽|孝|長輩|阿公|阿嬤|獨居|公婆|岳父|教養|子女|孩子/, tags: ['#感恩', '#同理'], kw: ['父母', '孝順', '報恩', '知恩', '陪伴父母', '傳家', '對子女要放心', '家庭是永遠的學校'] },
-      // 2. 環保・惜物・浪費
-      { rx: /環保|垃圾|冷氣|寶特瓶|地球|廚餘|浪費|資源/, tags: ['#感恩', '#行動'], kw: ['環保', '垃圾變黃金', '愛護身邊物', '疼惜大地', '愛山、愛海', '惜福就會造福'] },
-      // 3. 誠實・規則・誘惑
-      { rx: /小抄|作弊|抄襲|抄\s*AI|說謊|謊|多找|弄丟|偷拿|詐騙|募款|翹課|電子煙|直銷/, tags: ['#誠實', '#行動'], kw: ['謊言', '是非要分明', '做壞事不能多我一人', '言重則信重', '對的事，做就對了', '自己做的功夫才牢靠', '不對的事'] },
-      // 4. 犯錯・道歉・負責・補救
-      { rx: /撞倒|摔破|打破|弄髒|弄壞|忘記做|忘記.*家事|傳錯訊息|犯了.*錯誤|掉棒|借東西不還/, tags: ['#誠實', '#溝通'], kw: ['不怕錯', '改過', '為自己找藉口', '學點頭，學低頭', '理直要氣和', '原諒別人', '盡本分', '言重則信重'] },
-      // 5. 怒氣・衝突・路怒・插隊・噪音・酸言
-      { rx: /亂切車道|插隊|噪音|冷戰|送錯餐|罵|脾氣|路怒|外放|酸|批評|綽號|網路上跟陌生人/, tags: ['#轉念', '#包容'], kw: ['生氣，就是拿別人的錯誤', '發脾氣', '學點頭，學低頭', '原諒別人，就是善待自己', '理直要氣和', '莫讓批評', '聽到壞話要善解', '口吐蓮花', '話多不如話少'] },
-      // 6. 團隊合作・吵架・幹部・分工
-      { rx: /吵起來|排練|意見不同|意見不合|擺爛|搶功勞|收尾苦工|跨部門|合作|室友|輪班/, tags: ['#溝通', '#包容'], kw: ['心不平、氣不和', '團體和諧', '心合、齊力', '有心，就能零距離', '身體力行做好榜樣', '理直要氣和', '縮小自己', '是非要放得下'] },
-      // 7. 挫折・失敗・考試・毅力・拖延
-      { rx: /考砸|考試|落選|失敗|作業|拖延|沒自信|怯場|撞牆|倦怠|十字路口|志願|值日生|打掃|廁所|上台|朗讀|打工|社團|甄選|不擅長|比較|學霸/, tags: ['#毅力', '#轉念'], kw: ['從失敗中站起來', '克服困難', '信心、毅力、勇氣', '不要小看自己', '滴水穿石', '善用時間', '空過一天', '甘願做，歡喜受', '盡本分', '無心做事', '不求事事如意', '守住現在', '多一個好習慣', '自己吃的飯'] },
-      // 8. 友誼・同理・孤單・離別・助人
-      { rx: /好朋友|新同學|吃醋|已讀|排擠|變故|離別|畢業|分班|羨慕|潮流|曖昧|感情|偏心|紀念日|稱讚|不熟|下雨|傘|忘記帶|毛孩|寵物|推車/, tags: ['#同理', '#感恩'], kw: ['心美看什麼都美', '計較得少', '欣賞他人', '有心，就能零距離', '幸福不是', '屋寬不如心寬', '清茶淡香', '有苦的人走不過來', '付出無所求', '帶著微笑', '面帶笑容', '增一分感恩心', '口說好話', '時時好心', '清淡生活', '歡喜心'] },
-    ];
-
-    const boostTags = {};
-    const boostKw = new Set();
-    rules.forEach(r => {
-      const titleHit = r.rx.test(titleCtx);
-      const bodyHit = r.rx.test(fullCtx);
-      if (titleHit || bodyHit) {
-        const w = titleHit ? 4 : 1;
-        r.tags.forEach(t => { boostTags[t] = (boostTags[t] || 0) + w; });
-        r.kw.forEach(k => boostKw.add(titleHit ? `T:${k}` : `B:${k}`));
-      }
-    });
-    if (d.level === 'family') boostTags['#感恩'] = (boostTags['#感恩'] || 0) + 1;
-
-    const scoreCard = card => {
-      let s = 0;
-      (card.tags || []).forEach(t => { s += boostTags[t] || 0; });
-      boostKw.forEach(entry => {
-        const isTitle = entry.startsWith('T:');
-        const kw = entry.slice(2);
-        if (card.text.includes(kw)) s += isTitle ? 12 : 3;
-      });
-      return s;
-    };
+    const scoreFn = buildDilemmaScorer(room.currentDilemma);
 
     let candidates = (room.aphorismDeck || []).filter(c => !handIds.has(c.id));
     if (!candidates.length) {
       room.aphorismDeck = shuffle(APHORISM_CARDS);
       candidates = room.aphorismDeck.filter(c => !handIds.has(c.id));
     }
-    const scored = shuffle(candidates).map(c => ({ card: c, score: scoreCard(c) }));
+    const scored = shuffle(candidates).map(c => ({ card: c, score: scoreFn(c).score }));
     scored.sort((a, b) => b.score - a.score);
     const topPool = scored.slice(0, Math.min(3, scored.length));
     const picked = (topPool[Math.floor(Math.random() * topPool.length)] || scored[0]).card;
@@ -409,7 +511,8 @@
     } else {
       player.hand.splice(cardIdx, 1);
       if (player.hand.length < HAND_SIZE) {
-        const newCard = drawAphorism(room);
+        const handIds = new Set(player.hand.map(c => c.id));
+        const newCard = drawAphorism(room, handIds);
         player.hand.push(newCard);
         player.lastDrawnCardId = newCard.id;
         player.lastDrawnCardIds = [newCard.id];
@@ -1162,7 +1265,11 @@
             if (!room.dilemmaDeck.length) return { ok: false, error: '已經沒有其他困境卡可換囉！' };
             room.dilemmaDeck.unshift(room.currentDilemma);
             room.currentDilemma = room.dilemmaDeck.pop();
-            emitToast(room, '已更換一張新的校園困境卡！', '🔄');
+            if (room.round === 1) {
+              room.aphorismDeck = shuffle(getData().APHORISM_CARDS);
+              dealOpeningHands(room);
+            }
+            emitToast(room, '已更換一張新的困境卡！', '🔄');
             return { ok: true };
           }
           case 'go-stage-b': {

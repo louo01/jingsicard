@@ -1996,8 +1996,9 @@
           </div>
 
           <div id="join-code-wrap" class="hidden" style="margin-bottom:18px;">
-            <label class="field-label" for="input-room-code">4 碼房號</label>
+            <label class="field-label" for="input-room-code">4 碼房號（大小寫均可）</label>
             <input id="input-room-code" class="input code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+            <div style="margin-top:6px;font-size:12.5px;color:var(--ink-3);font-weight:600;">💡 輸入英文字母時大小寫均可，系統會自動辨識</div>
           </div>
 
           <div id="home-mode-wrap" style="margin-bottom:20px;">
@@ -2051,7 +2052,7 @@
                 <span class="manual-step-badge b">B</span>
                 <div>
                   <strong>蓋牌抽牌＆秘密出招</strong><br />
-                  <span style="color:var(--ink-2);">開局親手翻開 5 張靜思語（每回合補抽 1 張），選 1 句心法＋1 個行動做法（也可自訂文字）。</span>
+                  <span style="color:var(--ink-2);">開局親手翻開 5 張靜思語（每回合補抽 1 張），選 1 句心法＋1 個行動做法。</span>
                 </div>
               </div>
               <div class="manual-step">
@@ -2433,22 +2434,7 @@
 
           <div class="preset-grid" id="preset-grid"></div>
 
-          <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;">
-              <label for="custom-input" style="font-size:13px;font-weight:700;color:var(--ink-2);">
-                ✍️ （選填）改寫成你自己的暖心建議：
-              </label>
-              <span id="custom-active-badge" class="badge badge-sage hidden">將送出你輸入的文字</span>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;">
-              <button type="button" class="starter-chip" onclick="appendStarter('我會先⋯⋯再⋯⋯')">我會先⋯⋯再⋯⋯</button>
-              <button type="button" class="starter-chip" onclick="appendStarter('我想溫柔跟他說：「」')">我想溫柔跟他說：「」</button>
-              <button type="button" class="starter-chip" onclick="appendStarter('明天我可以試著')">明天我可以試著</button>
-            </div>
-            <input id="custom-input" class="input" type="text" maxlength="45" placeholder="寫下你最想給當事人的一句話或做法（最多 45 字）" oninput="onCustomInput()" />
-          </div>
-
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);">
             <span id="draft-summary" style="font-size:13.5px;font-weight:700;color:var(--ink-2);">請完成步驟 1 與步驟 2</span>
             <button id="btn-submit-proposal" class="btn btn-sage btn-lg" onclick="submitProposalReq()">
               送出我的溫暖提案！ ✓
@@ -3336,8 +3322,6 @@
 
       if (next.phase === 'stage-b' && draft.round !== next.round) {
         draft = { round: next.round, cardId: null, presetIndex: null, customText: '', useTrickUid: null };
-        const inp = document.getElementById('custom-input');
-        if (inp) inp.value = '';
       }
 
       if (next.toast && next.toast.id !== lastToastId) {
@@ -4104,7 +4088,6 @@
         : '選 1 張最觸動你的「靜思語心法卡」';
 
       const selectedCard = hand.find(c => c.id === draft.cardId) || null;
-      const usingCustom = draft.customText.trim().length > 0;
 
       document.getElementById('hand-grid').innerHTML = hand.map((card, i) => {
         if (!drawState.revealed[i]) {
@@ -4146,7 +4129,7 @@
         : '憑真心感受選擇就好';
 
       document.getElementById('preset-grid').innerHTML = d.presets.map((pr, idx) => {
-        const isSel = !usingCustom && draft.presetIndex === idx;
+        const isSel = draft.presetIndex === idx;
         return `
           <button type="button" class="preset-btn ${isSel ? 'selected' : ''}" onclick="pickPreset(${idx})">
             <span class="preset-num">${isSel ? '✓' : idx + 1}</span>
@@ -4161,16 +4144,13 @@
         `;
       }).join('');
 
-      document.getElementById('custom-active-badge').classList.toggle('hidden', !usingCustom);
       const summary = document.getElementById('draft-summary');
       if (hasFaceDown) {
         summary.textContent = `還有 ${unrevealed.length} 張牌未翻開，點上方牌堆抽牌吧！`;
       } else if (!selectedCard) {
         summary.textContent = '還沒選擇「靜思語心法卡」喔！';
-      } else if (!usingCustom && draft.presetIndex === null) {
-        summary.textContent = '已選心法卡！再選 1 個具體做法或自己寫一句～';
-      } else if (usingCustom) {
-        summary.textContent = '將送出你的自訂文字！準備好了嗎？';
+      } else if (draft.presetIndex === null) {
+        summary.textContent = '已選心法卡！再選 1 個具體做法吧～';
       } else {
         summary.textContent = '已選妥心法與做法，可以送出提案囉！';
       }
@@ -4183,30 +4163,17 @@
         return;
       }
       draft.presetIndex = idx;
-      if (draft.customText.trim()) {
-        draft.customText = '';
-        document.getElementById('custom-input').value = '';
-      }
       playTone(580, 0.05);
-      renderHandAndPresets();
-    }
-    function onCustomInput() { draft.customText = document.getElementById('custom-input').value; renderHandAndPresets(); }
-    function appendStarter(text) {
-      const inp = document.getElementById('custom-input');
-      inp.value = text;
-      inp.focus();
-      draft.customText = text;
       renderHandAndPresets();
     }
     async function submitProposalReq() {
       if (!draft.cardId) return showToast('請先在上方選 1 張靜思語心法卡！', '🃏');
-      const customText = draft.customText.trim();
-      if (!customText && draft.presetIndex === null) return showToast('請點選 1 個具體做法，或自己寫一句建議！', '💡');
+      if (draft.presetIndex === null) return showToast('請點選 1 個具體做法喔！', '💡');
       try {
         await roomAction('submit', {
           cardId: draft.cardId,
-          presetIndex: customText ? null : draft.presetIndex,
-          customText,
+          presetIndex: draft.presetIndex,
+          customText: '',
           useTrickUid: draft.useTrickUid || null,
         });
         draft.useTrickUid = null;

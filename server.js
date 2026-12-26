@@ -897,7 +897,7 @@ function scheduleBotSupportsAndChoice(room) {
     room.botTimers.push(t);
   });
 
-  // 如果當事人是 AI 機器人，討論後自動選出提案
+  // 如果當事人是 AI 機器人，留出 12 秒讓玩家閱讀並加碼共鳴／加溫後再選出提案
   if (host.isBot) {
     const t = setTimeout(() => {
       if (room.phase !== 'stage-c' || !room.proposals.length) return;
@@ -909,7 +909,7 @@ function scheduleBotSupportsAndChoice(room) {
       const picked = weighted[Math.floor(Math.random() * weighted.length)];
       const sticker = REACTION_STICKERS[Math.floor(Math.random() * REACTION_STICKERS.length)];
       chooseWinningProposal(room, picked.id, sticker.id);
-    }, 5200);
+    }, 12000);
     room.botTimers.push(t);
   }
 }

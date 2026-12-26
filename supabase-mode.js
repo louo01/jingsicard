@@ -1106,6 +1106,9 @@
             } catch (_e) {}
           }, 1400);
         } else if (host.isBot) {
+          // 留出 12 秒（以進入階段 C 的時間為準，不因他人加碼而無限重置）讓玩家加碼共鳴／加溫
+          const baseStart = room.stageStartedAt || Date.now();
+          const waitBotChoice = Math.max(1500, baseStart + 12000 - Date.now());
           timer = setTimeout(async () => {
             try {
               await mutateRoom(sb, code, r => {
@@ -1121,7 +1124,7 @@
                 return chooseWinner(r, picked.id, st.id);
               });
             } catch (_e) {}
-          }, 3600);
+          }, waitBotChoice);
         }
       }
     }

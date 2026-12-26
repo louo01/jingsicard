@@ -2108,7 +2108,7 @@
       box-shadow: 0 0 0 3px var(--gold-glow);
     }
 
-    /* ==================== 列印學習單 ==================== */
+    /* ==================== 列印溫暖金句 ==================== */
     @media print {
       body { background: #fff !important; color: #111 !important; }
       body::before, body::after, .topbar, .no-print, #toast, .modal-backdrop { display: none !important; }
@@ -2797,7 +2797,7 @@
           <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-amber btn-sm" onclick="downloadShareCard()">🖼️ 下載紀念圖卡（PNG）</button>
             <button class="btn btn-ghost btn-sm" onclick="copyHistory()">📋 複製文字紀錄</button>
-            <button class="btn btn-soft-sage btn-sm" onclick="window.print()">🖨️ 列印學習單</button>
+            <button class="btn btn-soft-sage btn-sm" onclick="window.print()">🖨️ 列印溫暖金句</button>
           </div>
         </div>
         <div id="end-history"></div>
@@ -4593,9 +4593,12 @@
         `;
       }).join('');
 
+      const hostPlayer = s.players.find(p => p.id === s.hostId);
       document.getElementById('sc-bottom-hint').textContent = s.me.isHost
         ? '👑 討論完成後，點選你「聽了最舒服／最想試試看」的提案吧！'
-        : `討論完成後，將由當事人「${s.hostName}」選出獲勝提案並贈送感受貼紙！`;
+        : (hostPlayer && hostPlayer.isBot
+            ? `🤖 AI 當事人「${s.hostName}」細細閱讀思考中⋯⋯（約 12 秒後揭曉，快趁現在加碼共鳴／加溫吧！）`
+            : `討論完成後，將由當事人「${s.hostName}」選出獲勝提案並贈送感受貼紙！`);
     }
 
     async function toggleTimerReq() {

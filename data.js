@@ -1163,6 +1163,16 @@ const REACTION_STICKERS = [
   { id: 'wise', emoji: '💡', label: '角度超有智慧' },
 ];
 
+// ==================== 正向回合事件卡（每回合隨機翻開 1 張，大廳可開關） ====================
+const EVENT_CARDS = [
+  { id: 'warm_breeze', emoji: '🍃', name: '暖風日', desc: '送出「真心加溫」的夥伴額外再得 1 枚暖心徽章（等於立即兌換 +1 分）！' },
+  { id: 'harmony_day', emoji: '✨', name: '默契日', desc: '本回合獲選提案若命中「隱藏契合」，驚喜加分由 +1 提升為 +2 分！' },
+  { id: 'gentle_echo', emoji: '🔔', name: '共鳴日', desc: '本回合「貼心共鳴」押中當事人心意，獎勵由 +1 提升為 +2 分！' },
+  { id: 'tea_spark', emoji: '🫖', name: '暖茶加持', desc: '本回合獲選提案的作者基本分由 +2 提升為 +3 分！' },
+  { id: 'double_warmth', emoji: '💖', name: '滿心日', desc: '本回合每名作者收到的「真心加溫」得分上限由 +2 放寬為 +3 分！' },
+  { id: 'clear_sky', emoji: '☀️', name: '晴朗茶會', desc: '輕鬆平和的一回合，照常享受傾聽、共鳴與溫暖交流～' },
+];
+
 // ==================== 特別獎稱號（支援風格切換） ====================
 const AWARD_TITLES = {
   warm: {
@@ -1186,6 +1196,7 @@ const _jingsiData = {
   DILEMMA_CARDS,
   TRICK_CARDS,
   TRICK_DECK_COPIES,
+  EVENT_CARDS,
   REACTION_STICKERS,
   AWARD_TITLES,
 };

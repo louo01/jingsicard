@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F8F3E9" />
+  <meta name="theme-color" content="#1F6E5C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="心靈轉折王" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>心靈轉折王｜校園正向靜思語連線卡牌遊戲</title>
   <style>
     /* =====================================================================
@@ -1202,7 +1208,7 @@
       border: 1.5px solid var(--line);
       border-radius: var(--r-lg);
       padding: 20px 20px 18px;
-      min-height: 148px;
+      min-height: 178px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1213,6 +1219,15 @@
         transform 0.28s var(--ease),
         box-shadow 0.28s var(--ease),
         border-color 0.22s ease;
+    }
+    .hand-card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: calc(var(--r-lg) - 6px);
+      border: 1px solid rgba(198, 139, 44, 0.16);
+      pointer-events: none;
+      transition: border-color 0.22s ease;
     }
     .hand-card::after {
       content: "";
@@ -1339,6 +1354,171 @@
     }
     .deck-layer.l3 { transform: translate(6px, 5px) rotate(3deg); opacity: 0.7; }
     .deck-layer.l2 { transform: translate(3px, 2.5px) rotate(1.5deg); opacity: 0.88; }
+    .deck-stack-btn.thick-mid .deck-layer.l3 { opacity: 0; transform: translate(2px, 2px) rotate(1deg); }
+    .deck-stack-btn.thick-low .deck-layer.l3,
+    .deck-stack-btn.thick-low .deck-layer.l2 { opacity: 0; }
+
+    /* ==================== 桌遊升級：事件卡、引導、預覽卡、印章、QR、投影模式 ==================== */
+    .event-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 840px;
+      margin: 0 auto 18px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: linear-gradient(110deg, #fffdf6 0%, var(--gold-soft) 100%);
+      border: 1.5px solid var(--gold-border);
+      box-shadow: 0 8px 20px -12px var(--gold-glow), inset 0 1px 0 #fff;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .event-banner-icon { font-size: 20px; flex-shrink: 0; }
+    .event-banner-name { color: var(--gold-deep); font-weight: 900; margin-right: 4px; }
+    .event-banner-desc { color: var(--ink-2); font-weight: 600; }
+
+    .onboard-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, var(--jade-soft) 0%, #fffdf9 100%);
+      border: 1.5px solid var(--jade-border);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--jade-deep);
+    }
+    .onboard-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .onboard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--jade-border);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .proposal-preview {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: var(--r-lg);
+      background: linear-gradient(160deg, #fffdf6 0%, var(--gold-soft) 100%);
+      border: 1.5px solid var(--gold-border);
+      box-shadow: 0 12px 26px -14px rgba(150, 100, 22, 0.35), inset 0 1px 0 #fff;
+      position: relative;
+    }
+    .proposal-preview::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: calc(var(--r-lg) - 6px);
+      border: 1px solid rgba(198, 139, 44, 0.28);
+      pointer-events: none;
+    }
+    .proposal-preview.is-empty {
+      background: var(--bg-ivory);
+      border-style: dashed;
+      border-color: var(--line-strong);
+      box-shadow: none;
+    }
+    .proposal-preview.is-empty::before { display: none; }
+    .preview-label { font-size: 12.5px; font-weight: 800; color: var(--gold-deep); letter-spacing: 0.04em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .preview-quote { font-size: clamp(17.5px, 2vw, 20px); font-weight: 800; color: var(--ink); line-height: 1.58; margin-bottom: 8px; }
+    .preview-action { font-size: 15px; font-weight: 700; color: var(--jade-deep); background: rgba(255, 255, 255, 0.78); border: 1px solid var(--jade-border); border-radius: 10px; padding: 9px 12px; line-height: 1.55; }
+    @keyframes slideToTable {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+      100% { transform: translate3d(0, -48px, 0) scale(0.92); opacity: 0; }
+    }
+    .proposal-preview.anim-slide-table { animation: slideToTable 0.36s var(--ease) forwards; }
+
+    .secret-trick-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      background: linear-gradient(110deg, var(--terra-soft) 0%, #fffaf7 100%);
+      border: 1.5px solid var(--terra-border);
+      color: var(--terra-deep);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px -10px var(--terra-glow);
+    }
+
+    .proposal-card.is-dimmed {
+      opacity: 0.62;
+      filter: saturate(0.72);
+      transform: scale(0.985);
+    }
+    .proposal-card.is-dimmed:hover {
+      opacity: 0.92;
+      filter: none;
+    }
+    .winner-stamp {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3px double var(--terra-deep);
+      color: var(--terra-deep);
+      background: rgba(255, 250, 240, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      transform: rotate(-14deg) scale(1);
+      box-shadow: 0 8px 18px -8px rgba(147, 63, 50, 0.35);
+      pointer-events: none;
+      animation: stampSlam 0.45s cubic-bezier(0.18, 1.35, 0.35, 1) both;
+      z-index: 3;
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: rotate(-28deg) scale(2.15); }
+      60% { opacity: 1; transform: rotate(-12deg) scale(0.94); }
+      100% { opacity: 1; transform: rotate(-14deg) scale(1); }
+    }
+
+    .edition-foot {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.03em;
+    }
+
+    .qr-box {
+      display: inline-flex;
+      padding: 12px;
+      background: #fff;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 16px;
+      box-shadow: 0 10px 24px -12px rgba(42, 35, 29, 0.18);
+      margin: 10px auto 6px;
+    }
+    .qr-box svg { display: block; width: 176px; height: 176px; }
+    .lobby-qr-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--gold-border); }
+
+    body.is-spectator .container { max-width: 1280px; }
+    body.is-spectator .prop-quote { font-size: clamp(22px, 2.5vw, 27px); }
+    body.is-spectator .prop-action { font-size: clamp(18px, 2vw, 21px); }
+    body.is-spectator .player-pill { font-size: 15px; padding: 7px 14px; }
+    body.is-spectator .dilemma-title { font-size: clamp(34px, 5vw, 48px); }
+    body.is-spectator .dilemma-text { font-size: clamp(26px, 3.2vw, 33px); }
     .deck-layer.l1 {
       display: flex;
       flex-direction: column;
@@ -2160,6 +2340,7 @@
             </div>
 
             <div id="home-lan-box" class="hidden" style="margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;font-weight:700;color:var(--jade-deep);word-break:break-all;"></div>
+            <div class="edition-foot">《心靈轉折王》・正向智慧桌遊・100 張心法卡 × 100 張情境卡</div>
           </div>
         </div>
       </div>
@@ -2175,6 +2356,11 @@
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
               <button class="btn btn-amber btn-sm" onclick="copyInviteLink()">📋 複製邀請連結</button>
               <button class="btn btn-ghost btn-sm" onclick="copyRoomCode()">複製房號</button>
+              <button class="btn btn-soft-sage btn-sm" onclick="toggleLobbyQr()">📱 顯示 QR Code</button>
+            </div>
+            <div id="lobby-qr-wrap" class="lobby-qr-wrap hidden">
+              <div class="qr-box" id="lobby-qr-svg"></div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--gold-deep);">手機／平板相機掃碼即可直接加入茶桌</div>
             </div>
             <div id="lobby-lan-hint" style="margin-top:14px;font-size:12.5px;color:var(--gold-deep);font-weight:600;word-break:break-all;"></div>
           </div>
@@ -2278,6 +2464,14 @@
           </div>
 
           <div class="setting-row">
+            <div class="setting-label">每回合正向事件卡</div>
+            <div class="seg-group">
+              <button class="seg-btn" data-setting="eventsEnabled" data-val="true" onclick="updateSetting('eventsEnabled',true)">✨ 開啟事件卡（更有趣）</button>
+              <button class="seg-btn" data-setting="eventsEnabled" data-val="false" onclick="updateSetting('eventsEnabled',false)">關閉事件卡</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
             <div class="setting-label">頒獎稱號風格</div>
             <div class="seg-group">
               <button class="seg-btn" data-setting="awardStyle" data-val="warm" onclick="updateSetting('awardStyle','warm')">溫馨校園版</button>
@@ -2311,6 +2505,8 @@
         </span>
         <h2>今天的故事發生了這件事⋯⋯</h2>
       </div>
+
+      <div id="sa-event-banner" class="event-banner hidden"></div>
 
       <div class="dilemma-card">
         <div class="dilemma-stripe"></div>
@@ -2423,6 +2619,20 @@
         </div>
 
         <!-- 錦囊妙計卡槽（刺激錦囊版顯示） -->
+        <div id="sb-event-banner" class="event-banner hidden" style="max-width:none;"></div>
+
+        <div id="onboard-strip" class="onboard-strip hidden">
+          <div class="onboard-steps">
+            <span>🎯 快速上手：</span>
+            <span class="onboard-pill">① 選 1 句靜思語</span>
+            <span>→</span>
+            <span class="onboard-pill">② 選 1 個做法</span>
+            <span>→</span>
+            <span class="onboard-pill">③ 確認預覽並送出</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" style="min-height:30px;padding:0 12px;font-size:12.5px;" onclick="dismissOnboard()">知道了</button>
+        </div>
+
         <div id="trick-tray" class="trick-tray hidden"></div>
 
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
@@ -2448,7 +2658,12 @@
 
           <div class="preset-grid" id="preset-grid"></div>
 
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);">
+          <div id="proposal-preview-card" class="proposal-preview is-empty">
+            <div class="preview-label">🃏 桌面提案預覽</div>
+            <div id="preview-content" style="font-size:14px;color:var(--ink-3);font-weight:600;">選好「靜思語心法卡」與「具體做法」後，這裡會合成你的提案卡片～</div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);">
             <span id="draft-summary" style="font-size:13.5px;font-weight:700;color:var(--ink-2);">請完成步驟 1 與步驟 2</span>
             <button id="btn-submit-proposal" class="btn btn-sage btn-lg" onclick="submitProposalReq()">
               送出我的溫暖提案！ ✓
@@ -2505,6 +2720,10 @@
         </div>
         <button id="btn-toggle-timer" class="btn btn-ghost btn-sm hidden" onclick="toggleTimerReq()">⏸ 暫停</button>
       </div>
+
+      <div id="sc-event-banner" class="event-banner hidden" style="max-width:none;"></div>
+
+      <div id="sc-secret-trick-banner" class="secret-trick-banner hidden" role="status"></div>
 
       <div class="card card-warm" style="padding:15px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:14.5px;font-weight:700;">
         <span class="badge badge-dark">🎭 匿名公開中</span>
@@ -2576,6 +2795,7 @@
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
           <h3 style="margin:0;font-size:18px;font-weight:900;">📖 本局溫暖金句回顧牆</h3>
           <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-amber btn-sm" onclick="downloadShareCard()">🖼️ 下載紀念圖卡（PNG）</button>
             <button class="btn btn-ghost btn-sm" onclick="copyHistory()">📋 複製文字紀錄</button>
             <button class="btn btn-soft-sage btn-sm" onclick="window.print()">🖨️ 列印學習單</button>
           </div>
@@ -2857,10 +3077,50 @@
     }
 
     function playReminderChime() {
-      playTone(660, 0.14, 'triangle', 0.08);
-      setTimeout(() => playTone(880, 0.16, 'triangle', 0.08), 160);
-      setTimeout(() => playTone(660, 0.14, 'triangle', 0.07), 340);
-      setTimeout(() => playTone(880, 0.22, 'triangle', 0.08), 500);
+      playTeaBellSound();
+    }
+
+    // 擬真桌遊 Foley 音效（純 Web Audio API 合成，零外部檔案）
+    function playShuffleSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const len = Math.floor(audioCtx.sampleRate * 0.28);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.sin(Math.PI * (i / len));
+          const flutter = 0.55 + 0.45 * Math.sin(i / 480);
+          ch[i] = (Math.random() * 2 - 1) * env * flutter * 0.12;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600, audioCtx.currentTime);
+        filter.Q.setValueAtTime(0.9, audioCtx.currentTime);
+        src.connect(filter);
+        filter.connect(audioCtx.destination);
+        src.start();
+      } catch (_e) {}
+    }
+
+    function playChipSound(pitch) {
+      playTone(pitch || 840, 0.045, 'triangle', 0.055);
+      setTimeout(function () { playTone((pitch || 840) * 1.48, 0.05, 'sine', 0.032); }, 28);
+    }
+
+    function playStampSound() {
+      playTone(138, 0.14, 'triangle', 0.12);
+      setTimeout(function () { playTone(523.25, 0.16, 'triangle', 0.07); }, 65);
+      setTimeout(function () { playTone(659.25, 0.18, 'triangle', 0.07); }, 140);
+      setTimeout(function () { playTone(783.99, 0.34, 'triangle', 0.085); }, 220);
+    }
+
+    function playTeaBellSound() {
+      playTone(659.25, 0.55, 'sine', 0.075);
+      playTone(1318.5, 0.38, 'sine', 0.025);
+      setTimeout(function () { playTone(880, 0.55, 'sine', 0.065); }, 240);
     }
 
     function updateSoundButtons() {
@@ -3345,20 +3605,25 @@
 
       if (prevPhase && prevPhase !== next.phase) {
         if (next.phase === 'stage-a' && next.me && next.me.isHost) {
-          playChime();
-          setTimeout(function () { playTone(880, 0.14, 'triangle', 0.08); }, 260);
+          playTeaBellSound();
           showToast('👑 這回合輪到你當「當事人」囉！', '👑', 3600);
         } else if (next.phase === 'stage-c' && next.me && next.me.isHost) {
-          playChime();
+          playShuffleSound();
+          setTimeout(playTeaBellSound, 220);
           showToast('👑 輪到你選出最觸動的一張提案囉！', '👑', 3600);
-        } else if (next.phase === 'stage-b-ready' || next.phase === 'stage-c') {
-          playChime();
+        } else if (next.phase === 'stage-b-ready') {
+          playShuffleSound();
+          setTimeout(playChime, 160);
+        } else if (next.phase === 'stage-c') {
+          playShuffleSound();
+          setTimeout(playChime, 180);
         }
-        if (next.phase === 'stage-d') { playChime(); launchConfetti(36); }
-        if (next.phase === 'end') { playChime(); launchConfetti(60); }
+        if (next.phase === 'stage-d') { playStampSound(); launchConfetti(38); }
+        if (next.phase === 'end') { playStampSound(); launchConfetti(64); }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       document.body.classList.toggle('is-round-host', Boolean(next.phase !== 'lobby' && next.phase !== 'end' && next.me && next.me.isHost));
+      document.body.classList.toggle('is-spectator', Boolean(next.me && next.me.isSpectator));
 
       renderTopbar();
       updateTimerUI();
@@ -3523,6 +3788,11 @@
       document.getElementById('lobby-lan-hint').textContent = session.mode === 'supabase'
         ? `跨網路邀請網址：${inviteUrl}`
         : `同 Wi-Fi 裝置請開啟：${inviteUrl}`;
+      const qrWrap = document.getElementById('lobby-qr-wrap');
+      const qrBox = document.getElementById('lobby-qr-svg');
+      if (qrWrap && qrBox && !qrWrap.classList.contains('hidden')) {
+        qrBox.innerHTML = makeQrSvg(inviteUrl, '#154e41');
+      }
 
       document.getElementById('lobby-bot-controls').classList.toggle('hidden', !isOwner);
       document.getElementById('lobby-owner-badge').textContent = isOwner ? '你是房主（可調整）' : '僅房主可調整';
@@ -3612,12 +3882,35 @@
       catch (err) { showToast(err.message, '⚠️'); }
     }
 
+    function renderEventBanner(id, ev) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!ev) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      el.classList.remove('hidden');
+      el.innerHTML = `<span class="event-banner-icon">${esc(ev.emoji)}</span><div><span class="event-banner-name">本回合事件・${esc(ev.name)}：</span><span class="event-banner-desc">${esc(ev.desc)}</span></div>`;
+    }
+
+    function dismissOnboard() {
+      storageSet('jingsi_onboard_v1', '1');
+      const el = document.getElementById('onboard-strip');
+      if (el) el.classList.add('hidden');
+      playChipSound(760);
+    }
+
+    function syncOnboardStrip() {
+      const el = document.getElementById('onboard-strip');
+      if (!el) return;
+      const done = storageGet('jingsi_onboard_v1') === '1';
+      el.classList.toggle('hidden', done);
+    }
+
     // ==================== 階段 A ====================
     function renderStageA() {
       const s = roomState;
       const d = s.currentDilemma;
       const canControl = s.me.isOwner || s.me.isHost;
 
+      renderEventBanner('sa-event-banner', s.currentEvent);
       document.getElementById('sa-host-name').textContent = s.hostName;
       document.getElementById('sa-id').textContent = d.id;
       const meta = getScenarioMeta(d.level);
@@ -3683,6 +3976,8 @@
         document.getElementById('sb-force-wrap').classList.toggle('hidden', !s.me.isOwner);
         document.getElementById('peek3-modal').classList.add('hidden');
       } else {
+        renderEventBanner('sb-event-banner', s.currentEvent);
+        syncOnboardStrip();
         renderTrickTray();
         renderHandAndPresets();
         syncPeek3Modal();
@@ -4083,6 +4378,11 @@
       if (hasFaceDown) {
         const deckNum = typeof s.aphorismRemaining === 'number' ? s.aphorismRemaining : 0;
         document.getElementById('deck-remaining-num').textContent = deckNum;
+        const stackBtn = deckBar.querySelector('.deck-stack-btn');
+        if (stackBtn) {
+          stackBtn.classList.toggle('thick-mid', deckNum >= 25 && deckNum < 60);
+          stackBtn.classList.toggle('thick-low', deckNum < 25);
+        }
         if (s.round === 1 && Object.keys(drawState.newMap).length === 0) {
           document.getElementById('draw-hint-title').textContent = `親手抽牌中（還剩 ${unrevealed.length} 張待翻開）`;
           document.getElementById('draw-hint-sub').textContent = '點擊左側牌堆或下方任一張蓋牌，從洗好的靜思語牌庫隨機抽出！';
@@ -4154,6 +4454,22 @@
       }).join('');
 
       const summary = document.getElementById('draft-summary');
+      const prevBox = document.getElementById('proposal-preview-card');
+      const prevBody = document.getElementById('preview-content');
+      const selectedPreset = draft.presetIndex !== null && d.presets[draft.presetIndex] ? d.presets[draft.presetIndex] : null;
+      if (prevBox && prevBody) {
+        prevBox.classList.remove('anim-slide-table');
+        if (selectedCard && selectedPreset) {
+          prevBox.classList.remove('is-empty');
+          prevBody.innerHTML = `<div class="preview-quote">「${esc(selectedCard.text)}」</div><div class="preview-action">${esc(selectedPreset.style)}｜${esc(selectedPreset.text)}</div>`;
+        } else if (selectedCard) {
+          prevBox.classList.remove('is-empty');
+          prevBody.innerHTML = `<div class="preview-quote">「${esc(selectedCard.text)}」</div><div style="font-size:13.5px;color:var(--ink-3);font-weight:600;">再點選上方 1 個具體做法，就會組合成完整提案卡～</div>`;
+        } else {
+          prevBox.classList.add('is-empty');
+          prevBody.innerHTML = '<span style="font-size:14px;color:var(--ink-3);font-weight:600;">選好「靜思語心法卡」與「具體做法」後，這裡會合成你的提案卡片～</span>';
+        }
+      }
       if (hasFaceDown) {
         summary.textContent = `還有 ${unrevealed.length} 張牌未翻開，點上方牌堆抽牌吧！`;
       } else if (!selectedCard) {
@@ -4161,23 +4477,27 @@
       } else if (draft.presetIndex === null) {
         summary.textContent = '已選心法卡！再選 1 個具體做法吧～';
       } else {
-        summary.textContent = '已選妥心法與做法，可以送出提案囉！';
+        summary.textContent = '已選妥心法與做法，確認預覽後即可送出！';
       }
     }
 
-    function pickHandCard(cardId) { draft.cardId = cardId; playTone(660, 0.05); renderHandAndPresets(); }
+    function pickHandCard(cardId) { draft.cardId = cardId; playChipSound(680); renderHandAndPresets(); }
     function pickPreset(idx) {
       if (roomState && getUnrevealedIndices((roomState.me.hand || []).length).length > 0) {
         showToast('請先從上方牌堆把蓋牌翻開喔！', '🃏');
         return;
       }
       draft.presetIndex = idx;
-      playTone(580, 0.05);
+      playChipSound(780);
       renderHandAndPresets();
     }
     async function submitProposalReq() {
       if (!draft.cardId) return showToast('請先在上方選 1 張靜思語心法卡！', '🃏');
       if (draft.presetIndex === null) return showToast('請點選 1 個具體做法喔！', '💡');
+      const prevBox = document.getElementById('proposal-preview-card');
+      if (prevBox && !prevBox.classList.contains('is-empty')) {
+        prevBox.classList.add('anim-slide-table');
+      }
       try {
         await roomAction('submit', {
           cardId: draft.cardId,
@@ -4186,9 +4506,13 @@
           useTrickUid: draft.useTrickUid || null,
         });
         draft.useTrickUid = null;
-        playTone(740, 0.09, 'triangle');
-        showToast('提案已秘密送出！', '✅');
-      } catch (err) { showToast(err.message, '⚠️'); }
+        playShuffleSound();
+        setTimeout(function () { playTone(740, 0.09, 'triangle'); }, 120);
+        showToast('提案已秘密滑入桌面！', '✅');
+      } catch (err) {
+        if (prevBox) prevBox.classList.remove('anim-slide-table');
+        showToast(err.message, '⚠️');
+      }
     }
     async function forceRevealReq() {
       try { await roomAction('force-reveal', {}); } catch (err) { showToast(err.message, '⚠️'); }
@@ -4209,6 +4533,13 @@
       const s = roomState;
       const d = s.currentDilemma;
       document.getElementById('sc-host-banner').classList.toggle('hidden', !s.me.isHost);
+      renderEventBanner('sc-event-banner', s.currentEvent);
+      const secBanner = document.getElementById('sc-secret-trick-banner');
+      if (secBanner) {
+        const cnt = Number(s.secretTrickCount) || 0;
+        secBanner.classList.toggle('hidden', cnt <= 0);
+        if (cnt > 0) secBanner.textContent = `🤫 本回合有 ${cnt} 張神秘錦囊已悄悄發動⋯⋯（揭曉前完全保密）`;
+      }
       document.getElementById('sc-emoji').textContent = d.emoji;
       document.getElementById('sc-host-name').textContent = s.hostName;
       document.getElementById('sc-title').textContent = d.title;
@@ -4273,7 +4604,7 @@
     async function supportReq(proposalId, type, action) {
       try {
         const res = await roomAction('support', { proposalId, type, action });
-        playTone(action === 'undo' ? 400 : 680, 0.07, 'triangle');
+        playChipSound(action === 'undo' ? 440 : (type === 'warmth' ? 880 : 720));
         if (res.message) showToast(res.message, type === 'bet' ? '🤝' : '❤️');
       } catch (err) {
         showToast(err.message, '😊');
@@ -4316,7 +4647,8 @@
         : '';
 
       document.getElementById('sd-reveal-grid').innerHTML = s.proposals.map((pr, i) => `
-        <div class="proposal-card anim-flip ${pr.isWinner ? 'is-winner' : ''}" style="animation-delay:${i * 95}ms;">
+        <div class="proposal-card anim-flip ${pr.isWinner ? 'is-winner' : 'is-dimmed'}" style="animation-delay:${i * 95}ms;">
+          ${pr.isWinner ? '<div class="winner-stamp" aria-hidden="true">獲選</div>' : ''}
           <div>
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
               <span class="badge ${pr.isWinner ? 'badge-amber' : 'badge-soft'}">
@@ -4407,6 +4739,7 @@
             <span class="badge badge-dark num">第 ${h.round} 回合</span>
             <span style="font-size:13.5px;font-weight:800;">${esc(h.dilemmaEmoji)} ${esc(h.dilemmaTitle)}</span>
             <span class="badge badge-soft">當事人：${esc(h.hostName)}</span>
+            ${h.eventName ? `<span class="badge badge-amber">${esc(h.eventName)}</span>` : ''}
           </div>
           <div style="font-size:18px;font-weight:800;line-height:1.6;margin-bottom:6px;">「${esc(h.aphorismText)}」</div>
           <div style="font-size:15px;color:var(--ink-2);font-weight:500;line-height:1.65;">
@@ -4677,6 +5010,412 @@
         if (m && !m.classList.contains('hidden')) closeAphorismModal();
       }
     });
+
+    // ==================== 純離線標準 QR Code SVG 產生器（ISO/IEC 18004, Byte, ECC-L, V1-V6） ====================
+    var _qrGFExp = new Array(512);
+    var _qrGFLog = new Array(256);
+    (function () {
+      var x = 1;
+      for (var i = 0; i < 255; i++) {
+        _qrGFExp[i] = x;
+        _qrGFLog[x] = i;
+        x = (x << 1);
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (var j = 255; j < 512; j++) _qrGFExp[j] = _qrGFExp[j - 255];
+    })();
+    function _qrGFMul(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return _qrGFExp[_qrGFLog[a] + _qrGFLog[b]];
+    }
+    function _qrRSGen(deg) {
+      var poly = [1];
+      for (var i = 0; i < deg; i++) {
+        var next = new Array(poly.length + 1);
+        for (var k = 0; k < next.length; k++) next[k] = 0;
+        var root = _qrGFExp[i];
+        for (var j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= _qrGFMul(poly[j], root);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+    function _qrRSEncode(data, ecLen) {
+      var gen = _qrRSGen(ecLen);
+      var msg = data.slice();
+      for (var i = 0; i < ecLen; i++) msg.push(0);
+      for (var i = 0; i < data.length; i++) {
+        var coef = msg[i];
+        if (coef !== 0) {
+          for (var j = 0; j < gen.length; j++) {
+            msg[i + j] ^= _qrGFMul(gen[j], coef);
+          }
+        }
+      }
+      return msg.slice(data.length);
+    }
+    function _qrUtf8Bytes(str) {
+      var out = [];
+      for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) { out.push(0xc0 | (c >> 6)); out.push(0x80 | (c & 0x3f)); }
+        else { out.push(0xe0 | (c >> 12)); out.push(0x80 | ((c >> 6) & 0x3f)); out.push(0x80 | (c & 0x3f)); }
+      }
+      return out;
+    }
+    function _qrMask(mask, r, c) {
+      switch (mask) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+        case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+        case 7: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+      }
+      return false;
+    }
+    function _qrPenalty(m, n) {
+      var pen = 0, r, c, run, prev, dark = 0;
+      for (r = 0; r < n; r++) {
+        run = 1; prev = m[r][0];
+        for (c = 1; c < n; c++) {
+          if (m[r][c] === prev) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; }
+          else { run = 1; prev = m[r][c]; }
+        }
+      }
+      for (c = 0; c < n; c++) {
+        run = 1; prev = m[0][c];
+        for (r = 1; r < n; r++) {
+          if (m[r][c] === prev) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; }
+          else { run = 1; prev = m[r][c]; }
+        }
+      }
+      for (r = 0; r < n - 1; r++) {
+        for (c = 0; c < n - 1; c++) {
+          var s = m[r][c] + m[r][c + 1] + m[r + 1][c] + m[r + 1][c + 1];
+          if (s === 0 || s === 4) pen += 3;
+        }
+      }
+      for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (m[r][c]) dark++;
+      var pct = (dark * 100) / (n * n);
+      pen += Math.floor(Math.abs(pct - 50) / 5) * 10;
+      return pen;
+    }
+    function makeQrSvg(text, fgColor) {
+      var bytes = _qrUtf8Bytes(String(text || ''));
+      var specs = [
+        { v: 1, n: 21, data: 19, ec: 7, blocks: 1, align: [] },
+        { v: 2, n: 25, data: 34, ec: 10, blocks: 1, align: [6, 18] },
+        { v: 3, n: 29, data: 55, ec: 15, blocks: 1, align: [6, 22] },
+        { v: 4, n: 33, data: 80, ec: 20, blocks: 1, align: [6, 26] },
+        { v: 5, n: 37, data: 108, ec: 26, blocks: 1, align: [6, 30] },
+        { v: 6, n: 41, data: 136, ec: 18, blocks: 2, align: [6, 34] },
+      ];
+      var spec = null;
+      for (var si = 0; si < specs.length; si++) {
+        if (bytes.length + 2 <= specs[si].data) { spec = specs[si]; break; }
+      }
+      if (!spec) return '';
+      var bits = [];
+      function pushBits(val, len) {
+        for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      }
+      pushBits(4, 4); // Byte mode
+      pushBits(bytes.length, 8);
+      for (var bi = 0; bi < bytes.length; bi++) pushBits(bytes[bi], 8);
+      var maxBits = spec.data * 8;
+      var term = Math.min(4, maxBits - bits.length);
+      pushBits(0, term);
+      while (bits.length % 8 !== 0) bits.push(0);
+      var cw = [];
+      for (var ci = 0; ci < bits.length; ci += 8) {
+        var b = 0;
+        for (var k = 0; k < 8; k++) b = (b << 1) | bits[ci + k];
+        cw.push(b);
+      }
+      var pad = [0xec, 0x11], pi = 0;
+      while (cw.length < spec.data) { cw.push(pad[pi % 2]); pi++; }
+
+      var blkLen = spec.data / spec.blocks;
+      var dBlocks = [], eBlocks = [];
+      for (var bk = 0; bk < spec.blocks; bk++) {
+        var part = cw.slice(bk * blkLen, (bk + 1) * blkLen);
+        dBlocks.push(part);
+        eBlocks.push(_qrRSEncode(part, spec.ec));
+      }
+      var full = [];
+      for (var di = 0; di < blkLen; di++) for (var bk = 0; bk < spec.blocks; bk++) full.push(dBlocks[bk][di]);
+      for (var ei = 0; ei < spec.ec; ei++) for (var bk = 0; bk < spec.blocks; bk++) full.push(eBlocks[bk][ei]);
+      var streamBits = [];
+      for (var fi = 0; fi < full.length; fi++) {
+        for (var b2 = 7; b2 >= 0; b2--) streamBits.push((full[fi] >> b2) & 1);
+      }
+      var n = spec.n;
+      var base = [], isFunc = [];
+      for (var r = 0; r < n; r++) {
+        base.push(new Array(n).fill(0));
+        isFunc.push(new Array(n).fill(false));
+      }
+      function setFunc(r, c, v) { if (r >= 0 && r < n && c >= 0 && c < n) { base[r][c] = v ? 1 : 0; isFunc[r][c] = true; } }
+      function placeFinder(tr, tc) {
+        for (var dr = -1; dr <= 7; dr++) {
+          for (var dc = -1; dc <= 7; dc++) {
+            var rr = tr + dr, cc = tc + dc;
+            if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+            var inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            var dark = inside && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+            setFunc(rr, cc, dark);
+          }
+        }
+      }
+      placeFinder(0, 0);
+      placeFinder(0, n - 7);
+      placeFinder(n - 7, 0);
+      for (var a1 = 0; a1 < spec.align.length; a1++) {
+        for (var a2 = 0; a2 < spec.align.length; a2++) {
+          var ar = spec.align[a1], ac = spec.align[a2];
+          if ((ar === 6 && ac === 6) || (ar === 6 && ac === n - 7) || (ar === n - 7 && ac === 6)) continue;
+          for (var dr = -2; dr <= 2; dr++) {
+            for (var dc = -2; dc <= 2; dc++) {
+              setFunc(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            }
+          }
+        }
+      }
+      for (var t = 8; t < n - 8; t++) { setFunc(6, t, t % 2 === 0); setFunc(t, 6, t % 2 === 0); }
+      setFunc(n - 8, 8, true);
+      // Reserve format info
+      for (var i = 0; i <= 8; i++) {
+        if (!isFunc[8][i]) setFunc(8, i, false);
+        if (!isFunc[i][8]) setFunc(i, 8, false);
+      }
+      for (var i = 0; i < 8; i++) {
+        setFunc(8, n - 1 - i, false);
+        if (i < 7) setFunc(n - 1 - i, 8, false);
+      }
+      // Place data bits
+      var bitIdx = 0;
+      for (var col = n - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        var upward = ((n - 1 - col) >> 1) % 2 === 0;
+        for (var rowStep = 0; rowStep < n; rowStep++) {
+          var rr = upward ? n - 1 - rowStep : rowStep;
+          for (var dx = 0; dx < 2; dx++) {
+            var cc = col - dx;
+            if (!isFunc[rr][cc]) {
+              base[rr][cc] = bitIdx < streamBits.length ? streamBits[bitIdx] : 0;
+              bitIdx++;
+            }
+          }
+        }
+      }
+      function applyFormat(mat, mask) {
+        var fmt = (1 << 3) | mask; // ECC L = 01
+        var rem = fmt << 10;
+        for (var i = 14; i >= 10; i--) {
+          if ((rem >> i) & 1) rem ^= (0x537 << (i - 10));
+        }
+        var bitsFmt = ((fmt << 10) | rem) ^ 0x5412;
+        var coords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+        var coords2 = [[n-1,8],[n-2,8],[n-3,8],[n-4,8],[n-5,8],[n-6,8],[n-7,8],[8,n-8],[8,n-7],[8,n-6],[8,n-5],[8,n-4],[8,n-3],[8,n-2],[8,n-1]];
+        for (var i = 0; i < 15; i++) {
+          var bit = (bitsFmt >> (14 - i)) & 1;
+          mat[coords1[i][0]][coords1[i][1]] = bit;
+          mat[coords2[i][0]][coords2[i][1]] = bit;
+        }
+      }
+      var bestMat = null, bestPen = 1e9;
+      for (var mk = 0; mk < 8; mk++) {
+        var mat = [];
+        for (var r = 0; r < n; r++) {
+          var row = new Array(n);
+          for (var c = 0; c < n; c++) {
+            row[c] = isFunc[r][c] ? base[r][c] : (base[r][c] ^ (_qrMask(mk, r, c) ? 1 : 0));
+          }
+          mat.push(row);
+        }
+        applyFormat(mat, mk);
+        var p = _qrPenalty(mat, n);
+        if (p < bestPen) { bestPen = p; bestMat = mat; }
+      }
+      var q = 2, vb = n + q * 2;
+      var paths = [];
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          if (bestMat[r][c]) paths.push('M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z');
+        }
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vb + ' ' + vb + '" shape-rendering="crispEdges"><rect width="' + vb + '" height="' + vb + '" fill="#fff"/><path d="' + paths.join('') + '" fill="' + (fgColor || '#2a231d') + '"/></svg>';
+    }
+
+    function toggleLobbyQr() {
+      var wrap = document.getElementById('lobby-qr-wrap');
+      var box = document.getElementById('lobby-qr-svg');
+      if (!wrap || !box || !roomState) return;
+      var willShow = wrap.classList.contains('hidden');
+      if (willShow) {
+        box.innerHTML = makeQrSvg(getInviteUrl(), '#154e41');
+        wrap.classList.remove('hidden');
+        playChipSound(720);
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    // ==================== 結算一鍵產生 PNG 紀念圖卡（純 Canvas，零外部依賴） ====================
+    function _wrapCanvasText(ctx, text, x, y, maxW, lineH, maxLines) {
+      var chars = Array.from(String(text || ''));
+      var line = '', lines = [], truncated = false;
+      for (var i = 0; i < chars.length; i++) {
+        var test = line + chars[i];
+        if (ctx.measureText(test).width > maxW && line.length > 0) {
+          if (maxLines && lines.length >= maxLines - 1) {
+            truncated = true;
+            line = test + chars.slice(i + 1).join('');
+            break;
+          }
+          lines.push(line);
+          line = chars[i];
+        } else {
+          line = test;
+        }
+      }
+      if (truncated) {
+        while (line.length > 1 && ctx.measureText(line + '…').width > maxW) line = line.slice(0, -1);
+        line += '…';
+      }
+      if (line) lines.push(line);
+      for (var k = 0; k < lines.length; k++) {
+        ctx.fillText(lines[k], x, y + k * lineH);
+      }
+      return y + lines.length * lineH;
+    }
+
+    function downloadShareCard() {
+      var s = roomState;
+      if (!s || !s.awards) return showToast('目前尚未結算喔！', '⚠️');
+      var aw = s.awards;
+      var canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      var ctx = canvas.getContext('2d');
+      var fontFam = '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+      // 和紙暖底
+      var bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bg.addColorStop(0, '#fcf8f0');
+      bg.addColorStop(0.5, '#f6eee0');
+      bg.addColorStop(1, '#eaf3f0');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // 雙層燙金邊框
+      ctx.strokeStyle = '#c68b2c';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(42, 42, 996, 1266);
+      ctx.strokeStyle = 'rgba(198,139,44,0.42)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(58, 58, 964, 1234);
+
+      // 頂部標題
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1f6e5c';
+      ctx.font = '800 30px ' + fontFam;
+      ctx.fillText('🍵 心靈轉折王｜正向智慧桌遊', 540, 138);
+
+      ctx.fillStyle = '#2a231d';
+      ctx.font = '900 58px ' + fontFam;
+      ctx.fillText('本局溫暖紀念卡', 540, 218);
+
+      ctx.fillStyle = '#8c7f72';
+      ctx.font = '700 26px ' + fontFam;
+      ctx.fillText('房號 ' + s.code + '  ・  共 ' + s.round + ' 回合  ・  ' + s.players.length + ' 位夥伴同樂', 540, 268);
+
+      // 冠軍區塊
+      ctx.fillStyle = '#fbf3e2';
+      ctx.fillRect(100, 316, 880, 168);
+      ctx.strokeStyle = '#e8cd99';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(100, 316, 880, 168);
+      ctx.fillStyle = '#966416';
+      ctx.font = '800 28px ' + fontFam;
+      ctx.fillText('👑 本局總冠軍', 540, 372);
+      ctx.fillStyle = '#2a231d';
+      ctx.font = '900 48px ' + fontFam;
+      ctx.fillText(aw.winners.join('、') + '（' + aw.topScore + ' 分）', 540, 440);
+
+      // 四大特別獎（2x2）
+      var sp = aw.specials || [];
+      for (var i = 0; i < Math.min(4, sp.length); i++) {
+        var gx = 100 + (i % 2) * 452;
+        var gy = 524 + Math.floor(i / 2) * 144;
+        ctx.fillStyle = '#fffdf9';
+        ctx.fillRect(gx, gy, 428, 124);
+        ctx.strokeStyle = 'rgba(42,35,29,0.12)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(gx, gy, 428, 124);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#966416';
+        ctx.font = '800 24px ' + fontFam;
+        ctx.fillText(sp[i].icon + ' ' + sp[i].title, gx + 24, gy + 44);
+        ctx.fillStyle = '#2a231d';
+        ctx.font = '900 30px ' + fontFam;
+        var nm = sp[i].names.length ? sp[i].names.join('、') : '從缺';
+        _wrapCanvasText(ctx, nm + '（' + sp[i].value + '次）', gx + 24, gy + 92, 380, 36, 1);
+      }
+
+      // 本局精選金句回顧（最多顯示最後 2 則）
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#154e41';
+      ctx.font = '900 32px ' + fontFam;
+      ctx.fillText('📖 本局精選溫暖金句', 540, 868);
+
+      var hist = (s.history || []).slice(0, 2);
+      var hy = 900;
+      for (var hi = 0; hi < hist.length; hi++) {
+        var h = hist[hi];
+        ctx.fillStyle = '#fffdf9';
+        ctx.fillRect(100, hy, 880, 162);
+        ctx.fillStyle = '#1f6e5c';
+        ctx.fillRect(100, hy, 10, 162);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#933f32';
+        ctx.font = '800 22px ' + fontFam;
+        _wrapCanvasText(ctx, '第 ' + h.round + ' 回合｜' + h.dilemmaTitle, 132, hy + 40, 820, 30, 1);
+        ctx.fillStyle = '#2a231d';
+        ctx.font = '800 27px ' + fontFam;
+        _wrapCanvasText(ctx, '「' + h.aphorismText + '」', 132, hy + 86, 820, 36, 1);
+        ctx.fillStyle = '#5d5247';
+        ctx.font = '600 22px ' + fontFam;
+        _wrapCanvasText(ctx, '行動：' + h.actionText + '（' + h.authorName + '）', 132, hy + 132, 820, 28, 1);
+        hy += 180;
+      }
+
+      // 頁尾
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#8c7f72';
+      ctx.font = '700 22px ' + fontFam;
+      ctx.fillText('靜思語卡牌遊戲・用正向智慧化解生活小煩惱', 540, 1272);
+
+      try {
+        var url = canvas.toDataURL('image/png');
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '心靈轉折王_紀念卡_' + s.code + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        playStampSound();
+        showToast('紀念圖卡已下載！快分享給夥伴吧', '🖼️');
+      } catch (_e) {
+        showToast('此瀏覽器不支援直接下載圖卡', '⚠️');
+      }
+    }
 
     init();
   </script>

@@ -1,0 +1,19 @@
+{
+  "name": "心靈轉折王｜靜思語卡牌遊戲",
+  "short_name": "心靈轉折王",
+  "description": "正向智慧多人連線靜思語卡牌桌遊（100 句靜思語 × 100 題四大情境）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8f3e9",
+  "theme_color": "#1f6e5c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

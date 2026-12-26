@@ -13,6 +13,7 @@ const {
   DILEMMA_CARDS,
   TRICK_CARDS,
   TRICK_DECK_COPIES,
+  EVENT_CARDS,
   REACTION_STICKERS,
   AWARD_TITLES,
 } = require('./data');
@@ -32,6 +33,8 @@ const PUBLIC_FILES = new Set([
   '/data.js',
   '/config.js',
   '/supabase-mode.js',
+  '/manifest.json',
+  '/icon.svg',
   '/bgm_village_suite.mp3',
   '/bgm_village_suite.ogg',
 ]);
@@ -47,6 +50,7 @@ const MIME_TYPES = {
   '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
@@ -147,6 +151,7 @@ function defaultSettings() {
     level: 'all',          // 'all' | 'elementary' | 'secondary' | 'family' | 'general'
     awardStyle: 'warm',    // 'warm' | 'fun'
     tricksEnabled: true,   // true (刺激錦囊版) | false (經典純淨版)
+    eventsEnabled: true,   // true (正向事件卡) | false (無事件)
     betChargesInit: 2,     // 每人每局共鳴押寶券
   };
 }
@@ -182,6 +187,8 @@ function createRoom(hostName, avatar, level) {
     aphorismDeck: [],
     trickDeck: [],
     currentDilemma: null,
+    currentEvent: null,
+    lastEventId: null,
     proposals: [], // { id, authorId, card, actionText, presetStyle, presetTag, isCustom, usedTrick, bets: [], warmths: [] }
     chosenProposalId: null,
     chosenStickerId: null,
@@ -510,6 +517,15 @@ function startGame(room) {
   startRound(room, true);
 }
 
+function pickRoundEvent(room) {
+  if (!room.settings.eventsEnabled || !Array.isArray(EVENT_CARDS) || !EVENT_CARDS.length) return null;
+  const pool = EVENT_CARDS.filter(e => e.id !== room.lastEventId);
+  const src = pool.length ? pool : EVENT_CARDS;
+  const ev = src[Math.floor(Math.random() * src.length)];
+  room.lastEventId = ev.id;
+  return ev;
+}
+
 function startRound(room, keepCurrentDilemma = false) {
   clearTimers(room);
   if (!keepCurrentDilemma) {
@@ -518,6 +534,7 @@ function startRound(room, keepCurrentDilemma = false) {
     }
     room.currentDilemma = room.dilemmaDeck.pop();
   }
+  room.currentEvent = pickRoundEvent(room);
   room.proposals = [];
   room.chosenProposalId = null;
   room.chosenStickerId = null;
@@ -977,6 +994,13 @@ function chooseWinningProposal(room, proposalId, stickerId) {
 
   const host = currentHost(room);
   const author = room.players.find(p => p.id === chosen.authorId);
+  const ev = room.settings.eventsEnabled ? room.currentEvent : null;
+  const evId = ev ? ev.id : '';
+  const winBasePts = evId === 'tea_spark' ? 3 : 2;
+  const synergyPts = evId === 'harmony_day' ? 2 : 1;
+  const betPts = evId === 'gentle_echo' ? 2 : 1;
+  const warmthCap = evId === 'double_warmth' ? 3 : 2;
+  const warmthTokenGain = evId === 'warm_breeze' ? 2 : 1;
   const logs = [];
 
   // 1. 更新連勝火花：獲選作者連勝+1，其他出招者連勝歸零（不扣分！）
@@ -989,16 +1013,16 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     }
   });
 
-  // 2. 獲選作者基本分 +2（若暗中使用【信心加倍】，再額外 +2 成總計 +4！）
-  author.score += 2;
+  // 2. 獲選作者基本分 +2（若為【暖茶加持】事件則 +3；若暗中使用【信心加倍】，再額外 +2！）
+  author.score += winBasePts;
   author.wins += 1;
   logs.push({
     type: 'win',
     icon: '👑',
     playerId: author.id,
     playerName: author.name,
-    points: 2,
-    text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +2 分！`,
+    points: winBasePts,
+    text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +${winBasePts} 分${evId === 'tea_spark' ? '（🫖 暖茶加持）' : ''}！`,
   });
 
   if (chosen.usedTrick && chosen.usedTrick.id === 'double') {
@@ -1009,20 +1033,20 @@ function chooseWinningProposal(room, proposalId, stickerId) {
       playerId: author.id,
       playerName: author.name,
       points: 2,
-      text: `${author.name} 暗中使用【信心加倍】成功翻倍，額外 +2 分（共 +4 分）！`,
+      text: `${author.name} 暗中使用【信心加倍】成功翻倍，額外 +2 分（共 +${winBasePts + 2} 分）！`,
     });
   }
 
-  // 2.5 隱藏契合（無提示驚喜）：獲選提案的行動標籤若與靜思語標籤一致，額外 +1 分
+  // 2.5 隱藏契合（無提示驚喜）：獲選提案的行動標籤若與靜思語標籤一致，額外 +1 分（默契日 +2 分）
   if (chosen.synergyMatch) {
-    author.score += 1;
+    author.score += synergyPts;
     logs.push({
       type: 'synergy',
       icon: '✨',
       playerId: author.id,
       playerName: author.name,
-      points: 1,
-      text: `${author.name} 的行動與靜思語標籤「${chosen.presetTag}」隱藏契合，額外 +1 分！`,
+      points: synergyPts,
+      text: `${author.name} 的行動與靜思語標籤「${chosen.presetTag}」隱藏契合，額外 +${synergyPts} 分${evId === 'harmony_day' ? '（✨ 默契日）' : ''}！`,
     });
   }
 
@@ -1047,7 +1071,7 @@ function chooseWinningProposal(room, proposalId, stickerId) {
       const bettor = room.players.find(p => p.id === bettorId);
       if (!bettor) return;
       if (pr.id === chosen.id) {
-        bettor.score += 1;
+        bettor.score += betPts;
         bettor.betSuccess += 1;
         bettor.betStreak += 1;
         logs.push({
@@ -1055,8 +1079,8 @@ function chooseWinningProposal(room, proposalId, stickerId) {
           icon: '🤝',
           playerId: bettor.id,
           playerName: bettor.name,
-          points: 1,
-          text: `${bettor.name}【貼心共鳴】猜中當事人心意，獲得 +1 分！`,
+          points: betPts,
+          text: `${bettor.name}【貼心共鳴】猜中當事人心意，獲得 +${betPts} 分${evId === 'gentle_echo' ? '（🔔 共鳴日）' : ''}！`,
         });
         if (bettor.betStreak >= 2) {
           bettor.score += 1;
@@ -1075,11 +1099,11 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     });
   });
 
-  // 6. 真心加溫：雙贏暖心經濟（作者每回合加溫分上限 +2；送出者累積 2 枚暖心徽章自動換 +1 分）
+  // 6. 真心加溫：雙贏暖心經濟（作者每回合加溫分上限 +2／滿心日 +3；送出者每累積 2 枚暖心徽章換 +1 分）
   room.proposals.forEach(pr => {
     if (!pr.warmths.length) return;
     const prAuthor = room.players.find(p => p.id === pr.authorId);
-    const gained = Math.min(2, pr.warmths.length);
+    const gained = Math.min(warmthCap, pr.warmths.length);
     prAuthor.score += gained;
     prAuthor.warmthReceived += pr.warmths.length;
     logs.push({
@@ -1088,15 +1112,15 @@ function chooseWinningProposal(room, proposalId, stickerId) {
       playerId: prAuthor.id,
       playerName: prAuthor.name,
       points: gained,
-      text: `${prAuthor.name} 收到 ${pr.warmths.length} 顆【真心加溫】，獲得 +${gained} 分${pr.warmths.length > 2 ? '（單回合上限 2 分）' : ''}！`,
+      text: `${prAuthor.name} 收到 ${pr.warmths.length} 顆【真心加溫】，獲得 +${gained} 分${pr.warmths.length > warmthCap ? `（單回合上限 ${warmthCap} 分）` : ''}！`,
     });
 
     pr.warmths.forEach(giverId => {
       const giver = room.players.find(p => p.id === giverId);
       if (!giver) return;
       giver.warmthGiven += 1;
-      giver.warmthTokens += 1;
-      if (giver.warmthTokens >= 2) {
+      giver.warmthTokens += warmthTokenGain;
+      while (giver.warmthTokens >= 2) {
         giver.warmthTokens -= 2;
         giver.warmthConverted += 1;
         giver.score += 1;
@@ -1106,7 +1130,7 @@ function chooseWinningProposal(room, proposalId, stickerId) {
           playerId: giver.id,
           playerName: giver.name,
           points: 1,
-          text: `${giver.name} 集滿 2 枚暖心徽章，兌換 +1 分！`,
+          text: `${giver.name} 集滿 2 枚暖心徽章，兌換 +1 分${evId === 'warm_breeze' ? '（🍃 暖風日加成）' : ''}！`,
         });
       }
     });
@@ -1124,6 +1148,7 @@ function chooseWinningProposal(room, proposalId, stickerId) {
     authorName: author.name,
     synergyMatch: Boolean(chosen.synergyMatch),
     synergyTag: chosen.synergyMatch ? chosen.presetTag : null,
+    eventName: ev ? `${ev.emoji} ${ev.name}` : null,
     sticker,
   });
 
@@ -1252,6 +1277,8 @@ function buildClientView(room, viewerId, isSpectator) {
     aphorismRemaining: room.aphorismDeck.length,
     trickRemaining: (room.trickDeck || []).length,
     currentDilemma: room.currentDilemma,
+    currentEvent: room.settings.eventsEnabled ? (room.currentEvent || null) : null,
+    secretTrickCount: room.phase === 'stage-c' ? room.proposals.filter(pr => Boolean(pr.usedTrick)).length : 0,
     players: publicPlayers,
     submittedCount,
     totalSubmitters: submitters.length,
@@ -1621,6 +1648,7 @@ const server = http.createServer(async (req, res) => {
         if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);
         if (body.level !== undefined) s.level = normalizeLevel(body.level);
         if (typeof body.tricksEnabled === 'boolean') s.tricksEnabled = body.tricksEnabled;
+        if (typeof body.eventsEnabled === 'boolean') s.eventsEnabled = body.eventsEnabled;
         if (['warm', 'fun'].includes(body.awardStyle)) s.awardStyle = body.awardStyle;
         if ([2, 3].includes(Number(body.betChargesInit))) s.betChargesInit = Number(body.betChargesInit);
         touch(room);

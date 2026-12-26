@@ -63,6 +63,7 @@
       level: 'all',
       awardStyle: 'warm',
       tricksEnabled: true,
+      eventsEnabled: true,
       betChargesInit: 2,
     };
   }
@@ -288,6 +289,16 @@
     return room.finishingCycle && cycleComplete;
   }
 
+  function pickRoundEvent(room) {
+    const events = getData().EVENT_CARDS;
+    if (!room.settings.eventsEnabled || !Array.isArray(events) || !events.length) return null;
+    const pool = events.filter(e => e.id !== room.lastEventId);
+    const src = pool.length ? pool : events;
+    const ev = src[Math.floor(Math.random() * src.length)];
+    room.lastEventId = ev.id;
+    return ev;
+  }
+
   function startRound(room, keepCurrentDilemma) {
     if (!keepCurrentDilemma) {
       if (!room.dilemmaDeck || room.dilemmaDeck.length === 0) {
@@ -295,6 +306,7 @@
       }
       room.currentDilemma = room.dilemmaDeck.pop();
     }
+    room.currentEvent = pickRoundEvent(room);
     room.proposals = [];
     room.chosenProposalId = null;
     room.chosenStickerId = null;
@@ -626,6 +638,13 @@
 
     const host = currentHost(room);
     const author = room.players.find(p => p.id === chosen.authorId);
+    const ev = room.settings.eventsEnabled ? room.currentEvent : null;
+    const evId = ev ? ev.id : '';
+    const winBasePts = evId === 'tea_spark' ? 3 : 2;
+    const synergyPts = evId === 'harmony_day' ? 2 : 1;
+    const betPts = evId === 'gentle_echo' ? 2 : 1;
+    const warmthCap = evId === 'double_warmth' ? 3 : 2;
+    const warmthTokenGain = evId === 'warm_breeze' ? 2 : 1;
     const logs = [];
 
     room.players.forEach(p => {
@@ -633,26 +652,26 @@
       p.streak = p.id === author.id ? p.streak + 1 : 0;
     });
 
-    author.score += 2;
+    author.score += winBasePts;
     author.wins += 1;
     logs.push({
-      type: 'win', icon: '👑', playerId: author.id, playerName: author.name, points: 2,
-      text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +2 分！`,
+      type: 'win', icon: '👑', playerId: author.id, playerName: author.name, points: winBasePts,
+      text: `${author.name} 的提案獲選「${sticker.emoji} ${sticker.label}」，獲得 +${winBasePts} 分${evId === 'tea_spark' ? '（🫖 暖茶加持）' : ''}！`,
     });
 
     if (chosen.usedTrick && chosen.usedTrick.id === 'double') {
       author.score += 2;
       logs.push({
         type: 'trick-double', icon: '🌟', playerId: author.id, playerName: author.name, points: 2,
-        text: `${author.name} 暗中使用【信心加倍】成功翻倍，額外 +2 分（共 +4 分）！`,
+        text: `${author.name} 暗中使用【信心加倍】成功翻倍，額外 +2 分（共 +${winBasePts + 2} 分）！`,
       });
     }
 
     if (chosen.synergyMatch) {
-      author.score += 1;
+      author.score += synergyPts;
       logs.push({
-        type: 'synergy', icon: '✨', playerId: author.id, playerName: author.name, points: 1,
-        text: `${author.name} 的行動與靜思語標籤「${chosen.presetTag}」隱藏契合，額外 +1 分！`,
+        type: 'synergy', icon: '✨', playerId: author.id, playerName: author.name, points: synergyPts,
+        text: `${author.name} 的行動與靜思語標籤「${chosen.presetTag}」隱藏契合，額外 +${synergyPts} 分${evId === 'harmony_day' ? '（✨ 默契日）' : ''}！`,
       });
     }
 
@@ -669,12 +688,12 @@
         const bettor = room.players.find(p => p.id === bettorId);
         if (!bettor) return;
         if (pr.id === chosen.id) {
-          bettor.score += 1;
+          bettor.score += betPts;
           bettor.betSuccess += 1;
           bettor.betStreak += 1;
           logs.push({
-            type: 'bet', icon: '🤝', playerId: bettor.id, playerName: bettor.name, points: 1,
-            text: `${bettor.name}【貼心共鳴】猜中當事人心意，獲得 +1 分！`,
+            type: 'bet', icon: '🤝', playerId: bettor.id, playerName: bettor.name, points: betPts,
+            text: `${bettor.name}【貼心共鳴】猜中當事人心意，獲得 +${betPts} 分${evId === 'gentle_echo' ? '（🔔 共鳴日）' : ''}！`,
           });
           if (bettor.betStreak >= 2) {
             bettor.score += 1;
@@ -692,26 +711,26 @@
     room.proposals.forEach(pr => {
       if (!pr.warmths.length) return;
       const prAuthor = room.players.find(p => p.id === pr.authorId);
-      const gained = Math.min(2, pr.warmths.length);
+      const gained = Math.min(warmthCap, pr.warmths.length);
       prAuthor.score += gained;
       prAuthor.warmthReceived += pr.warmths.length;
       logs.push({
         type: 'warmth-received', icon: '❤️', playerId: prAuthor.id, playerName: prAuthor.name, points: gained,
-        text: `${prAuthor.name} 收到 ${pr.warmths.length} 顆【真心加溫】，獲得 +${gained} 分${pr.warmths.length > 2 ? '（單回合上限 2 分）' : ''}！`,
+        text: `${prAuthor.name} 收到 ${pr.warmths.length} 顆【真心加溫】，獲得 +${gained} 分${pr.warmths.length > warmthCap ? `（單回合上限 ${warmthCap} 分）` : ''}！`,
       });
 
       pr.warmths.forEach(giverId => {
         const giver = room.players.find(p => p.id === giverId);
         if (!giver) return;
         giver.warmthGiven += 1;
-        giver.warmthTokens += 1;
-        if (giver.warmthTokens >= 2) {
+        giver.warmthTokens += warmthTokenGain;
+        while (giver.warmthTokens >= 2) {
           giver.warmthTokens -= 2;
           giver.warmthConverted += 1;
           giver.score += 1;
           logs.push({
             type: 'warmth-bonus', icon: '💖', playerId: giver.id, playerName: giver.name, points: 1,
-            text: `${giver.name} 集滿 2 枚暖心徽章，兌換 +1 分！`,
+            text: `${giver.name} 集滿 2 枚暖心徽章，兌換 +1 分${evId === 'warm_breeze' ? '（🍃 暖風日加成）' : ''}！`,
           });
         }
       });
@@ -729,6 +748,7 @@
       authorName: author.name,
       synergyMatch: Boolean(chosen.synergyMatch),
       synergyTag: chosen.synergyMatch ? chosen.presetTag : null,
+      eventName: ev ? `${ev.emoji} ${ev.name}` : null,
       sticker,
     });
 
@@ -829,6 +849,8 @@
       aphorismRemaining: (room.aphorismDeck || []).length,
       trickRemaining: (room.trickDeck || []).length,
       currentDilemma: room.currentDilemma,
+      currentEvent: room.settings.eventsEnabled ? (room.currentEvent || null) : null,
+      secretTrickCount: room.phase === 'stage-c' ? room.proposals.filter(pr => Boolean(pr.usedTrick)).length : 0,
       players: publicPlayers,
       submittedCount, totalSubmitters: submitters.length,
       proposals: proposalsView,
@@ -1141,6 +1163,8 @@
           aphorismDeck: [],
           trickDeck: [],
           currentDilemma: null,
+          currentEvent: null,
+          lastEventId: null,
           proposals: [],
           chosenProposalId: null,
           chosenStickerId: null,
@@ -1234,6 +1258,7 @@
             if ([0, 60, 90, 120].includes(Number(body.discussSeconds))) s.discussSeconds = Number(body.discussSeconds);
             if (body.level !== undefined) s.level = normalizeLevel(body.level);
             if (typeof body.tricksEnabled === 'boolean') s.tricksEnabled = body.tricksEnabled;
+            if (typeof body.eventsEnabled === 'boolean') s.eventsEnabled = body.eventsEnabled;
             if (['warm', 'fun'].includes(body.awardStyle)) s.awardStyle = body.awardStyle;
             return { ok: true };
           }

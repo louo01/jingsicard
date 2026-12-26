@@ -1124,24 +1124,26 @@
       box-shadow: 0 8px 18px -8px rgba(42, 35, 29, 0.18), inset 0 1px 0 #fff;
     }
     .dilemma-title {
-      font-size: clamp(24px, 4vw, 34px);
+      font-size: clamp(27px, 4.4vw, 39px);
       font-weight: 900;
       line-height: 1.32;
       letter-spacing: -0.015em;
+      color: var(--terra-deep);
       margin: 0;
     }
     .dilemma-text {
-      background: var(--bg-ivory);
-      border: 1px solid var(--line);
+      background: #fff7f4;
+      border: 1.5px solid var(--terra-border);
+      border-left: 5px solid var(--terra);
       border-radius: var(--r-lg);
-      padding: 22px 26px;
-      font-size: clamp(19px, 2.5vw, 23px);
-      line-height: 1.85;
+      padding: 24px 28px;
+      font-size: clamp(21px, 2.8vw, 26px);
+      line-height: 1.82;
       letter-spacing: 0.01em;
-      font-weight: 600;
-      color: var(--ink);
+      font-weight: 700;
+      color: var(--terra-deep);
       margin: 0;
-      box-shadow: inset 0 2px 5px rgba(42, 35, 29, 0.03);
+      box-shadow: inset 0 2px 5px rgba(147, 63, 50, 0.05);
     }
     .dilemma-hint-box {
       margin-top: 20px;
@@ -1156,21 +1158,22 @@
     }
 
     .dilemma-mini {
-      background: var(--bg-tray);
+      background: linear-gradient(135deg, #fff7f4 0%, #fffdf9 100%);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--terra-border);
+      border: 1.5px solid var(--terra-border);
+      border-left: 5px solid var(--terra);
       border-radius: var(--r-lg);
-      padding: 18px 20px;
+      padding: 19px 22px;
       display: flex;
       gap: 16px;
       align-items: flex-start;
       margin-bottom: 24px;
       box-shadow: var(--shadow-tray);
     }
-    .dilemma-mini-emoji { font-size: 36px; flex-shrink: 0; line-height: 1.1; }
-    .dilemma-mini-title { font-size: clamp(17.5px, 2.2vw, 21px); font-weight: 900; line-height: 1.35; color: var(--ink); }
-    .dilemma-mini-text { font-size: clamp(15.5px, 1.9vw, 17.5px); color: var(--ink-2); font-weight: 600; line-height: 1.72; margin-top: 4px; }
+    .dilemma-mini-emoji { font-size: 38px; flex-shrink: 0; line-height: 1.1; }
+    .dilemma-mini-title { font-size: clamp(19.5px, 2.5vw, 24px); font-weight: 900; line-height: 1.35; color: var(--terra-deep); }
+    .dilemma-mini-text { font-size: clamp(17.5px, 2.2vw, 20.5px); color: var(--terra-deep); font-weight: 700; line-height: 1.72; margin-top: 6px; }
 
     /* ==================== 手牌與行動選項（厚卡紙質感） ==================== */
     .hand-grid {
@@ -2052,7 +2055,7 @@
                 <span class="manual-step-badge b">B</span>
                 <div>
                   <strong>蓋牌抽牌＆秘密出招</strong><br />
-                  <span style="color:var(--ink-2);">開局親手翻開 5 張靜思語（每回合補抽 1 張），選 1 句心法＋1 個行動做法。</span>
+                  <span style="color:var(--ink-2);">開局直接亮出 5 張靜思語（第 2 回合起新抽牌由你親手翻開），選 1 句心法＋1 個行動做法。</span>
                 </div>
               </div>
               <div class="manual-step">
@@ -2134,7 +2137,7 @@
             <!-- 分頁 4：靜思語 -->
             <div id="mpanel-aph" class="hidden" style="font-size:14.5px;line-height:1.68;color:var(--ink);">
               <p style="margin:0;color:var(--ink-2);">
-                內建精選 <strong>100 句靜思語心法卡</strong>（含原有 50 句與精選《新〈靜思語分類專輯〉》50 句），依 8 大正向核心標籤分類，支援關鍵字／編號搜尋與一鍵複製清單。
+                內建精選 <strong>100 句靜思語心法卡</strong>，依 8 大正向核心標籤分類，支援關鍵字／編號搜尋與一鍵複製清單。
               </p>
               <div id="manual-aph-tags" class="manual-aph-tags"></div>
               <button type="button" class="btn btn-soft-sage btn-block" onclick="openAphorismModal('')">
@@ -3729,16 +3732,9 @@
       }
 
       const cardsHtml = tricks.map((t, idx) => {
+        // 開局錦囊卡直接亮出顯示，不需額外點擊翻牌
         if (!trickUi.revealed[t.uid]) {
-          return `
-            <button type="button" class="trick-back-btn" onclick="flipTrickCard('${esc(t.uid)}')">
-              <div class="trick-back-icon">🎁</div>
-              <div>
-                <div style="font-size:15px;font-weight:900;letter-spacing:0.02em;">點擊抽出第 ${idx + 1} 張錦囊卡</div>
-                <div style="font-size:12px;color:var(--gold-light);font-weight:600;margin-top:3px;">從錦囊牌堆隨機蓋牌抽出・全程保密</div>
-              </div>
-            </button>
-          `;
+          trickUi.revealed[t.uid] = true;
         }
         const isJust = trickUi.justFlipped === t.uid;
         const isArmed = draft.useTrickUid === t.uid;
@@ -3955,8 +3951,10 @@
       const drawnIds = Array.isArray(s.me.lastDrawnCardIds) ? s.me.lastDrawnCardIds : [];
 
       if (s.round === 1 && !s.me.lastDrawnCardId && drawnIds.length === 0) {
-        // 第 1 回合開局：全部 5 張蓋牌，由玩家親手抽牌！
-        drawState.revealed = {};
+        // 第 1 回合開局：全部 5 張直接亮出顯示，不必手動翻牌
+        for (let i = 0; i < hand.length; i++) {
+          drawState.revealed[i] = true;
+        }
         drawState.newMap = {};
         drawState.newIdx = -1;
       } else if (drawnIds.length > 0) {

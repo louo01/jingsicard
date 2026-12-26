@@ -279,7 +279,11 @@ function scheduleStageReminder(room) {
       const pending = room.players.filter(p => p.id !== host.id && !p.submitted);
       if (!pending.length) return;
       room.reminderSent = true;
-      emitToast(room, `已過 90 秒！提醒 ${formatPendingNames(pending)} 還沒決定，可以先選一句送出喔～`, '⏰');
+      emitToast(
+        room,
+        `已過 90 秒！提醒 ${formatPendingNames(pending)} 還沒決定，可以先選一句送出${room.settings.tricksEnabled ? '（也可以利用手上的錦囊妙計喔！）' : '喔～'}`,
+        '⏰'
+      );
       touch(room);
       broadcastRoom(room);
     } else if (phase === 'stage-c') {

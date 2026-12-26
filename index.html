@@ -2593,7 +2593,7 @@
           <div class="remind-banner-icon anim-float">⏰</div>
           <div>
             <div class="remind-banner-title">已經思考超過 90 秒囉！提醒你該答題送出囉～</div>
-            <div class="remind-banner-sub">還沒決定沒關係，先憑直覺挑 1 張最貼近心意的靜思語與行動做法送出吧！</div>
+            <div class="remind-banner-sub" id="sb-remind-sub">還沒決定沒關係，先憑直覺挑 1 張最貼近心意的靜思語與行動做法送出吧！</div>
           </div>
         </div>
         <!-- 擬真抽牌堆列（有蓋牌時顯示） -->
@@ -2629,6 +2629,7 @@
             <span class="onboard-pill">② 選 1 個做法</span>
             <span>→</span>
             <span class="onboard-pill">③ 確認預覽並送出</span>
+            <span class="onboard-pill hidden" id="onboard-trick-pill" style="border-color:var(--gold-border);color:var(--gold-deep);background:var(--gold-soft);">🎁 有需要可用錦囊</span>
           </div>
           <button type="button" class="btn btn-ghost btn-sm" style="min-height:30px;padding:0 12px;font-size:12.5px;" onclick="dismissOnboard()">知道了</button>
         </div>
@@ -3740,7 +3741,16 @@
       // 90 秒未決定提醒橫幅與個人提醒音效（每回合每階段只跳一次通知＋震動）
       const needDraft = s.phase === 'stage-b' && s.me && !s.me.isSpectator && !s.me.isHost && !s.me.submitted;
       const needChoose = s.phase === 'stage-c' && s.me && !s.me.isSpectator && s.me.isHost;
-      if (sbBanner) sbBanner.classList.toggle('hidden', !(over90 && needDraft));
+      if (sbBanner) {
+        sbBanner.classList.toggle('hidden', !(over90 && needDraft));
+        const sbSub = document.getElementById('sb-remind-sub');
+        if (sbSub && over90 && needDraft) {
+          const hasTricks = Boolean(s.settings && s.settings.tricksEnabled && s.me.tricks && s.me.tricks.length > 0);
+          sbSub.textContent = hasTricks
+            ? `還沒決定沒關係，你手上還有 ${s.me.tricks.length} 張錦囊妙計可以幫忙（重抽、尋寶、智慧指引或暗中加成），也可以先憑直覺選 1 張送出吧！`
+            : '還沒決定沒關係，先憑直覺挑 1 張最貼近心意的靜思語與行動做法送出吧！';
+        }
+      }
       if (scBanner) scBanner.classList.toggle('hidden', !(over90 && needChoose));
 
       if (sbWaitNote) {
@@ -3766,9 +3776,12 @@
           lastRemindedKey = rKey;
           playReminderChime();
           try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (_e) {}
+          const hasTricks = Boolean(needDraft && s.settings && s.settings.tricksEnabled && s.me.tricks && s.me.tricks.length > 0);
           showToast(
             needDraft
-              ? '⏰ 已思考超過 90 秒囉！提醒你先選一句靜思語送出吧～'
+              ? (hasTricks
+                  ? '⏰ 已思考超過 90 秒囉！別忘了可以利用手上的錦囊妙計喔～'
+                  : '⏰ 已思考超過 90 秒囉！提醒你先選一句靜思語送出吧～')
               : '⏰ 已討論超過 90 秒囉！輪到你選出最觸動的一張提案～',
             '⏰',
             5000
@@ -3902,6 +3915,11 @@
       if (!el) return;
       const done = storageGet('jingsi_onboard_v1') === '1';
       el.classList.toggle('hidden', done);
+      const pill = document.getElementById('onboard-trick-pill');
+      if (pill && roomState) {
+        const showTrick = Boolean(roomState.settings && roomState.settings.tricksEnabled && roomState.me && roomState.me.tricks && roomState.me.tricks.length > 0);
+        pill.classList.toggle('hidden', !showTrick);
+      }
     }
 
     // ==================== 階段 A ====================

@@ -1002,7 +1002,11 @@
                   const pending = r.players.filter(p => p.id !== h.id && !p.submitted);
                   if (!pending.length) return { ok: true, skipWrite: true };
                   r.reminderSent = true;
-                  emitToast(r, `已過 90 秒！提醒 ${formatPendingNames(pending)} 還沒決定，可以先選一句送出喔～`, '⏰');
+                  emitToast(
+                    r,
+                    `已過 90 秒！提醒 ${formatPendingNames(pending)} 還沒決定，可以先選一句送出${r.settings.tricksEnabled ? '（也可以利用手上的錦囊妙計喔！）' : '喔～'}`,
+                    '⏰'
+                  );
                   return { ok: true };
                 }
                 r.reminderSent = true;

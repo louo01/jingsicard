@@ -511,11 +511,67 @@
     /* ==================== 首頁 ==================== */
     .home-top-tools {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 18px;
+    }
+    .net-status-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(42, 35, 29, 0.12);
+      background: rgba(255, 253, 249, 0.62);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .net-status-btn:hover {
+      background: var(--paper-pure);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .audio-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 253, 249, 0.78);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: 0 2px 8px -4px rgba(42, 35, 29, 0.12), inset 0 1px 0 #fff;
+    }
+    .audio-pill-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      width: 36px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15.5px;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background-color 0.18s ease, opacity 0.18s ease;
+    }
+    .audio-pill-btn:hover {
+      background: rgba(42, 35, 29, 0.06);
+    }
+    .audio-pill-btn.is-muted {
+      opacity: 0.45;
+    }
+    .audio-pill-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--line);
+      flex-shrink: 0;
     }
     .hero {
       text-align: center;
@@ -703,8 +759,8 @@
     }
     .manual-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       background: rgba(42, 35, 29, 0.06);
       padding: 4px;
       border-radius: 13px;
@@ -714,11 +770,35 @@
       border: 0;
       background: transparent;
       border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 14px;
+      padding: 9px 4px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--ink-2);
+      white-space: nowrap;
       transition: all 0.2s var(--ease);
+    }
+    .manual-aph-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 14px 0 18px;
+    }
+    .manual-aph-tag-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease), border-color 0.2s ease, color 0.2s ease;
+    }
+    .manual-aph-tag-btn:hover {
+      transform: translate3d(0, -1px, 0);
+      border-color: var(--jade-border);
+      color: var(--jade-deep);
     }
     .manual-tab.active {
       background: var(--paper-pure);
@@ -1871,13 +1951,15 @@
     <!-- ==================== 1. 首頁：建立／加入房間 ==================== -->
     <section id="view-home" class="anim-pop">
       <div class="home-top-tools">
-        <button class="btn btn-ghost btn-sm" id="btn-net-mode" onclick="openSupabaseModal()">
+        <button type="button" class="net-status-btn" id="btn-net-mode" onclick="openSupabaseModal()" title="點擊檢視或設定連線方式">
           <span class="conn-dot" id="home-mode-dot"></span>
-          <span id="home-mode-label">偵測連線模式⋯</span>
+          <span id="home-mode-label">偵測中⋯</span>
         </button>
-        <button class="btn btn-ghost btn-sm" id="btn-aphorism-list" onclick="openAphorismModal()">📜 100 句靜思語</button>
-        <button class="btn btn-ghost btn-sm" id="home-bgm-btn" onclick="toggleBgm()">🎵 音樂開</button>
-        <button class="btn btn-ghost btn-sm" id="home-sound-btn" onclick="toggleSound()">🔊 音效開</button>
+        <div class="audio-pill" role="group" aria-label="聲音設定">
+          <button type="button" class="audio-pill-btn" id="home-bgm-btn" onclick="toggleBgm()" title="背景音樂開關" aria-label="背景音樂開關">🎵</button>
+          <span class="audio-pill-divider" aria-hidden="true"></span>
+          <button type="button" class="audio-pill-btn" id="home-sound-btn" onclick="toggleSound()" title="音效開關" aria-label="音效開關">🔊</button>
+        </div>
       </div>
 
       <div class="hero">
@@ -1951,8 +2033,9 @@
 
             <div class="manual-tabs" role="tablist" aria-label="遊戲說明書分類">
               <button type="button" class="manual-tab active" id="mtab-flow" onclick="switchManualTab('flow')">玩法流程</button>
-              <button type="button" class="manual-tab" id="mtab-score" onclick="switchManualTab('score')">計分與獎勵</button>
+              <button type="button" class="manual-tab" id="mtab-score" onclick="switchManualTab('score')">計分獎勵</button>
               <button type="button" class="manual-tab" id="mtab-trick" onclick="switchManualTab('trick')">錦囊妙計</button>
+              <button type="button" class="manual-tab" id="mtab-aph" onclick="switchManualTab('aph')">靜思語</button>
             </div>
 
             <!-- 分頁 1：玩法流程 -->
@@ -2044,6 +2127,20 @@
               </div>
               <div class="manual-note">
                 📦 <strong>牌組張數總覽：</strong>靜思語心法卡 <strong>100 張</strong>、情境困境卡 <strong>100 張</strong>（國小 25／國中以上 25／家庭 25／一般大眾 25）、錦囊功能卡 <strong>20 張</strong>（5 種各 <strong>4 張</strong>）；另每人配有 <strong>貼心共鳴券 2 張／局</strong> 與 <strong>真心加溫愛心 1 顆／回合</strong>。
+              </div>
+            </div>
+
+            <!-- 分頁 4：靜思語 -->
+            <div id="mpanel-aph" class="hidden" style="font-size:14.5px;line-height:1.68;color:var(--ink);">
+              <p style="margin:0;color:var(--ink-2);">
+                內建精選 <strong>100 句靜思語心法卡</strong>（含原有 50 句與精選《新〈靜思語分類專輯〉》50 句），依 8 大正向核心標籤分類，支援關鍵字／編號搜尋與一鍵複製清單。
+              </p>
+              <div id="manual-aph-tags" class="manual-aph-tags"></div>
+              <button type="button" class="btn btn-soft-sage btn-block" onclick="openAphorismModal('')">
+                📜 瀏覽全部 100 句靜思語 →
+              </button>
+              <div class="manual-note">
+                💡 <strong>小技巧：</strong>點上方任一標籤，可直接跳到對應分類的靜思語列表。
               </div>
             </div>
 
@@ -2767,8 +2864,14 @@
     }
 
     function updateSoundButtons() {
-      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('home-sound-btn').textContent = soundEnabled ? '🔊 音效開' : '🔇 已靜音';
+      const topBtn = document.getElementById('sound-btn');
+      const homeBtn = document.getElementById('home-sound-btn');
+      if (topBtn) topBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      if (homeBtn) {
+        homeBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        homeBtn.classList.toggle('is-muted', !soundEnabled);
+        homeBtn.title = soundEnabled ? '音效已開啟（點擊靜音）' : '音效已靜音（點擊開啟）';
+      }
     }
 
     function toggleSound() {
@@ -2788,7 +2891,11 @@
       const topBtn = document.getElementById('bgm-btn');
       const homeBtn = document.getElementById('home-bgm-btn');
       if (topBtn) topBtn.textContent = bgmEnabled ? '🎵' : '🔇';
-      if (homeBtn) homeBtn.textContent = bgmEnabled ? '🎵 音樂開' : '🔇 音樂關';
+      if (homeBtn) {
+        homeBtn.textContent = bgmEnabled ? '🎵' : '🔇';
+        homeBtn.classList.toggle('is-muted', !bgmEnabled);
+        homeBtn.title = bgmEnabled ? '背景音樂已開啟（點擊暫停）' : '背景音樂已關閉（點擊開啟）';
+      }
     }
 
     function tryPlayBgm() {
@@ -2922,10 +3029,10 @@
       const label = document.getElementById('home-mode-label');
       const dot = document.getElementById('home-mode-dot');
       if (appConfig.mode === 'supabase') {
-        label.textContent = isSupabaseReady() ? '跨網路 Supabase（已設定）' : '跨網路 Supabase（點此設定）';
+        label.textContent = isSupabaseReady() ? '已連線' : '點此設定連線';
         dot.classList.toggle('offline', !isSupabaseReady());
       } else {
-        label.textContent = appConfig.hasLanBackend ? '區網／主機即時連線' : '點此設定連線模式';
+        label.textContent = appConfig.hasLanBackend ? '區網已連線' : '點此設定連線';
         dot.classList.toggle('offline', !appConfig.hasLanBackend);
       }
 
@@ -3064,11 +3171,19 @@
       renderHomeScenarios();
     }
 
+    function renderManualAphTags() {
+      const wrap = document.getElementById('manual-aph-tags');
+      if (!wrap) return;
+      const tags = Object.keys(appConfig.tags || {});
+      wrap.innerHTML = tags.map(t => `<button type="button" class="manual-aph-tag-btn" onclick="openAphorismModal('${esc(t)}')">${esc(t)}</button>`).join('');
+    }
+
     function switchManualTab(tab) {
-      ['flow', 'score', 'trick'].forEach(t => {
+      ['flow', 'score', 'trick', 'aph'].forEach(t => {
         document.getElementById('mtab-' + t).classList.toggle('active', t === tab);
         document.getElementById('mpanel-' + t).classList.toggle('hidden', t !== tab);
       });
+      if (tab === 'aph') renderManualAphTags();
       playTone(560, 0.045);
     }
 
@@ -4408,6 +4523,7 @@
       bindBgmAutoUnlock();
       tryPlayBgm();
       renderHomeScenarios();
+      renderManualAphTags();
       renderAvatars();
       checkSavedBanner();
       appConfig.supabase = loadSupabaseCfg();
@@ -4543,8 +4659,8 @@
         `;
       }).join('');
     }
-    function openAphorismModal() {
-      aphFilterTag = '';
+    function openAphorismModal(initialTag) {
+      aphFilterTag = typeof initialTag === 'string' ? initialTag : '';
       const inp = document.getElementById('aph-search-input');
       if (inp) inp.value = '';
       renderAphorismTagFilters();

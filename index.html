@@ -1194,55 +1194,75 @@
       padding: 11px 15px;
     }
 
-    /* ==================== 典藏靜思語卡牌（清晰護眼・厚卡邊・四角雕紋） ==================== */
+    /* ==================== 典藏靜思語卡牌（棉宣紙質感・四脈浮雕・燙金細框） ==================== */
     :root {
       --font-card: var(--font);
     }
 
-    /* 依主要標籤分 4 大典藏色系（嚴格維持三主色＋溫墨棕） */
-    .theme-gold {
-      --card-accent: #b87c1e;
-      --card-accent-deep: #85540e;
-      --card-border: #d9b574;
-      --card-frame: rgba(184, 124, 30, 0.36);
-      --card-tint: #f8ebcf;
-      --card-halo: rgba(214, 162, 68, 0.22);
-      --card-edge-1: #e4d4b7;
-      --card-edge-2: #cfb992;
-      --seal-bg: #a56715;
+    /* 依主要標籤分 4 大典藏牌脈（觀心／行踐／善解／善言） */
+    .theme-gold,
+    .hand-card.theme-gold,
+    .prop-aph-card.theme-gold,
+    .aph-item.theme-gold {
+      --card-accent: #b3781b;
+      --card-accent-deep: #7f4f0c;
+      --card-border: #d5b273;
+      --card-frame: rgba(179, 120, 27, 0.28);
+      --card-paper-top: #fefbf4;
+      --card-paper-bot: #f5ebd4;
+      --card-tint: #f6e7c5;
+      --card-halo: rgba(214, 162, 68, 0.14);
+      --card-edge: #dfd0b4;
+      --seal-bg: #a36513;
+      --seal-edge: #7b4a0c;
     }
-    .theme-jade {
-      --card-accent: #1f6e5c;
-      --card-accent-deep: #144c3f;
-      --card-border: #7cb5a6;
-      --card-frame: rgba(31, 110, 92, 0.34);
-      --card-tint: #dff0ea;
-      --card-halo: rgba(31, 110, 92, 0.17);
-      --card-edge-1: #c5dad2;
-      --card-edge-2: #a8c4b9;
+    .theme-jade,
+    .hand-card.theme-jade,
+    .prop-aph-card.theme-jade,
+    .aph-item.theme-jade {
+      --card-accent: #1d6b59;
+      --card-accent-deep: #134a3d;
+      --card-border: #86b6a8;
+      --card-frame: rgba(29, 107, 89, 0.26);
+      --card-paper-top: #fbfdfb;
+      --card-paper-bot: #e7f2ed;
+      --card-tint: #dcebe5;
+      --card-halo: rgba(29, 107, 89, 0.11);
+      --card-edge: #c7dad2;
       --seal-bg: #1a5c4d;
+      --seal-edge: #113e34;
     }
-    .theme-terra {
-      --card-accent: #b45141;
-      --card-accent-deep: #86362a;
-      --card-border: #d79c90;
-      --card-frame: rgba(180, 81, 65, 0.34);
-      --card-tint: #f6e2dc;
-      --card-halo: rgba(191, 91, 75, 0.17);
-      --card-edge-1: #e3c8c0;
-      --card-edge-2: #cca89e;
-      --seal-bg: #a04133;
+    .theme-terra,
+    .hand-card.theme-terra,
+    .prop-aph-card.theme-terra,
+    .aph-item.theme-terra {
+      --card-accent: #af4e3e;
+      --card-accent-deep: #803226;
+      --card-border: #d6a298;
+      --card-frame: rgba(175, 78, 62, 0.26);
+      --card-paper-top: #fefbf9;
+      --card-paper-bot: #f5e6e1;
+      --card-tint: #f2dbd4;
+      --card-halo: rgba(175, 78, 62, 0.10);
+      --card-edge: #e0c9c2;
+      --seal-bg: #9f3f31;
+      --seal-edge: #742b21;
     }
-    .theme-ink {
-      --card-accent: #6b5b4c;
-      --card-accent-deep: #463a2f;
-      --card-border: #bfb09c;
-      --card-frame: rgba(107, 91, 76, 0.34);
-      --card-tint: #ece4d7;
-      --card-halo: rgba(107, 91, 76, 0.15);
-      --card-edge-1: #dad0c0;
-      --card-edge-2: #c1b39e;
-      --seal-bg: #5d4d3e;
+    .theme-ink,
+    .hand-card.theme-ink,
+    .prop-aph-card.theme-ink,
+    .aph-item.theme-ink {
+      --card-accent: #685849;
+      --card-accent-deep: #43372c;
+      --card-border: #c4b5a2;
+      --card-frame: rgba(104, 88, 73, 0.26);
+      --card-paper-top: #fcfaf6;
+      --card-paper-bot: #eee7dc;
+      --card-tint: #e6ddd0;
+      --card-halo: rgba(104, 88, 73, 0.09);
+      --card-edge: #d6cbba;
+      --seal-bg: #5c4c3d;
+      --seal-edge: #3d3127;
     }
 
     .hand-grid {
@@ -1292,170 +1312,200 @@
     }
 
     .hand-card {
-      --card-accent: #b87c1e;
-      --card-accent-deep: #85540e;
-      --card-border: #d9b574;
-      --card-frame: rgba(184, 124, 30, 0.36);
-      --card-tint: #f8ebcf;
-      --card-halo: rgba(214, 162, 68, 0.22);
-      --card-edge-1: #e4d4b7;
-      --card-edge-2: #cfb992;
-      --seal-bg: #a56715;
+      --card-accent: #b3781b;
+      --card-accent-deep: #7f4f0c;
+      --card-border: #d5b273;
+      --card-frame: rgba(179, 120, 27, 0.28);
+      --card-paper-top: #fefbf4;
+      --card-paper-bot: #f5ebd4;
+      --card-tint: #f6e7c5;
+      --card-halo: rgba(214, 162, 68, 0.14);
+      --card-edge: #dfd0b4;
+      --seal-bg: #a36513;
+      --seal-edge: #7b4a0c;
       appearance: none;
       -webkit-appearance: none;
       width: 100%;
       text-align: center;
-      color: #1f1914;
+      color: #201a15;
+      /* 暖棉宣紙自然受光（左上微亮、右下微暖、邊緣細緻收斂） */
       background:
-        radial-gradient(ellipse at 50% 42%, var(--card-halo) 0%, transparent 70%),
-        linear-gradient(174deg, #ffffff 0%, #fcf8f0 58%, var(--card-tint) 100%);
-      border: 1.5px solid var(--card-border);
-      border-radius: 18px;
-      padding: 16px 18px 14px;
-      min-height: 186px;
+        radial-gradient(ellipse at 16% 10%, rgba(255, 255, 255, 0.92) 0%, transparent 56%),
+        radial-gradient(ellipse at 85% 92%, var(--card-halo) 0%, transparent 60%),
+        linear-gradient(158deg, var(--card-paper-top) 0%, #fcf8f0 52%, var(--card-paper-bot) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 20px 15px;
+      min-height: 190px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: stretch;
+      /* 真實棉紙厚卡邊＋茶桌落地柔陰影（取代生硬實色雙層條） */
       box-shadow:
-        0 3px 0 var(--card-edge-1),
-        0 5px 0 var(--card-edge-2),
-        0 12px 24px -10px rgba(42, 35, 29, 0.2),
-        0 3px 8px -2px rgba(42, 35, 29, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 0 rgba(120, 95, 60, 0.08),
+        0 1px 0 var(--card-edge),
+        0 3px 0 rgba(255, 252, 245, 0.85),
+        0 4px 0 rgba(42, 35, 29, 0.10),
+        0 10px 20px -8px rgba(42, 35, 29, 0.18),
+        0 2px 5px -1px rgba(42, 35, 29, 0.07);
       position: relative;
       overflow: hidden;
       cursor: pointer;
       -webkit-font-smoothing: antialiased;
       transition:
-        transform 0.22s var(--ease),
-        box-shadow 0.22s var(--ease),
-        border-color 0.2s ease;
+        transform 0.24s var(--ease),
+        box-shadow 0.24s var(--ease),
+        border-color 0.22s ease;
     }
-    @media (min-width: 600px) { .hand-card { min-height: 212px; padding: 18px 20px 15px; } }
-    @media (min-width: 960px) { .hand-card { min-height: 224px; padding: 18px 22px 15px; } }
+    @media (min-width: 600px) { .hand-card { min-height: 218px; padding: 20px 22px 16px; } }
+    @media (min-width: 960px) { .hand-card { min-height: 232px; padding: 20px 24px 16px; } }
 
-    /* 內層燙金雙細框 */
+    /* 內層裱框細金線 */
     .hand-card::before {
       content: "";
       position: absolute;
-      inset: 7px;
-      border-radius: 12px;
+      inset: 8px;
+      border-radius: 10px;
       border: 1px solid var(--card-frame);
-      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
       pointer-events: none;
-      transition: border-color 0.2s ease;
+      transition: border-color 0.22s ease;
       z-index: 1;
     }
-    /* 燙金流光掃過 */
+    /* 燙金斜向流光 */
     .hand-card::after {
       content: "";
       position: absolute;
       inset: 0;
-      width: 48%;
-      background: linear-gradient(90deg, transparent, rgba(255, 252, 240, 0.65), transparent);
-      transform: translateX(-150%) skewX(-18deg);
+      width: 52%;
+      background: linear-gradient(90deg, transparent, rgba(255, 250, 232, 0.72), transparent);
+      transform: translateX(-160%) skewX(-20deg);
       pointer-events: none;
       z-index: 3;
     }
     .hand-card:hover {
       z-index: 5;
       transform: translateY(-6px);
-      box-shadow:
-        0 4px 0 var(--card-edge-1),
-        0 7px 0 var(--card-edge-2),
-        0 20px 34px -12px rgba(42, 35, 29, 0.24),
-        0 6px 14px -4px rgba(42, 35, 29, 0.1),
-        inset 0 1px 0 #fff;
       border-color: var(--card-accent);
+      box-shadow:
+        inset 0 1px 0 #fff,
+        inset 0 -1px 0 rgba(120, 95, 60, 0.1),
+        0 2px 0 var(--card-edge),
+        0 4px 0 rgba(255, 252, 245, 0.9),
+        0 5px 0 rgba(42, 35, 29, 0.12),
+        0 20px 36px -12px rgba(42, 35, 29, 0.24),
+        0 6px 14px -4px rgba(42, 35, 29, 0.09);
     }
     .hand-card:hover::after {
-      animation: sheenSweep 0.78s var(--ease);
+      animation: sheenSweep 0.85s var(--ease);
     }
     .hand-card:active {
       transform: translateY(-1px);
     }
     .hand-card.selected {
       z-index: 6;
-      border: 2px solid var(--gold);
-      background:
-        radial-gradient(ellipse at 50% 42%, rgba(231, 190, 113, 0.28) 0%, transparent 70%),
-        linear-gradient(174deg, #fffef9 0%, #fcf4df 58%, #f8e9c4 100%);
+      border: 1.5px solid var(--gold);
       transform: translateY(-7px);
       box-shadow:
-        0 4px 0 #e2c382,
-        0 7px 0 #c69a49,
-        0 0 0 4px var(--gold-glow),
-        0 22px 38px -12px rgba(133, 84, 14, 0.3),
-        inset 0 1px 0 #fff;
+        inset 0 1px 0 #fff,
+        0 0 0 3px rgba(198, 139, 44, 0.28),
+        0 2px 0 #dcc083,
+        0 4px 0 rgba(255, 252, 240, 0.95),
+        0 5px 0 rgba(133, 84, 14, 0.22),
+        0 24px 40px -12px rgba(133, 84, 14, 0.30);
     }
     .hand-card.selected::before {
-      border-color: rgba(198, 139, 44, 0.6);
+      border-color: rgba(179, 120, 27, 0.62);
     }
 
-    /* 四角東方幾何雕紋 */
+    /* 四脈極淡浮雕紋章底紋（增添典藏感、完全不干擾文字） */
+    .card-watermark {
+      position: absolute;
+      right: -12px;
+      bottom: -14px;
+      width: 126px;
+      height: 126px;
+      color: var(--card-accent);
+      opacity: 0.085;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.28s ease;
+    }
+    .hand-card:hover .card-watermark,
+    .hand-card.selected .card-watermark { opacity: 0.13; }
+    .card-watermark svg { display: block; width: 100%; height: 100%; }
+
+    /* 極簡博物館裱框 L 型角線（克制高級） */
     .card-corner {
       position: absolute;
-      width: 20px;
-      height: 20px;
+      width: 15px;
+      height: 15px;
       color: var(--card-accent);
-      opacity: 0.72;
+      opacity: 0.58;
       pointer-events: none;
       z-index: 2;
       transition: opacity 0.22s ease;
     }
     .hand-card.selected .card-corner,
-    .hand-card:hover .card-corner { opacity: 1; }
+    .hand-card:hover .card-corner { opacity: 0.95; }
     .card-corner svg { display: block; width: 100%; height: 100%; }
-    .card-corner.tl { top: 6px; left: 6px; }
-    .card-corner.tr { top: 6px; right: 6px; transform: scaleX(-1); }
-    .card-corner.bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
-    .card-corner.br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+    .card-corner.tl { top: 8px; left: 8px; }
+    .card-corner.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+    .card-corner.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+    .card-corner.br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
 
-    /* 卡牌頂部編號與徽記列 */
+    /* 卡牌頂部藏品編號與牌脈名 */
     .card-top-bar {
       position: relative;
       z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 0 6px;
+      gap: 8px;
+      padding: 0 5px;
       min-height: 24px;
     }
+    .card-index-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
     .card-index-no {
-      font-family: var(--font-card);
-      font-size: 11.5px;
+      font-family: var(--font);
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.10em;
       color: var(--card-accent-deep);
       font-variant-numeric: tabular-nums;
-      opacity: 0.88;
-      white-space: nowrap;
+      opacity: 0.82;
+    }
+    .card-suit-sep {
+      width: 1px;
+      height: 10px;
+      background: var(--card-border);
+      opacity: 0.85;
+    }
+    .card-suit-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--card-accent-deep);
+      opacity: 0.9;
     }
     .card-crest-line {
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, transparent, var(--card-border), transparent);
-      position: relative;
-      min-width: 12px;
-    }
-    .card-crest-line::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 5px;
-      height: 5px;
-      background: var(--card-accent);
-      transform: translate(-50%, -50%) rotate(45deg);
-      opacity: 0.65;
+      background: linear-gradient(90deg, var(--card-border), transparent);
+      opacity: 0.55;
+      min-width: 10px;
     }
     .card-ribbon {
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.03em;
-      padding: 2px 7px;
+      letter-spacing: 0.04em;
+      padding: 2.5px 9px;
       border-radius: 999px;
       background: var(--card-tint);
       border: 1px solid var(--card-border);
@@ -1463,15 +1513,15 @@
       white-space: nowrap;
     }
     .card-ribbon.is-selected {
-      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
-      border-color: var(--gold-deep);
-      color: #fff;
-      box-shadow: 0 3px 8px -2px rgba(150, 100, 22, 0.45);
+      background: linear-gradient(135deg, #c78d2c 0%, #8d5910 100%);
+      border-color: #82510d;
+      color: #fffdf7;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 8px -2px rgba(133, 84, 14, 0.42);
     }
     .card-ribbon.is-guide {
-      background: linear-gradient(135deg, #fff6df 0%, #f5dfb0 100%);
-      border-color: var(--gold);
-      color: var(--gold-deep);
+      background: linear-gradient(135deg, #fff8e4 0%, #f3dca8 100%);
+      border-color: #cfa252;
+      color: #7f4f0c;
     }
     .card-ribbon.is-new {
       background: var(--jade-soft);
@@ -1524,31 +1574,13 @@
       margin-top: 1px;
     }
 
-    /* 底部落款印章區 */
+    /* 底部落款印章區（極簡安靜・壓紋印泥） */
     .card-orn-divider {
       position: relative;
       z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0 8px;
-      margin-bottom: 8px;
-    }
-    .card-orn-divider::before,
-    .card-orn-divider::after {
-      content: "";
-      flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, transparent, var(--card-frame), transparent);
-    }
-    .card-orn-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 1px;
-      transform: rotate(45deg);
-      border: 1px solid var(--card-accent);
-      opacity: 0.55;
-      flex-shrink: 0;
+      margin: 0 5px 10px;
+      background: linear-gradient(90deg, var(--card-frame) 0%, rgba(179, 120, 27, 0.14) 55%, var(--card-frame) 100%);
     }
     .hand-card-foot {
       position: relative;
@@ -1556,7 +1588,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       padding: 0 5px;
       font-size: 11px;
       font-weight: 700;
@@ -1565,16 +1597,17 @@
     .card-tags-mini {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 5px;
       align-items: center;
       justify-content: flex-start;
       min-width: 0;
     }
     .card-tags-mini .tag-pill {
-      padding: 2px 8px;
+      padding: 2px 8.5px;
       font-size: 11.5px;
-      font-weight: 800;
+      font-weight: 700;
       border-radius: 6px;
+      background: rgba(255, 255, 255, 0.56) !important;
     }
     .card-seal-wrap {
       display: inline-flex;
@@ -1582,29 +1615,26 @@
       gap: 6px;
       flex-shrink: 0;
     }
-    .card-seal-hint {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--card-accent-deep);
-      white-space: nowrap;
-      opacity: 0.9;
-    }
+    .card-seal-hint { display: none; }
     .card-seal {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
-      background: var(--seal-bg);
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: linear-gradient(155deg, var(--seal-bg) 0%, var(--seal-edge) 100%);
       color: #fffaf0;
       font-family: var(--font);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 900;
       letter-spacing: 0;
       line-height: 1;
-      border: 1px solid rgba(255, 250, 240, 0.5);
-      box-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.25), 0 2px 5px -2px rgba(42, 35, 29, 0.32);
+      border: 1px solid rgba(255, 248, 232, 0.42);
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 248, 232, 0.24),
+        inset 0 1px 2px rgba(255, 255, 255, 0.25),
+        0 2px 5px -2px rgba(42, 35, 29, 0.35);
       flex-shrink: 0;
     }
 
@@ -1930,44 +1960,58 @@
       width: 100%;
       text-align: center;
       background:
-        radial-gradient(circle at 50% 42%, rgba(231, 190, 113, 0.22) 0%, transparent 56%),
+        radial-gradient(circle at 50% 44%, rgba(231, 190, 113, 0.20) 0%, transparent 54%),
+        radial-gradient(ellipse at 18% 12%, rgba(255, 244, 210, 0.08) 0%, transparent 45%),
         repeating-linear-gradient(
           45deg,
-          rgba(231, 190, 113, 0.09) 0,
-          rgba(231, 190, 113, 0.09) 1px,
+          rgba(231, 190, 113, 0.07) 0,
+          rgba(231, 190, 113, 0.07) 1px,
           transparent 1px,
-          transparent 14px
+          transparent 16px
         ),
         repeating-linear-gradient(
           -45deg,
-          rgba(231, 190, 113, 0.09) 0,
-          rgba(231, 190, 113, 0.09) 1px,
+          rgba(231, 190, 113, 0.07) 0,
+          rgba(231, 190, 113, 0.07) 1px,
           transparent 1px,
-          transparent 14px
+          transparent 16px
         ),
-        linear-gradient(160deg, #257c68 0%, #175446 62%, #103c32 100%);
-      border: 1.5px solid #e7be71;
-      border-radius: 18px;
+        linear-gradient(158deg, #21715f 0%, #164e41 58%, #0e342c 100%);
+      border: 1px solid #d9b26a;
+      border-radius: 16px;
       padding: 18px 18px;
-      min-height: 186px;
+      min-height: 190px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       color: var(--gold-soft);
       position: relative;
       overflow: hidden;
       cursor: pointer;
       box-shadow:
-        0 3px 0 #0e372e,
-        0 5px 0 #0a2922,
-        0 12px 24px -10px rgba(21, 78, 65, 0.4),
-        inset 0 1px 0 rgba(255, 250, 230, 0.32);
-      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+        inset 0 1px 0 rgba(255, 246, 214, 0.28),
+        0 1px 0 #103a31,
+        0 3px 0 #1d6454,
+        0 4px 0 rgba(10, 34, 28, 0.48),
+        0 12px 22px -8px rgba(16, 60, 50, 0.40);
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
     }
-    @media (min-width: 600px) { .hand-card-back { min-height: 212px; } }
-    @media (min-width: 960px) { .hand-card-back { min-height: 224px; } }
+    @media (min-width: 600px) { .hand-card-back { min-height: 218px; } }
+    @media (min-width: 960px) { .hand-card-back { min-height: 232px; } }
+    .back-crest-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.14;
+      color: #f3d493;
+    }
+    .back-crest-bg svg { width: 170px; height: 170px; display: block; }
     .hand-card-back::before {
       content: "";
       position: absolute;
@@ -2336,16 +2380,20 @@
     .prop-aph-card {
       position: relative;
       margin: 10px 0 10px;
-      padding: 14px 14px 11px;
-      border-radius: 14px;
-      border: 1.5px solid var(--card-border, #d9b574);
+      padding: 15px 16px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--card-border, #d5b273);
       background:
-        radial-gradient(ellipse at 50% 44%, var(--card-halo, rgba(214, 162, 68, 0.14)) 0%, transparent 72%),
-        repeating-linear-gradient(-35deg, rgba(130, 104, 72, 0.02) 0, rgba(130, 104, 72, 0.02) 1px, transparent 1px, transparent 5px),
-        linear-gradient(172deg, #fffefb 0%, var(--card-tint, #fbf2de) 100%);
-      box-shadow: 0 2px 0 var(--card-edge-1, #e4d4b7), 0 6px 14px -8px rgba(42, 35, 29, 0.16), inset 0 1px 0 #fff;
+        radial-gradient(ellipse at 16% 12%, rgba(255, 255, 255, 0.9) 0%, transparent 56%),
+        radial-gradient(ellipse at 86% 90%, var(--card-halo, rgba(214, 162, 68, 0.14)) 0%, transparent 64%),
+        linear-gradient(158deg, var(--card-paper-top, #fefbf4) 0%, var(--card-paper-bot, #f5ebd4) 100%);
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 1px 0 var(--card-edge, #dfd0b4),
+        0 6px 14px -8px rgba(42, 35, 29, 0.16);
       overflow: hidden;
     }
+    .prop-aph-card .card-watermark { width: 92px; height: 92px; right: -10px; bottom: -12px; opacity: 0.075; }
     .prop-aph-card::before {
       content: "";
       position: absolute;
@@ -2555,39 +2603,41 @@
     .aph-item {
       position: relative;
       background:
-        radial-gradient(ellipse at 50% 42%, var(--card-halo, rgba(214, 162, 68, 0.14)) 0%, transparent 72%),
-        linear-gradient(172deg, #fffefb 0%, var(--card-tint, #fbf2de) 100%);
-      border: 1.5px solid var(--card-border, #d9b574);
-      border-radius: 16px;
-      padding: 16px 16px 13px;
-      min-height: 158px;
+        radial-gradient(ellipse at 16% 12%, rgba(255, 255, 255, 0.9) 0%, transparent 56%),
+        radial-gradient(ellipse at 86% 90%, var(--card-halo, rgba(214, 162, 68, 0.14)) 0%, transparent 64%),
+        linear-gradient(158deg, var(--card-paper-top, #fefbf4) 0%, var(--card-paper-bot, #f5ebd4) 100%);
+      border: 1px solid var(--card-border, #d5b273);
+      border-radius: 14px;
+      padding: 15px 16px 12px;
+      min-height: 156px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
       box-shadow:
-        0 2px 0 var(--card-edge-1, #e4d4b7),
-        0 4px 0 var(--card-edge-2, #cfb992),
-        0 10px 18px -10px rgba(42, 35, 29, 0.16),
-        inset 0 1px 0 #fff;
+        inset 0 1px 0 #fff,
+        0 1px 0 var(--card-edge, #dfd0b4),
+        0 3px 0 rgba(255, 252, 245, 0.8),
+        0 8px 16px -8px rgba(42, 35, 29, 0.16);
       overflow: hidden;
       transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
     }
+    .aph-item .card-watermark { width: 88px; height: 88px; right: -10px; bottom: -12px; opacity: 0.075; }
     .aph-item::before {
       content: "";
       position: absolute;
       inset: 5px;
-      border-radius: 11px;
-      border: 1px solid var(--card-frame, rgba(184, 124, 30, 0.28));
+      border-radius: 9px;
+      border: 1px solid var(--card-frame, rgba(179, 120, 27, 0.26));
       pointer-events: none;
     }
     .aph-item:hover {
-      transform: translate3d(0, -3px, 0);
+      transform: translateY(-3px);
       box-shadow:
-        0 3px 0 var(--card-edge-1, #e4d4b7),
-        0 5px 0 var(--card-edge-2, #cfb992),
-        0 16px 26px -10px rgba(42, 35, 29, 0.22),
-        inset 0 1px 0 #fff;
+        inset 0 1px 0 #fff,
+        0 2px 0 var(--card-edge, #dfd0b4),
+        0 4px 0 rgba(255, 252, 245, 0.9),
+        0 14px 24px -10px rgba(42, 35, 29, 0.22);
     }
     .aph-item-head {
       position: relative;
@@ -3589,8 +3639,27 @@
       return `<span class="tag-pill" style="background:${style.bg};color:${style.color};border-color:${style.border};">${esc(tag)}</span>`;
     }
 
-    // ==================== 典藏靜思語卡牌元件產生器 ====================
-    const CARD_CORNER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 16V4a2 2 0 0 1 2-2h12"/><path d="M6 12V6h6"/><path d="M2 10h4"/><path d="M10 2v4"/><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg>';
+    // ==================== 典藏靜思語卡牌元件產生器（四脈浮雕・棉宣紙） ====================
+    const CARD_CORNER_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"><path d="M1 12V1h11"/></svg>';
+    const CARD_BACK_CREST_SVG = '<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="0.9"><circle cx="80" cy="80" r="68"/><circle cx="80" cy="80" r="56" stroke-dasharray="2 4"/><rect x="36" y="36" width="88" height="88" rx="4" transform="rotate(45 80 80)"/><circle cx="80" cy="80" r="42"/><path d="M80 6v22M80 132v22M6 80h22M132 80h22"/></svg>';
+    const CARD_SUIT_META = {
+      'theme-gold': {
+        name: '觀心',
+        svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="64" cy="64" r="24"/><circle cx="64" cy="64" r="38" stroke-dasharray="4 10"/><path d="M64 12v14M64 102v14M12 64h14M102 64h14M28 28l10 10M90 90l10 10M100 28L90 38M38 90l-10 10"/></svg>'
+      },
+      'theme-jade': {
+        name: '行踐',
+        svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M26 104C42 74 68 48 102 22"/><path d="M52 72C40 48 52 28 74 22c-2 22-8 38-22 50z"/><path d="M62 60c22-4 40 6 46 24-18 0-34-8-46-24z"/></svg>'
+      },
+      'theme-terra': {
+        name: '善解',
+        svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M64 98C34 78 24 54 34 36c10-16 24-10 30 4 6-14 20-20 30-4 10 18 0 42-30 62z"/><path d="M64 98C48 74 48 52 64 36c16 16 16 38 0 62z"/></svg>'
+      },
+      'theme-ink': {
+        name: '善言',
+        svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="64" cy="64" r="14"/><circle cx="64" cy="64" r="29"/><circle cx="64" cy="64" r="44"/><path d="M16 94c14-10 26 10 40 0s26 10 48-6"/></svg>'
+      }
+    };
     function getCardCornersHtml() {
       return '<span class="card-corner tl" aria-hidden="true">' + CARD_CORNER_SVG + '</span>'
         + '<span class="card-corner tr" aria-hidden="true">' + CARD_CORNER_SVG + '</span>'
@@ -3604,10 +3673,17 @@
       if (t === '#溝通' || t === '#誠實') return 'theme-ink';
       return 'theme-gold';
     }
+    function getSuitMeta(theme) {
+      return CARD_SUIT_META[theme] || CARD_SUIT_META['theme-gold'];
+    }
+    function getSuitWatermarkHtml(theme) {
+      return '<span class="card-watermark" aria-hidden="true">' + getSuitMeta(theme).svg + '</span>';
+    }
     function cardBackHtml(icon, label, sub, onclickCode) {
       return `
         <button type="button" class="hand-card-back" onclick="${onclickCode}">
           ${getCardCornersHtml()}
+          <span class="back-crest-bg" aria-hidden="true">${CARD_BACK_CREST_SVG}</span>
           <div class="back-brand-mark">靜思語心法</div>
           <div class="back-emblem"><span>${icon}</span></div>
           <div class="back-label">${label}</div>
@@ -3646,6 +3722,7 @@
     }
     function cardFrontHtml(card, opts) {
       const theme = getAphTheme(card.tags);
+      const suit = getSuitMeta(theme);
       const len = String(card.text || '').length;
       const sizeCls = len >= 29 ? 'is-long' : (len >= 21 ? 'is-mid' : '');
       const numStr = String(card.id).padStart(2, '0');
@@ -3656,8 +3733,13 @@
       return `
         <button type="button" class="${cls.join(' ')}" onclick="${opts.onclick}">
           ${getCardCornersHtml()}
+          ${getSuitWatermarkHtml(theme)}
           <div class="card-top-bar">
-            <span class="card-index-no">No.${numStr}</span>
+            <span class="card-index-group">
+              <span class="card-index-no">No.${numStr}</span>
+              <span class="card-suit-sep" aria-hidden="true"></span>
+              <span class="card-suit-name">${suit.name}</span>
+            </span>
             <span class="card-crest-line" aria-hidden="true"></span>
             ${opts.ribbonHtml || ''}
           </div>
@@ -3667,11 +3749,10 @@
             </div>
           </div>
           <div style="position:relative;z-index:2;width:100%;">
-            <div class="card-orn-divider" aria-hidden="true"><span class="card-orn-dot"></span></div>
+            <div class="card-orn-divider" aria-hidden="true"></div>
             <div class="hand-card-foot">
               <div class="card-tags-mini">${tagsHtml}</div>
               <div class="card-seal-wrap">
-                ${opts.hint ? `<span class="card-seal-hint">${opts.hint}</span>` : ''}
                 <span class="card-seal" aria-hidden="true">靜</span>
               </div>
             </div>
@@ -5215,10 +5296,15 @@
                 ${pr.isMine ? '<span class="badge badge-amber">我的提案</span>' : ''}
               </div>
               <div class="prop-aph-card ${getAphTheme(pr.card.tags)}">
+                ${getSuitWatermarkHtml(getAphTheme(pr.card.tags))}
                 <div class="prop-aph-head">
-                  <span class="card-index-no">No.${String(pr.card.id).padStart(2, '0')}</span>
+                  <span class="card-index-group">
+                    <span class="card-index-no">No.${String(pr.card.id).padStart(2, '0')}</span>
+                    <span class="card-suit-sep" aria-hidden="true"></span>
+                    <span class="card-suit-name">${getSuitMeta(getAphTheme(pr.card.tags)).name}</span>
+                  </span>
                   <span class="card-crest-line" aria-hidden="true"></span>
-                  <span class="card-seal" aria-hidden="true" style="width:18px;height:18px;font-size:10px;">靜</span>
+                  <span class="card-seal" aria-hidden="true" style="width:19px;height:19px;font-size:10.5px;">靜</span>
                 </div>
                 <div class="prop-quote">${formatAphHtml(pr.card.text)}</div>
                 <div class="prop-aph-foot">
@@ -5312,10 +5398,15 @@
               <span style="font-size:13.5px;font-weight:800;">${esc(pr.authorAvatar)} ${esc(pr.authorName)}</span>
             </div>
             <div class="prop-aph-card ${getAphTheme(pr.card.tags)}">
+              ${getSuitWatermarkHtml(getAphTheme(pr.card.tags))}
               <div class="prop-aph-head">
-                <span class="card-index-no">No.${String(pr.card.id).padStart(2, '0')}</span>
+                <span class="card-index-group">
+                  <span class="card-index-no">No.${String(pr.card.id).padStart(2, '0')}</span>
+                  <span class="card-suit-sep" aria-hidden="true"></span>
+                  <span class="card-suit-name">${getSuitMeta(getAphTheme(pr.card.tags)).name}</span>
+                </span>
                 <span class="card-crest-line" aria-hidden="true"></span>
-                <span class="card-seal" aria-hidden="true" style="width:18px;height:18px;font-size:10px;">靜</span>
+                <span class="card-seal" aria-hidden="true" style="width:19px;height:19px;font-size:10.5px;">靜</span>
               </div>
               <div class="prop-quote">${formatAphHtml(pr.card.text)}</div>
               <div class="prop-aph-foot">
@@ -5624,10 +5715,15 @@
         const theme = getAphTheme(item.tags);
         return `
           <div class="aph-item ${theme}">
+            ${getSuitWatermarkHtml(theme)}
             <div class="aph-item-head">
-              <span class="card-index-no">No.${esc(numStr)}</span>
+              <span class="card-index-group">
+                <span class="card-index-no">No.${esc(numStr)}</span>
+                <span class="card-suit-sep" aria-hidden="true"></span>
+                <span class="card-suit-name">${getSuitMeta(theme).name}</span>
+              </span>
               <span class="card-crest-line" aria-hidden="true"></span>
-              <span class="card-seal" aria-hidden="true" style="width:18px;height:18px;font-size:10px;">靜</span>
+              <span class="card-seal" aria-hidden="true" style="width:19px;height:19px;font-size:10.5px;">靜</span>
             </div>
             <div class="aph-item-text">${formatAphHtml(item.text)}</div>
             <div class="aph-item-foot">

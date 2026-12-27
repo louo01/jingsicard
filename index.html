@@ -53,18 +53,18 @@
       --ink-3: #837568;
       --line: rgba(38, 31, 25, 0.11);
       --line-strong: rgba(38, 31, 25, 0.19);
-      /* 京都茶席：淺橡木外框 × 深墨靛麻布桌旗 × 銅金線 */
-      --wood-light: #cdb696;
-      --wood-mid: #b39874;
-      --wood-deep: #7a6042;
-      --runner-top: #28353c;
-      --runner-mid: #1f2b31;
-      --runner-bot: #192329;
-      --runner-gold: rgba(226, 187, 118, 0.46);
-      --runner-ink: #f7f1e3;
-      --runner-muted: #d4cab4;
-      --runner-gold-txt: #f1cc83;
-      --runner-coral-txt: #f3a998;
+      /* 暖焦糖木紋 × 奶油黃燈光（明亮有精神的桌遊咖啡廳桌面） */
+      --wood-light: #e2b47c;
+      --wood-mid: #c89052;
+      --wood-deep: #855124;
+      --runner-top: #f7ead0;
+      --runner-mid: #f2e0be;
+      --runner-bot: #e9d1a7;
+      --runner-gold: rgba(152, 92, 34, 0.34);
+      --runner-ink: #3a2310;
+      --runner-muted: #6c4a2b;
+      --runner-gold-txt: #8d5410;
+      --runner-coral-txt: #a63d2d;
 
       /* 柔和多層陰影（前中後景深） */
       --shadow-tray:
@@ -110,28 +110,28 @@
       font-size: 16px;
       line-height: 1.6;
       color: var(--ink);
-      /* 外層桌面：溫潤京都檜木／淺橡木格條紋理 */
-      background-color: var(--wood-mid);
+      /* 外層桌面：暖焦糖木紋＋奶油黃 overhead 燈光 */
+      background-color: #c78d4e;
       background-image:
-        radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 243, 214, 0.28) 0%, transparent 65%),
-        radial-gradient(ellipse 80% 55% at 50% 100%, rgba(45, 32, 18, 0.34) 0%, transparent 62%),
+        radial-gradient(ellipse 86% 52% at 50% 4%, rgba(255, 248, 214, 0.62) 0%, rgba(255, 234, 178, 0.24) 42%, transparent 72%),
+        radial-gradient(ellipse 90% 55% at 50% 100%, rgba(110, 62, 22, 0.28) 0%, transparent 66%),
         repeating-linear-gradient(
           90deg,
-          rgba(95, 70, 42, 0.065) 0px,
-          rgba(95, 70, 42, 0.065) 1px,
+          rgba(116, 66, 22, 0.055) 0px,
+          rgba(116, 66, 22, 0.055) 1px,
           transparent 1px,
-          transparent 6px
+          transparent 7px
         ),
         repeating-linear-gradient(
           180deg,
-          rgba(255, 246, 224, 0.14) 0px,
-          rgba(255, 246, 224, 0.14) 2px,
+          rgba(255, 242, 210, 0.22) 0px,
+          rgba(255, 242, 210, 0.22) 2px,
           transparent 2px,
-          transparent 92px,
-          rgba(78, 56, 32, 0.22) 92px,
-          rgba(78, 56, 32, 0.22) 94px
+          transparent 104px,
+          rgba(104, 58, 20, 0.24) 104px,
+          rgba(104, 58, 20, 0.24) 106px
         ),
-        linear-gradient(180deg, #cbb596 0%, #b89e7c 48%, #a68b67 100%);
+        linear-gradient(180deg, #deb076 0%, #c98f52 46%, #b87a3d 100%);
       background-attachment: fixed;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
@@ -139,7 +139,7 @@
       font-feature-settings: "palt" 1;
     }
 
-    /* 背景層：細微竹影與暖燈暈光 */
+    /* 背景層：奶油黃柔光罩 */
     body::before {
       content: "";
       position: fixed;
@@ -147,8 +147,8 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse 68% 46% at 50% 16%, rgba(255, 232, 182, 0.14), transparent 70%),
-        linear-gradient(90deg, rgba(46, 31, 18, 0.18) 0%, transparent 14%, transparent 86%, rgba(46, 31, 18, 0.18) 100%);
+        radial-gradient(circle at 50% 14%, rgba(255, 249, 220, 0.34), transparent 54%),
+        linear-gradient(90deg, rgba(96, 54, 18, 0.16) 0%, transparent 12%, transparent 88%, rgba(96, 54, 18, 0.16) 100%);
     }
 
     /* 背景層：細緻麻布纖維噪點材質（純 SVG，離線可用） */
@@ -266,7 +266,7 @@
       text-align: center;
     }
 
-    /* ==================== 頂部茶席木沿條（黑檀胡桃木＋銅金細線＋茶杯墊席次） ==================== */
+    /* ==================== 頂部木牌計分軌（焦糖胡桃實木＋回合木標＋圓形杯墊席次） ==================== */
     .topbar {
       position: sticky;
       top: 0;
@@ -274,57 +274,68 @@
       background:
         repeating-linear-gradient(
           90deg,
-          rgba(255, 232, 188, 0.025) 0px,
-          rgba(255, 232, 188, 0.025) 2px,
+          rgba(255, 232, 182, 0.05) 0px,
+          rgba(255, 232, 182, 0.05) 2px,
           transparent 2px,
-          transparent 14px
+          transparent 18px
         ),
-        linear-gradient(180deg, #2d231b 0%, #221a14 100%);
-      border-bottom: 1.5px solid rgba(226, 187, 118, 0.42);
-      box-shadow: 0 10px 28px -12px rgba(15, 11, 8, 0.62), inset 0 -1px 0 rgba(255, 238, 200, 0.14);
+        linear-gradient(180deg, #7f4d24 0%, #683d1b 55%, #553013 100%);
+      border-bottom: 3px solid #3f220c;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 224, 168, 0.34),
+        inset 0 -2px 0 rgba(226, 178, 102, 0.35),
+        0 10px 26px -10px rgba(48, 26, 10, 0.55);
       padding-top: env(safe-area-inset-top);
     }
     .topbar-inner {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 0 auto;
-      padding: 11px 18px;
+      padding: 10px 16px 11px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 14px;
+      gap: 9px 14px;
       justify-content: space-between;
     }
+    /* 木牌刻字房號／回合木標 */
     .topbar .badge-dark {
-      background: linear-gradient(160deg, #c79133 0%, #946317 100%);
-      color: #fffaf0;
-      border-color: rgba(247, 214, 150, 0.52);
-      box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.35), 0 2px 8px -3px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(160deg, #f3dca6 0%, #d8ad5e 100%);
+      color: #3a210c;
+      border: 1.5px solid #8a5a1b;
+      border-radius: 10px;
+      font-weight: 900;
+      box-shadow: inset 0 1px 0 rgba(255, 252, 236, 0.72), 0 2px 0 #5b3712, 0 4px 8px -3px rgba(0, 0, 0, 0.38);
     }
     .topbar .badge-amber {
-      background: rgba(231, 190, 113, 0.16);
-      color: #f4d38d;
-      border-color: rgba(231, 190, 113, 0.4);
+      background: linear-gradient(160deg, #fff5dc 0%, #f1d9a2 100%);
+      color: #6b410d;
+      border: 1.5px solid #b58233;
+      border-radius: 10px;
+      font-weight: 900;
+      box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(62, 34, 12, 0.55);
     }
     .topbar .badge-soft {
-      background: rgba(255, 248, 232, 0.08);
-      color: #e6dcc8;
-      border-color: rgba(255, 248, 232, 0.18);
+      background: rgba(255, 245, 220, 0.16);
+      color: #fdf3dc;
+      border: 1px solid rgba(255, 224, 166, 0.38);
+      border-radius: 10px;
     }
     .topbar .btn-ghost {
-      background: rgba(255, 248, 232, 0.1);
-      color: #f6efe0;
-      border-color: rgba(231, 190, 113, 0.32);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background: rgba(255, 246, 224, 0.18);
+      color: #fff8e8;
+      border-color: rgba(255, 224, 168, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .topbar .btn-ghost:hover {
-      background: rgba(255, 248, 232, 0.18);
-      border-color: rgba(231, 190, 113, 0.55);
+      background: rgba(255, 246, 224, 0.28);
+      border-color: rgba(255, 234, 188, 0.72);
       color: #fff;
     }
     .topbar .timer-box {
-      background: rgba(255, 248, 232, 0.94);
-      color: var(--ink);
-      border-color: rgba(226, 187, 118, 0.65);
+      background: linear-gradient(160deg, #fffaf0 0%, #f5e6c8 100%);
+      color: #3a2310;
+      border: 1.5px solid #c99746;
+      box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(62, 34, 12, 0.48);
     }
     .topbar-left, .topbar-right {
       display: flex;
@@ -333,119 +344,147 @@
       flex-wrap: wrap;
     }
     .conn-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       display: inline-block;
-      background: #42b896;
-      box-shadow: 0 0 0 3px rgba(66, 184, 150, 0.28);
+      background: #4cd4ac;
+      box-shadow: 0 0 0 3px rgba(76, 212, 172, 0.32);
       transition: background 0.25s ease, box-shadow 0.25s ease;
     }
     .conn-dot.offline {
-      background: #df6c5a;
-      box-shadow: 0 0 0 3px rgba(223, 108, 90, 0.3);
+      background: #ec7562;
+      box-shadow: 0 0 0 3px rgba(236, 117, 98, 0.32);
     }
+    /* 玩家圓形杯墊席次軌（木槽底座） */
     .score-strip {
       width: 100%;
       display: flex;
-      gap: 9px;
+      gap: 10px;
       overflow-x: auto;
-      padding: 4px 0 3px;
+      padding: 6px 8px 7px;
+      border-radius: 14px;
+      background: rgba(48, 26, 9, 0.34);
+      box-shadow: inset 0 2px 6px rgba(24, 12, 4, 0.45), inset 0 -1px 0 rgba(255, 224, 168, 0.16);
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
     .score-strip::-webkit-scrollbar { display: none; }
 
-    /* 茶席圓潤陶瓷杯墊（玩家席次籌碼） */
+    /* 玩家圓形木緣杯墊席次 */
     .player-pill {
       flex: 0 0 auto;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: linear-gradient(170deg, rgba(252, 246, 234, 0.96) 0%, rgba(238, 227, 206, 0.95) 100%);
-      border: 1.5px solid rgba(196, 168, 122, 0.6);
+      gap: 8px;
+      background: linear-gradient(170deg, #fffdf8 0%, #f2e4ca 100%);
+      border: 2px solid #cfa365;
       border-radius: 999px;
-      padding: 5px 12px 5px 9px;
+      padding: 4px 12px 4px 5px;
       font-size: 13.5px;
       font-weight: 800;
       color: var(--ink);
-      box-shadow: inset 0 1px 0 #fff, 0 3px 0 rgba(18, 13, 9, 0.32), 0 6px 12px -6px rgba(0, 0, 0, 0.45);
-      transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: inset 0 1px 0 #fff, 0 3px 0 #4d2c12, 0 6px 12px -5px rgba(0, 0, 0, 0.42);
+      transition: transform 0.2s var(--ease), border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .player-pill.is-host {
-      background: linear-gradient(165deg, #fff5f1 0%, #f5dbd3 100%);
-      border-color: #c86b59;
-      color: var(--terra-deep);
+      background: linear-gradient(165deg, #fff8f0 0%, #fbe0c8 100%);
+      border-color: #d9822b;
+      color: #6f3510;
+      box-shadow: 0 0 0 2px rgba(255, 212, 118, 0.55), inset 0 1px 0 #fff, 0 3px 0 #5b2e0e;
     }
     .player-pill.is-me {
-      border-color: #d9a441;
-      box-shadow: 0 0 0 2px rgba(231, 190, 113, 0.5), inset 0 1px 0 #fff, 0 3px 0 rgba(18, 13, 9, 0.32);
+      border-color: #e4b243;
+      box-shadow: 0 0 0 2px rgba(255, 228, 148, 0.65), inset 0 1px 0 #fff, 0 3px 0 #4d2c12;
+    }
+    .player-pill.is-submitted {
+      border-color: #3e967d;
+      background: linear-gradient(170deg, #f7fcf9 0%, #dff0e9 100%);
     }
     .player-pill.offline { opacity: 0.52; }
-    .pill-score {
-      background: linear-gradient(160deg, #322820 0%, #1c1611 100%);
-      color: #f6e7c5;
-      border: 1px solid rgba(226, 187, 118, 0.4);
+    .seat-coaster {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #fffdf8 0%, #edd9b4 100%);
+      border: 1.5px solid #c59148;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      line-height: 1;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 3px rgba(60, 34, 12, 0.25);
+    }
+    .seat-crown {
+      position: absolute;
+      top: -8px;
+      right: -5px;
+      font-size: 13px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+    }
+    .seat-info { display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
+    .seat-name-row { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; }
+    .seat-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
       border-radius: 999px;
-      min-width: 24px;
-      height: 22px;
+      padding: 1px 6px;
+      width: fit-content;
+    }
+    .seat-state.st-host { background: #fbe1b6; color: #7c4408; }
+    .seat-state.st-done { background: #cbe9de; color: #124d3f; }
+    .seat-state.st-think { background: #f4e4c4; color: #74511a; animation: pulseThink 1.7s ease-in-out infinite; }
+    .seat-state.st-meta { color: var(--ink-2); padding: 0; font-weight: 700; }
+    @keyframes pulseThink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.62; }
+    }
+    .pill-score {
+      background: linear-gradient(160deg, #5d3616 0%, #3a200b 100%);
+      color: #ffefc8;
+      border: 1px solid #d9ab59;
+      border-radius: 999px;
+      min-width: 26px;
+      height: 24px;
       padding: 0 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 0 rgba(255, 232, 180, 0.25);
     }
-    .pill-meta { font-size: 12px; color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pill-meta { font-size: 11.5px; color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* ==================== 中央墨靛麻布桌旗（Table Runner） ==================== */
+    /* ==================== 明亮奶油黃暖木遊戲桌面（Open Game Board） ==================== */
     .container {
-      max-width: 1240px;
+      max-width: 1260px;
       min-height: calc(100vh - 8px);
       min-height: calc(100dvh - 8px);
       margin: 0 auto;
       padding: 20px 14px max(60px, env(safe-area-inset-bottom));
       position: relative;
-      /* 京都茶席中央深墨靛麻布織紋桌旗 */
-      background-color: var(--runner-mid);
+      background-color: transparent;
       background-image:
-        radial-gradient(ellipse 80% 42% at 50% 0%, rgba(231, 190, 113, 0.14) 0%, transparent 66%),
-        radial-gradient(ellipse 75% 45% at 50% 100%, rgba(12, 18, 22, 0.45) 0%, transparent 70%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 248, 232, 0.022) 0px,
-          rgba(255, 248, 232, 0.022) 1px,
-          transparent 1px,
-          transparent 4px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 248, 232, 0.018) 0px,
-          rgba(255, 248, 232, 0.018) 1px,
-          transparent 1px,
-          transparent 4px
-        ),
-        linear-gradient(180deg, var(--runner-top) 0%, var(--runner-mid) 45%, var(--runner-bot) 100%);
-      border-left: 1px solid var(--runner-gold);
-      border-right: 1px solid var(--runner-gold);
-      box-shadow:
-        inset 1px 0 0 rgba(255, 242, 204, 0.16),
-        inset -1px 0 0 rgba(255, 242, 204, 0.16),
-        inset 8px 0 0 -7px rgba(226, 187, 118, 0.28),
-        inset -8px 0 0 -7px rgba(226, 187, 118, 0.28),
-        0 0 46px -4px rgba(24, 17, 10, 0.52);
+        radial-gradient(ellipse 88% 45% at 50% 0%, rgba(255, 249, 218, 0.36) 0%, transparent 66%);
     }
     @media (min-width: 768px) {
       .container {
-        width: calc(100% - 44px);
-        padding: 30px 34px 76px;
+        width: calc(100% - 28px);
+        padding: 26px 26px 76px;
       }
     }
     @media (min-width: 1320px) {
       .container {
         width: 100%;
-        padding: 32px 42px 80px;
+        padding: 28px 34px 80px;
       }
     }
 
@@ -646,27 +685,28 @@
       gap: 7px;
       padding: 6px 13px;
       border-radius: 999px;
-      border: 1px solid rgba(226, 187, 118, 0.34);
-      background: rgba(25, 34, 40, 0.62);
-      color: #ede3cf;
+      border: 1.5px solid rgba(112, 66, 24, 0.3);
+      background: rgba(255, 250, 236, 0.78);
+      color: #4f2f13;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 2px 6px -3px rgba(80, 46, 14, 0.25), inset 0 1px 0 #fff;
       transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
     .net-status-btn:hover {
-      background: rgba(255, 248, 232, 0.14);
-      border-color: rgba(226, 187, 118, 0.6);
-      color: #fff;
+      background: #fffdf8;
+      border-color: rgba(112, 66, 24, 0.55);
+      color: #2f1a08;
     }
     .audio-pill {
       display: inline-flex;
       align-items: center;
-      background: rgba(25, 34, 40, 0.62);
-      border: 1px solid rgba(226, 187, 118, 0.34);
+      background: rgba(255, 250, 236, 0.8);
+      border: 1.5px solid rgba(112, 66, 24, 0.28);
       border-radius: 999px;
       padding: 3px;
-      box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.12);
+      box-shadow: 0 2px 6px -3px rgba(80, 46, 14, 0.25), inset 0 1px 0 #fff;
     }
     .audio-pill-btn {
       appearance: none;
@@ -681,11 +721,11 @@
       font-size: 15.5px;
       line-height: 1;
       cursor: pointer;
-      color: #f6eedc;
+      color: #4f2f13;
       transition: background-color 0.18s ease, opacity 0.18s ease;
     }
     .audio-pill-btn:hover {
-      background: rgba(255, 248, 232, 0.14);
+      background: rgba(112, 66, 24, 0.1);
     }
     .audio-pill-btn.is-muted {
       opacity: 0.45;
@@ -693,7 +733,7 @@
     .audio-pill-divider {
       width: 1px;
       height: 16px;
-      background: rgba(226, 187, 118, 0.28);
+      background: rgba(112, 66, 24, 0.2);
       flex-shrink: 0;
     }
     .hero {
@@ -748,39 +788,31 @@
       margin: 0;
       letter-spacing: 0.06em;
       line-height: 1.1;
-      color: var(--runner-ink);
-      text-shadow: 0 3px 16px rgba(10, 14, 18, 0.5);
+      color: #361e0c;
+      text-shadow: 0 2px 0 rgba(255, 248, 224, 0.72), 0 8px 20px rgba(96, 52, 16, 0.16);
     }
     .hero p {
       font-size: clamp(15.5px, 2vw, 18px);
-      color: var(--runner-muted);
-      font-weight: 500;
-      letter-spacing: 0.06em;
+      color: #5b3719;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       max-width: 660px;
       margin: 6px auto 0;
       line-height: 1.75;
+      text-shadow: 0 1px 0 rgba(255, 248, 224, 0.55);
     }
-    .hero p strong { color: var(--runner-ink); font-weight: 800; }
-    .hero-orn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin: 18px auto 0;
-      max-width: 280px;
-      opacity: 0.72;
-    }
+    .hero p strong { color: #361e0c; font-weight: 900; }
     .hero-orn::before,
     .hero-orn::after {
       content: "";
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(226, 187, 118, 0.75), transparent);
+      background: linear-gradient(90deg, transparent, rgba(112, 66, 24, 0.48), transparent);
     }
     .hero-orn-diamond {
       width: 7px;
       height: 7px;
-      background: #e2bb76;
+      background: #9c6222;
       transform: rotate(45deg);
       flex-shrink: 0;
     }
@@ -1303,23 +1335,23 @@
       margin: 12px 0 6px;
       letter-spacing: 0.01em;
       line-height: 1.28;
-      color: var(--runner-ink);
-      text-shadow: 0 2px 12px rgba(8, 12, 16, 0.52);
+      color: #361e0c;
+      text-shadow: 0 1px 0 rgba(255, 248, 224, 0.72);
     }
     .stage-header .badge-amber {
-      background: rgba(231, 190, 113, 0.18);
-      color: #f4d491;
-      border-color: rgba(226, 187, 118, 0.48);
+      background: linear-gradient(160deg, #fff6de 0%, #f5dfb0 100%);
+      color: #7c4909;
+      border-color: #cca04b;
     }
     .stage-header .badge-sage {
-      background: rgba(66, 168, 140, 0.22);
-      color: #b9efe0;
-      border-color: rgba(112, 204, 178, 0.45);
+      background: linear-gradient(160deg, #eef8f4 0%, #d4ece2 100%);
+      color: #155143;
+      border-color: #7fb8a7;
     }
     .stage-header .badge-coral {
-      background: rgba(206, 108, 88, 0.24);
-      color: #ffd3c8;
-      border-color: rgba(232, 148, 130, 0.48);
+      background: linear-gradient(160deg, #fff4f0 0%, #f7d9d1 100%);
+      color: #8c3629;
+      border-color: #d99587;
     }
     .runner-step-bar {
       display: flex;
@@ -1328,34 +1360,179 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
-      padding: 6px 4px;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid rgba(112, 66, 24, 0.16);
     }
     .runner-step-title {
       margin: 0;
-      font-size: 19.5px;
+      font-size: 19px;
       font-weight: 900;
-      color: var(--runner-ink);
+      color: #fff6e2;
       display: flex;
       align-items: center;
       gap: 9px;
       flex-wrap: wrap;
-      text-shadow: 0 2px 8px rgba(8, 12, 16, 0.45);
+      text-shadow: 0 1px 3px rgba(38, 20, 6, 0.55);
     }
     .runner-step-prog {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
-      color: var(--runner-gold-txt);
-      background: rgba(25, 34, 40, 0.65);
-      border: 1px solid rgba(226, 187, 118, 0.36);
+      color: #ffedc4;
+      background: rgba(54, 30, 12, 0.48);
+      border: 1px solid rgba(255, 224, 166, 0.36);
       padding: 4px 12px;
       border-radius: 999px;
     }
     .runner-wait-msg {
       text-align: center;
       font-size: 14px;
-      font-weight: 700;
-      color: var(--runner-muted);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+      font-weight: 800;
+      color: #4f2f13;
+      text-shadow: 0 1px 0 rgba(255, 246, 220, 0.65);
+    }
+
+    /* ==================== 中央牌桌區（左側立體厚牌堆 ＋ 中央情境牌座與事件卡） ==================== */
+    .board-table-zone {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+    @media (min-width: 820px) {
+      .board-table-zone {
+        grid-template-columns: 196px 1fr;
+        gap: 18px;
+      }
+    }
+    .table-deck-zone {
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(255, 242, 204, 0.55) 0%, transparent 68%),
+        linear-gradient(165deg, rgba(255, 249, 234, 0.92) 0%, rgba(242, 222, 184, 0.94) 100%);
+      border: 2px solid #c3904c;
+      border-radius: 22px;
+      padding: 16px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 3px 0 #9f6c32,
+        0 14px 26px -12px rgba(68, 36, 10, 0.38);
+      transition: box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .table-deck-zone.has-draw {
+      border-color: #d9822b;
+      box-shadow:
+        0 0 0 4px rgba(255, 214, 118, 0.52),
+        inset 0 1px 0 #fff,
+        0 3px 0 #b06720,
+        0 16px 28px -12px rgba(130, 68, 12, 0.44);
+    }
+    .table-deck-zone .deck-stack-btn {
+      width: 78px;
+      height: 104px;
+      margin: 2px auto 0;
+    }
+    .table-deck-zone .deck-layer.l3 { transform: translate(8px, 6px) rotate(4deg); opacity: 0.78; }
+    .table-deck-zone .deck-layer.l2 { transform: translate(4px, 3px) rotate(2deg); opacity: 0.92; }
+    .table-deck-zone .deck-layer.l1 {
+      border-width: 2px;
+      box-shadow: 0 8px 16px -6px rgba(14, 58, 46, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .table-deck-title { font-size: 14.5px; font-weight: 900; color: #3d240f; line-height: 1.3; }
+    .table-deck-sub { font-size: 12px; font-weight: 700; color: #755029; line-height: 1.45; }
+    .table-deck-btn-row { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+
+    .table-center-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      justify-content: center;
+    }
+    /* 情境牌座（木托立牌感） */
+    .table-center-col .dilemma-mini {
+      margin-bottom: 0;
+      flex: 1;
+      align-items: center;
+      border: 2px solid #c79558;
+      border-left: 6px solid var(--terra);
+      border-radius: 22px;
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 3px 0 #9f6d34,
+        0 14px 28px -12px rgba(68, 36, 10, 0.34);
+    }
+    .table-center-col .event-banner {
+      margin: 0;
+      max-width: none;
+      width: 100%;
+      border-radius: 16px;
+      border-color: #cca04b;
+      box-shadow: 0 2px 0 rgba(162, 114, 42, 0.45), 0 8px 16px -10px rgba(68, 36, 10, 0.25);
+    }
+
+    /* ==================== 木托手牌槽（Wooden Card Rack） ==================== */
+    .hand-rack-tray {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 228, 172, 0.05) 0px,
+          rgba(255, 228, 172, 0.05) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        linear-gradient(180deg, #8b5629 0%, #75451e 56%, #5d3515 100%);
+      border: 2px solid #49280e;
+      border-radius: 24px;
+      padding: 16px 16px 18px;
+      margin-bottom: 22px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 224, 168, 0.32),
+        inset 0 -8px 14px rgba(32, 16, 4, 0.36),
+        0 5px 0 #3f220c,
+        0 18px 34px -12px rgba(48, 24, 6, 0.5);
+      position: relative;
+    }
+    .hand-rack-tray .hand-grid {
+      margin-bottom: 0;
+      padding: 10px 8px 14px;
+      border-radius: 16px;
+      background: rgba(42, 22, 8, 0.28);
+      box-shadow: inset 0 4px 12px rgba(24, 12, 4, 0.42), inset 0 -1px 0 rgba(255, 224, 168, 0.14);
+    }
+    /* 下方木托卡槽前沿橫條 */
+    .hand-rack-lip {
+      height: 9px;
+      margin: 8px 10px -4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #c08647 0%, #8f5b28 60%, #5c3615 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 192, 0.5), 0 3px 6px rgba(24, 12, 4, 0.45);
+    }
+
+    @media (max-width: 819px) {
+      .table-deck-zone {
+        flex-direction: row;
+        text-align: left;
+        justify-content: flex-start;
+        padding: 12px 14px;
+        gap: 14px;
+      }
+      .table-deck-zone .deck-stack-btn { width: 64px; height: 84px; margin: 0; flex-shrink: 0; }
+      .table-deck-btn-row { width: auto; flex-shrink: 0; margin-left: auto; }
+    }
+    @media (max-width: 560px) {
+      .table-center-col .dilemma-mini {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 16px;
+      }
+      .table-center-col .dilemma-mini-emoji { font-size: 34px; }
     }
 
     .dilemma-card {
@@ -3451,14 +3628,38 @@
         </div>
       </div>
 
-      <div class="dilemma-mini">
-        <div class="dilemma-mini-emoji" id="sb-emoji">😰</div>
-        <div style="min-width:0;flex:1;">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;">
-            <span class="badge badge-coral">當事人：<span id="sb-host-name"></span></span>
-            <strong class="dilemma-mini-title" id="sb-title"></strong>
+      <!-- 中央牌桌區：左側立體厚牌堆 ＋ 中央情境牌座與事件卡 -->
+      <div class="board-table-zone">
+        <div id="draw-deck-bar" class="table-deck-zone">
+          <button type="button" class="deck-stack-btn" onclick="drawNextCard()" title="點擊從牌堆抽牌">
+            <span class="deck-layer l3"></span>
+            <span class="deck-layer l2"></span>
+            <span class="deck-layer l1">
+              <span class="deck-count-num" id="deck-remaining-num">100</span>
+              <span>剩餘</span>
+            </span>
+          </button>
+          <div style="min-width:0;">
+            <div class="table-deck-title" id="draw-hint-title">靜思語牌庫</div>
+            <div class="table-deck-sub" id="draw-hint-sub">隨機洗好的牌堆</div>
           </div>
-          <div class="dilemma-mini-text" id="sb-text"></div>
+          <div class="table-deck-btn-row hidden" id="draw-deck-actions">
+            <button type="button" class="btn btn-amber btn-sm" onclick="drawAllCards()">✨ 全部翻開</button>
+          </div>
+        </div>
+
+        <div class="table-center-col">
+          <div class="dilemma-mini">
+            <div class="dilemma-mini-emoji" id="sb-emoji">😰</div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;">
+                <span class="badge badge-coral">當事人：<span id="sb-host-name"></span></span>
+                <strong class="dilemma-mini-title" id="sb-title"></strong>
+              </div>
+              <div class="dilemma-mini-text" id="sb-text"></div>
+            </div>
+          </div>
+          <div id="sb-event-banner" class="event-banner hidden"></div>
         </div>
       </div>
 
@@ -3486,8 +3687,8 @@
         </div>
       </div>
 
-      <!-- 選牌畫面 -->
-      <div id="sb-draft-panel" class="hidden">
+        <!-- 選牌畫面 -->
+        <div id="sb-draft-panel" class="hidden">
         <div id="sb-remind-banner" class="remind-banner hidden" role="alert">
           <div class="remind-banner-icon anim-float">⏰</div>
           <div>
@@ -3495,29 +3696,6 @@
             <div class="remind-banner-sub" id="sb-remind-sub">還沒決定沒關係，先憑直覺挑 1 張最貼近心意的靜思語與行動做法送出吧！</div>
           </div>
         </div>
-        <!-- 擬真抽牌堆列（有蓋牌時顯示） -->
-        <div id="draw-deck-bar" class="draw-deck-bar hidden">
-          <div class="draw-deck-left">
-            <button type="button" class="deck-stack-btn" onclick="drawNextCard()" title="點擊抽一張牌">
-              <span class="deck-layer l3"></span>
-              <span class="deck-layer l2"></span>
-              <span class="deck-layer l1">
-                <span class="deck-count-num" id="deck-remaining-num">100</span>
-                <span>剩餘</span>
-              </span>
-            </button>
-            <div>
-              <div class="deck-hint-title" id="draw-hint-title">先從牌堆親手抽牌吧！</div>
-              <div class="deck-hint-sub" id="draw-hint-sub">點擊左側牌堆或下方任一張蓋牌，一張一張隨機翻開。</div>
-            </div>
-          </div>
-          <div class="draw-deck-actions hidden" id="draw-deck-actions">
-            <button type="button" class="btn btn-amber btn-sm" onclick="drawAllCards()">✨ 全部翻開</button>
-          </div>
-        </div>
-
-        <!-- 錦囊妙計卡槽（刺激錦囊版顯示） -->
-        <div id="sb-event-banner" class="event-banner hidden" style="max-width:none;"></div>
 
         <div id="onboard-strip" class="onboard-strip hidden">
           <div class="onboard-steps">
@@ -3534,17 +3712,20 @@
 
         <div id="trick-tray" class="trick-tray hidden"></div>
 
-        <div class="runner-step-bar">
-          <h2 class="runner-step-title">
-            <span class="badge badge-amber">步驟 1</span>
-            <span id="step1-title">選 1 張最觸動你的「靜思語心法卡」</span>
-          </h2>
-          <span class="runner-step-prog num">
-            已完成：<span id="sb-draft-prog">0 / 0</span>
-          </span>
+        <!-- 木托手牌槽 -->
+        <div class="hand-rack-tray">
+          <div class="runner-step-bar">
+            <h2 class="runner-step-title">
+              <span class="badge badge-amber">步驟 1</span>
+              <span id="step1-title">選 1 張最觸動你的「靜思語心法卡」</span>
+            </h2>
+            <span class="runner-step-prog num">
+              已完成：<span id="sb-draft-prog">0 / 0</span>
+            </span>
+          </div>
+          <div class="hand-grid" id="hand-grid"></div>
+          <div class="hand-rack-lip" aria-hidden="true"></div>
         </div>
-
-        <div class="hand-grid" id="hand-grid"></div>
 
         <div class="card" id="step2-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
@@ -4722,19 +4903,42 @@
 
       document.getElementById('score-strip').innerHTML = s.players.map(p => {
         const cls = ['player-pill'];
-        if (s.phase !== 'lobby' && p.isHost) cls.push('is-host');
+        const isRoundHost = s.phase !== 'lobby' && p.isHost;
+        if (isRoundHost) cls.push('is-host');
         if (p.id === s.me.id) cls.push('is-me');
+        if (s.phase === 'stage-b' && !p.isHost && p.submitted) cls.push('is-submitted');
         if (!p.connected) cls.push('offline');
         const streak = p.streak >= 2 ? ` 🔥${p.streak}` : '';
-        const status = s.phase === 'lobby'
-          ? (p.isOwner ? '房主' : (p.isBot ? 'AI' : ''))
-          : `🤝${p.betCharges}${p.warmthTokens ? ` 💖${p.warmthTokens}` : ''}`;
+
+        let stateHtml = '';
+        if (s.phase === 'lobby') {
+          const lb = p.isOwner ? '房主' : (p.isBot ? 'AI' : '已入座');
+          stateHtml = `<span class="seat-state st-meta">${lb}</span>`;
+        } else if (!p.connected) {
+          stateHtml = `<span class="seat-state st-meta">離線中</span>`;
+        } else if (isRoundHost) {
+          stateHtml = `<span class="seat-state st-host">👑 當事人</span>`;
+        } else if (s.phase === 'stage-b') {
+          stateHtml = p.submitted
+            ? `<span class="seat-state st-done">🎴 已出牌</span>`
+            : `<span class="seat-state st-think">⏳ 思考中</span>`;
+        } else {
+          stateHtml = `<span class="seat-state st-meta">🤝${p.betCharges}${p.warmthTokens ? ` 💖${p.warmthTokens}` : ''}</span>`;
+        }
+
         return `
           <div class="${cls.join(' ')}">
-            <span>${p.isHost && s.phase !== 'lobby' ? '👑' : esc(p.avatar)}</span>
-            <span>${esc(p.name)}${streak}</span>
-            ${s.phase !== 'lobby' ? `<span class="pill-score">${p.score}</span>` : ''}
-            ${status ? `<span class="pill-meta">${status}</span>` : ''}
+            <span class="seat-coaster">
+              <span>${esc(p.avatar)}</span>
+              ${isRoundHost ? '<span class="seat-crown" aria-hidden="true">👑</span>' : ''}
+            </span>
+            <span class="seat-info">
+              <span class="seat-name-row">
+                <span>${esc(p.name)}${streak}</span>
+                ${s.phase !== 'lobby' ? `<span class="pill-score">${p.score}</span>` : ''}
+              </span>
+              ${stateHtml}
+            </span>
           </div>
         `;
       }).join('');
@@ -5029,6 +5233,26 @@
       document.getElementById('sb-prog-text').textContent = `${s.submittedCount} / ${s.totalSubmitters}`;
       document.getElementById('sb-draft-prog').textContent = `${s.submittedCount} / ${s.totalSubmitters}`;
       document.getElementById('sb-prog-bar').style.width = `${pct}%`;
+
+      // 中央牌桌左側牌堆與事件卡在整個出招階段保持顯示
+      renderEventBanner('sb-event-banner', s.currentEvent);
+      const deckEl = document.getElementById('draw-deck-bar');
+      if (deckEl) {
+        const deckNum = typeof s.aphorismRemaining === 'number' ? s.aphorismRemaining : 0;
+        document.getElementById('deck-remaining-num').textContent = deckNum;
+        const stackBtn = deckEl.querySelector('.deck-stack-btn');
+        if (stackBtn) {
+          stackBtn.classList.toggle('thick-mid', deckNum >= 25 && deckNum < 60);
+          stackBtn.classList.toggle('thick-low', deckNum < 25);
+        }
+        if (isWaiting) {
+          deckEl.classList.remove('has-draw');
+          document.getElementById('draw-hint-title').textContent = '靜思語牌庫';
+          document.getElementById('draw-hint-sub').textContent = s.me.isHost ? '夥伴正從牌堆出招' : '等待本回合收齊提案';
+          const actEl = document.getElementById('draw-deck-actions');
+          if (actEl) actEl.classList.add('hidden');
+        }
+      }
 
       if (isWaiting) {
         if (s.me.isHost) {
@@ -5440,30 +5664,34 @@
       const unrevealed = getUnrevealedIndices(hand.length);
       const hasFaceDown = unrevealed.length > 0;
       const deckBar = document.getElementById('draw-deck-bar');
-      deckBar.classList.toggle('hidden', !hasFaceDown);
+      deckBar.classList.remove('hidden');
+      deckBar.classList.toggle('has-draw', hasFaceDown);
 
+      const deckNum = typeof s.aphorismRemaining === 'number' ? s.aphorismRemaining : 0;
+      document.getElementById('deck-remaining-num').textContent = deckNum;
+      const stackBtn = deckBar.querySelector('.deck-stack-btn');
+      if (stackBtn) {
+        stackBtn.classList.toggle('thick-mid', deckNum >= 25 && deckNum < 60);
+        stackBtn.classList.toggle('thick-low', deckNum < 25);
+      }
+      const actionsEl = document.getElementById('draw-deck-actions');
+      if (actionsEl) {
+        actionsEl.classList.toggle('hidden', unrevealed.length <= 1);
+      }
       if (hasFaceDown) {
-        const deckNum = typeof s.aphorismRemaining === 'number' ? s.aphorismRemaining : 0;
-        document.getElementById('deck-remaining-num').textContent = deckNum;
-        const stackBtn = deckBar.querySelector('.deck-stack-btn');
-        if (stackBtn) {
-          stackBtn.classList.toggle('thick-mid', deckNum >= 25 && deckNum < 60);
-          stackBtn.classList.toggle('thick-low', deckNum < 25);
-        }
-        const actionsEl = document.getElementById('draw-deck-actions');
-        if (actionsEl) {
-          actionsEl.classList.toggle('hidden', unrevealed.length <= 1);
-        }
         if (s.round === 1 && Object.keys(drawState.newMap).length === 0) {
-          document.getElementById('draw-hint-title').textContent = `親手抽牌中（還剩 ${unrevealed.length} 張待翻開）`;
-          document.getElementById('draw-hint-sub').textContent = '點擊左側牌堆或下方蓋牌即可翻開！';
+          document.getElementById('draw-hint-title').textContent = `還剩 ${unrevealed.length} 張待翻開`;
+          document.getElementById('draw-hint-sub').textContent = '點擊牌堆或蓋牌翻開！';
         } else if (unrevealed.length === 1) {
-          document.getElementById('draw-hint-title').textContent = '新回合開始，請先抽牌！';
-          document.getElementById('draw-hint-sub').textContent = '點擊左側牌堆或下方蓋牌，翻開你新補入的靜思語。';
+          document.getElementById('draw-hint-title').textContent = '新回合，請先抽牌！';
+          document.getElementById('draw-hint-sub').textContent = '點擊牌堆或下方蓋牌翻開。';
         } else {
-          document.getElementById('draw-hint-title').textContent = `新換入 ${unrevealed.length} 張牌，請翻開！`;
-          document.getElementById('draw-hint-sub').textContent = '原本保留的手牌已亮出，點擊左側牌堆或蓋牌逐張翻開。';
+          document.getElementById('draw-hint-title').textContent = `新換入 ${unrevealed.length} 張`;
+          document.getElementById('draw-hint-sub').textContent = '點擊牌堆逐張翻開。';
         }
+      } else {
+        document.getElementById('draw-hint-title').textContent = '靜思語牌庫';
+        document.getElementById('draw-hint-sub').textContent = '手牌已就緒，請挑選！';
       }
 
       document.getElementById('step1-title').textContent = hasFaceDown

@@ -41,18 +41,30 @@
       --terra-border: #e7bfb8;
       --terra-glow: rgba(191, 91, 75, 0.22);
 
-      /* 中性紙感與墨色 */
+      /* 中性紙感與京都茶席木質墨色 */
       --bg-ivory: #f8f3e9;
-      --bg-sand: #efe6d6;
-      --bg-tray: rgba(255, 253, 249, 0.72);
-      --paper: #fffdf9;
-      --paper-pure: #ffffff;
-      --paper-tint: #f5efe4;
-      --ink: #2a231d;
-      --ink-2: #5d5247;
-      --ink-3: #8c7f72;
-      --line: rgba(42, 35, 29, 0.10);
-      --line-strong: rgba(42, 35, 29, 0.17);
+      --bg-sand: #ede3d1;
+      --bg-tray: rgba(252, 248, 239, 0.94);
+      --paper: #fcf8f0;
+      --paper-pure: #fffdfa;
+      --paper-tint: #f2eade;
+      --ink: #261f19;
+      --ink-2: #574b40;
+      --ink-3: #837568;
+      --line: rgba(38, 31, 25, 0.11);
+      --line-strong: rgba(38, 31, 25, 0.19);
+      /* 京都茶席：淺橡木外框 × 深墨靛麻布桌旗 × 銅金線 */
+      --wood-light: #cdb696;
+      --wood-mid: #b39874;
+      --wood-deep: #7a6042;
+      --runner-top: #28353c;
+      --runner-mid: #1f2b31;
+      --runner-bot: #192329;
+      --runner-gold: rgba(226, 187, 118, 0.46);
+      --runner-ink: #f7f1e3;
+      --runner-muted: #d4cab4;
+      --runner-gold-txt: #f1cc83;
+      --runner-coral-txt: #f3a998;
 
       /* 柔和多層陰影（前中後景深） */
       --shadow-tray:
@@ -98,12 +110,28 @@
       font-size: 16px;
       line-height: 1.6;
       color: var(--ink);
-      background-color: var(--bg-ivory);
+      /* 外層桌面：溫潤京都檜木／淺橡木格條紋理 */
+      background-color: var(--wood-mid);
       background-image:
-        radial-gradient(ellipse 75% 55% at 15% -5%, rgba(231, 190, 113, 0.30), transparent 65%),
-        radial-gradient(ellipse 65% 55% at 92% 10%, rgba(31, 110, 92, 0.11), transparent 62%),
-        radial-gradient(ellipse 70% 55% at 78% 102%, rgba(191, 91, 75, 0.13), transparent 62%),
-        linear-gradient(165deg, #fcf9f3 0%, #f6efe2 52%, #eee3d1 100%);
+        radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 243, 214, 0.28) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 55% at 50% 100%, rgba(45, 32, 18, 0.34) 0%, transparent 62%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(95, 70, 42, 0.065) 0px,
+          rgba(95, 70, 42, 0.065) 1px,
+          transparent 1px,
+          transparent 6px
+        ),
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 246, 224, 0.14) 0px,
+          rgba(255, 246, 224, 0.14) 2px,
+          transparent 2px,
+          transparent 92px,
+          rgba(78, 56, 32, 0.22) 92px,
+          rgba(78, 56, 32, 0.22) 94px
+        ),
+        linear-gradient(180deg, #cbb596 0%, #b89e7c 48%, #a68b67 100%);
       background-attachment: fixed;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
@@ -111,27 +139,26 @@
       font-feature-settings: "palt" 1;
     }
 
-    /* 背景層：柔和散景光暈 */
+    /* 背景層：細微竹影與暖燈暈光 */
     body::before {
       content: "";
       position: fixed;
-      inset: -10%;
+      inset: 0;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(circle at 22% 32%, rgba(231, 190, 113, 0.16), transparent 34%),
-        radial-gradient(circle at 80% 62%, rgba(31, 110, 92, 0.10), transparent 32%);
-      animation: ambientDrift 18s ease-in-out infinite alternate;
+        radial-gradient(ellipse 68% 46% at 50% 16%, rgba(255, 232, 182, 0.14), transparent 70%),
+        linear-gradient(90deg, rgba(46, 31, 18, 0.18) 0%, transparent 14%, transparent 86%, rgba(46, 31, 18, 0.18) 100%);
     }
 
-    /* 背景層：細緻和紙纖維噪點材質（純 SVG，離線可用） */
+    /* 背景層：細緻麻布纖維噪點材質（純 SVG，離線可用） */
     body::after {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.04;
+      opacity: 0.045;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
       background-size: 220px 220px;
     }
@@ -239,20 +266,26 @@
       text-align: center;
     }
 
-    /* ==================== 頂部導覽列（霧面玻璃層） ==================== */
+    /* ==================== 頂部茶席木沿條（黑檀胡桃木＋銅金細線＋茶杯墊席次） ==================== */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 90;
-      background: rgba(248, 243, 233, 0.84);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
-      box-shadow: 0 4px 20px -12px rgba(42, 35, 29, 0.14);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 232, 188, 0.025) 0px,
+          rgba(255, 232, 188, 0.025) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        linear-gradient(180deg, #2d231b 0%, #221a14 100%);
+      border-bottom: 1.5px solid rgba(226, 187, 118, 0.42);
+      box-shadow: 0 10px 28px -12px rgba(15, 11, 8, 0.62), inset 0 -1px 0 rgba(255, 238, 200, 0.14);
       padding-top: env(safe-area-inset-top);
     }
     .topbar-inner {
-      max-width: 1160px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 11px 18px;
       display: flex;
@@ -260,6 +293,38 @@
       align-items: center;
       gap: 10px 14px;
       justify-content: space-between;
+    }
+    .topbar .badge-dark {
+      background: linear-gradient(160deg, #c79133 0%, #946317 100%);
+      color: #fffaf0;
+      border-color: rgba(247, 214, 150, 0.52);
+      box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.35), 0 2px 8px -3px rgba(0, 0, 0, 0.45);
+    }
+    .topbar .badge-amber {
+      background: rgba(231, 190, 113, 0.16);
+      color: #f4d38d;
+      border-color: rgba(231, 190, 113, 0.4);
+    }
+    .topbar .badge-soft {
+      background: rgba(255, 248, 232, 0.08);
+      color: #e6dcc8;
+      border-color: rgba(255, 248, 232, 0.18);
+    }
+    .topbar .btn-ghost {
+      background: rgba(255, 248, 232, 0.1);
+      color: #f6efe0;
+      border-color: rgba(231, 190, 113, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .topbar .btn-ghost:hover {
+      background: rgba(255, 248, 232, 0.18);
+      border-color: rgba(231, 190, 113, 0.55);
+      color: #fff;
+    }
+    .topbar .timer-box {
+      background: rgba(255, 248, 232, 0.94);
+      color: var(--ink);
+      border-color: rgba(226, 187, 118, 0.65);
     }
     .topbar-left, .topbar-right {
       display: flex;
@@ -272,52 +337,55 @@
       height: 8px;
       border-radius: 50%;
       display: inline-block;
-      background: var(--jade);
-      box-shadow: 0 0 0 3px var(--jade-glow);
+      background: #42b896;
+      box-shadow: 0 0 0 3px rgba(66, 184, 150, 0.28);
       transition: background 0.25s ease, box-shadow 0.25s ease;
     }
     .conn-dot.offline {
-      background: var(--terra);
-      box-shadow: 0 0 0 3px var(--terra-glow);
+      background: #df6c5a;
+      box-shadow: 0 0 0 3px rgba(223, 108, 90, 0.3);
     }
     .score-strip {
       width: 100%;
       display: flex;
-      gap: 8px;
+      gap: 9px;
       overflow-x: auto;
-      padding: 2px 0 3px;
+      padding: 4px 0 3px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
     .score-strip::-webkit-scrollbar { display: none; }
 
+    /* 茶席圓潤陶瓷杯墊（玩家席次籌碼） */
     .player-pill {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       gap: 7px;
-      background: var(--paper);
-      border: 1px solid var(--line);
+      background: linear-gradient(170deg, rgba(252, 246, 234, 0.96) 0%, rgba(238, 227, 206, 0.95) 100%);
+      border: 1.5px solid rgba(196, 168, 122, 0.6);
       border-radius: 999px;
-      padding: 6px 13px 6px 10px;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 2px 8px -4px rgba(42, 35, 29, 0.12), inset 0 1px 0 #fff;
+      padding: 5px 12px 5px 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      box-shadow: inset 0 1px 0 #fff, 0 3px 0 rgba(18, 13, 9, 0.32), 0 6px 12px -6px rgba(0, 0, 0, 0.45);
       transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.22s ease;
     }
     .player-pill.is-host {
-      background: var(--terra-soft);
-      border-color: var(--terra-border);
+      background: linear-gradient(165deg, #fff5f1 0%, #f5dbd3 100%);
+      border-color: #c86b59;
       color: var(--terra-deep);
     }
     .player-pill.is-me {
-      border-color: var(--gold-border);
-      box-shadow: 0 0 0 2px var(--gold-glow), 0 3px 10px -4px rgba(42, 35, 29, 0.12);
+      border-color: #d9a441;
+      box-shadow: 0 0 0 2px rgba(231, 190, 113, 0.5), inset 0 1px 0 #fff, 0 3px 0 rgba(18, 13, 9, 0.32);
     }
-    .player-pill.offline { opacity: 0.5; }
+    .player-pill.offline { opacity: 0.52; }
     .pill-score {
-      background: var(--ink);
-      color: var(--bg-ivory);
+      background: linear-gradient(160deg, #322820 0%, #1c1611 100%);
+      color: #f6e7c5;
+      border: 1px solid rgba(226, 187, 118, 0.4);
       border-radius: 999px;
       min-width: 24px;
       height: 22px;
@@ -326,27 +394,71 @@
       align-items: center;
       justify-content: center;
       font-size: 12.5px;
-      font-weight: 800;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
     }
-    .pill-meta { font-size: 12px; color: var(--ink-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pill-meta { font-size: 12px; color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* ==================== 容器與卡片材質 ==================== */
+    /* ==================== 中央墨靛麻布桌旗（Table Runner） ==================== */
     .container {
-      max-width: 1200px;
+      max-width: 1240px;
+      min-height: calc(100vh - 8px);
+      min-height: calc(100dvh - 8px);
       margin: 0 auto;
-      padding: 22px 16px max(56px, env(safe-area-inset-bottom));
+      padding: 20px 14px max(60px, env(safe-area-inset-bottom));
+      position: relative;
+      /* 京都茶席中央深墨靛麻布織紋桌旗 */
+      background-color: var(--runner-mid);
+      background-image:
+        radial-gradient(ellipse 80% 42% at 50% 0%, rgba(231, 190, 113, 0.14) 0%, transparent 66%),
+        radial-gradient(ellipse 75% 45% at 50% 100%, rgba(12, 18, 22, 0.45) 0%, transparent 70%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 248, 232, 0.022) 0px,
+          rgba(255, 248, 232, 0.022) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 248, 232, 0.018) 0px,
+          rgba(255, 248, 232, 0.018) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, var(--runner-top) 0%, var(--runner-mid) 45%, var(--runner-bot) 100%);
+      border-left: 1px solid var(--runner-gold);
+      border-right: 1px solid var(--runner-gold);
+      box-shadow:
+        inset 1px 0 0 rgba(255, 242, 204, 0.16),
+        inset -1px 0 0 rgba(255, 242, 204, 0.16),
+        inset 8px 0 0 -7px rgba(226, 187, 118, 0.28),
+        inset -8px 0 0 -7px rgba(226, 187, 118, 0.28),
+        0 0 46px -4px rgba(24, 17, 10, 0.52);
     }
     @media (min-width: 768px) {
-      .container { padding: 32px 28px 72px; }
+      .container {
+        width: calc(100% - 44px);
+        padding: 30px 34px 76px;
+      }
+    }
+    @media (min-width: 1320px) {
+      .container {
+        width: 100%;
+        padding: 32px 42px 80px;
+      }
     }
 
-    /* 中景托盤 */
+    /* 中景和紙茶盤（置於深墨靛麻布桌旗上） */
     .card {
-      background: var(--paper);
-      border-radius: var(--r-xl);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-card);
+      background: linear-gradient(170deg, #fffdf9 0%, #f8f1e4 100%);
+      border-radius: 24px;
+      border: 1px solid rgba(213, 178, 115, 0.48);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 2px 0 rgba(210, 192, 160, 0.65),
+        0 18px 36px -14px rgba(10, 14, 18, 0.52),
+        0 4px 10px -2px rgba(10, 14, 18, 0.25);
       padding: 24px 22px;
       position: relative;
     }
@@ -354,16 +466,19 @@
       .card { padding: 28px 30px; }
     }
     .card-warm {
-      background: linear-gradient(160deg, var(--gold-soft) 0%, #f6ebd4 100%);
-      border-color: var(--gold-border);
-      box-shadow: var(--shadow-tray);
+      background: linear-gradient(160deg, #fcf4e3 0%, #f4e5c8 100%);
+      border-color: rgba(214, 170, 94, 0.62);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 252, 240, 0.95),
+        0 2px 0 rgba(196, 164, 108, 0.6),
+        0 18px 36px -14px rgba(10, 14, 18, 0.48);
     }
     .card-glass {
-      background: var(--bg-tray);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: var(--shadow-tray);
+      background: rgba(252, 247, 236, 0.95);
+      border: 1px solid rgba(226, 187, 118, 0.52);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 16px 32px -12px rgba(10, 14, 18, 0.45);
     }
 
     /* 徽章系統（嚴格三色） */
@@ -529,29 +644,29 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
-      border: 1px solid rgba(42, 35, 29, 0.12);
-      background: rgba(255, 253, 249, 0.62);
-      color: var(--ink-2);
+      border: 1px solid rgba(226, 187, 118, 0.34);
+      background: rgba(25, 34, 40, 0.62);
+      color: #ede3cf;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
     .net-status-btn:hover {
-      background: var(--paper-pure);
-      border-color: var(--line-strong);
-      color: var(--ink);
+      background: rgba(255, 248, 232, 0.14);
+      border-color: rgba(226, 187, 118, 0.6);
+      color: #fff;
     }
     .audio-pill {
       display: inline-flex;
       align-items: center;
-      background: rgba(255, 253, 249, 0.78);
-      border: 1px solid var(--line-strong);
+      background: rgba(25, 34, 40, 0.62);
+      border: 1px solid rgba(226, 187, 118, 0.34);
       border-radius: 999px;
       padding: 3px;
-      box-shadow: 0 2px 8px -4px rgba(42, 35, 29, 0.12), inset 0 1px 0 #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.12);
     }
     .audio-pill-btn {
       appearance: none;
@@ -566,11 +681,11 @@
       font-size: 15.5px;
       line-height: 1;
       cursor: pointer;
-      color: var(--ink);
+      color: #f6eedc;
       transition: background-color 0.18s ease, opacity 0.18s ease;
     }
     .audio-pill-btn:hover {
-      background: rgba(42, 35, 29, 0.06);
+      background: rgba(255, 248, 232, 0.14);
     }
     .audio-pill-btn.is-muted {
       opacity: 0.45;
@@ -578,44 +693,141 @@
     .audio-pill-divider {
       width: 1px;
       height: 16px;
-      background: var(--line);
+      background: rgba(226, 187, 118, 0.28);
       flex-shrink: 0;
     }
     .hero {
       text-align: center;
-      margin: 8px 0 34px;
+      margin: 4px auto 34px;
+      padding: 24px 18px 26px;
+      max-width: 780px;
+      position: relative;
     }
     .hero-kicker {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: var(--paper);
-      color: var(--jade-deep);
-      border: 1px solid var(--jade-border);
-      padding: 7px 17px;
+      background: rgba(231, 190, 113, 0.14);
+      color: #f3d28f;
+      border: 1px solid rgba(226, 187, 118, 0.42);
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: clamp(11.5px, 3vw, 13.5px);
       font-weight: 700;
       letter-spacing: 0.03em;
-      box-shadow: 0 4px 16px -6px rgba(31, 110, 92, 0.18), inset 0 1px 0 #fff;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.14);
+    }
+    .hero-title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0 10px;
+      flex-wrap: wrap;
+    }
+    .hero-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      background: linear-gradient(155deg, #c15644 0%, #8e382a 100%);
+      color: #fff8ed;
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1;
+      border: 1.5px solid rgba(255, 240, 210, 0.55);
+      box-shadow: inset 0 0 0 2px rgba(255, 240, 210, 0.24), 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+      transform: rotate(-4deg);
     }
     .hero h1 {
       font-size: clamp(38px, 6.4vw, 60px);
       font-weight: 900;
-      margin: 16px 0 12px;
-      letter-spacing: -0.025em;
-      line-height: 1.08;
-      color: var(--ink);
+      margin: 0;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+      color: var(--runner-ink);
+      text-shadow: 0 3px 16px rgba(10, 14, 18, 0.5);
     }
     .hero p {
-      font-size: clamp(15.5px, 2vw, 18.5px);
-      color: var(--ink-2);
+      font-size: clamp(15.5px, 2vw, 18px);
+      color: var(--runner-muted);
       font-weight: 500;
+      letter-spacing: 0.06em;
       max-width: 660px;
-      margin: 0 auto;
+      margin: 6px auto 0;
       line-height: 1.75;
     }
-    .hero p strong { color: var(--ink); font-weight: 800; }
+    .hero p strong { color: var(--runner-ink); font-weight: 800; }
+    .hero-orn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px auto 0;
+      max-width: 280px;
+      opacity: 0.72;
+    }
+    .hero-orn::before,
+    .hero-orn::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(226, 187, 118, 0.75), transparent);
+    }
+    .hero-orn-diamond {
+      width: 7px;
+      height: 7px;
+      background: #e2bb76;
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+    /* 首頁桌面實卡展示扇面（讓人 0.5 秒就感受到桌遊氛圍） */
+    .hero-card-fan {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin: 22px auto 0;
+      height: 108px;
+      pointer-events: none;
+    }
+    .hero-mini-card {
+      width: 82px;
+      height: 104px;
+      border-radius: 10px;
+      padding: 8px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(158deg, var(--card-paper-top) 0%, var(--card-paper-bot) 100%);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 2px 0 var(--card-edge), 0 14px 26px -8px rgba(0, 0, 0, 0.52), inset 0 1px 0 #fff;
+      position: relative;
+      color: var(--ink);
+    }
+    .hero-mini-card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--card-frame);
+    }
+    .hero-mini-card .hmc-top { font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; color: var(--card-accent-deep); }
+    .hero-mini-card .hmc-mid { font-size: 11px; font-weight: 900; line-height: 1.3; color: #201a15; }
+    .hero-mini-card .hmc-seal {
+      width: 16px; height: 16px; border-radius: 3px;
+      background: var(--seal-bg); color: #fffaf0;
+      font-size: 9px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .hero-mini-card.c1 { transform: translateX(14px) translateY(8px) rotate(-11deg); z-index: 1; }
+    .hero-mini-card.c2 { transform: translateY(-2px); z-index: 3; }
+    .hero-mini-card.c3 { transform: translateX(-14px) translateY(8px) rotate(11deg); z-index: 2; }
 
     .home-grid {
       display: grid;
@@ -1089,17 +1301,73 @@
       font-size: clamp(24px, 4vw, 35px);
       font-weight: 900;
       margin: 12px 0 6px;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.01em;
       line-height: 1.28;
+      color: var(--runner-ink);
+      text-shadow: 0 2px 12px rgba(8, 12, 16, 0.52);
+    }
+    .stage-header .badge-amber {
+      background: rgba(231, 190, 113, 0.18);
+      color: #f4d491;
+      border-color: rgba(226, 187, 118, 0.48);
+    }
+    .stage-header .badge-sage {
+      background: rgba(66, 168, 140, 0.22);
+      color: #b9efe0;
+      border-color: rgba(112, 204, 178, 0.45);
+    }
+    .stage-header .badge-coral {
+      background: rgba(206, 108, 88, 0.24);
+      color: #ffd3c8;
+      border-color: rgba(232, 148, 130, 0.48);
+    }
+    .runner-step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 6px 4px;
+    }
+    .runner-step-title {
+      margin: 0;
+      font-size: 19.5px;
+      font-weight: 900;
+      color: var(--runner-ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      text-shadow: 0 2px 8px rgba(8, 12, 16, 0.45);
+    }
+    .runner-step-prog {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--runner-gold-txt);
+      background: rgba(25, 34, 40, 0.65);
+      border: 1px solid rgba(226, 187, 118, 0.36);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .runner-wait-msg {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--runner-muted);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
     }
 
     .dilemma-card {
       max-width: 840px;
       margin: 0 auto;
-      background: var(--paper);
-      border-radius: 32px;
-      border: 1.5px solid var(--terra-border);
-      box-shadow: var(--shadow-card-hover);
+      background: linear-gradient(172deg, #fffdf8 0%, #f6efe0 100%);
+      border-radius: 26px;
+      border: 1.5px solid #d5b273;
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 3px 0 #d9c9ac,
+        0 24px 48px -14px rgba(8, 12, 16, 0.56);
       overflow: hidden;
       position: relative;
     }
@@ -1830,41 +2098,41 @@
     }
 
     .proposal-card.is-dimmed {
-      opacity: 0.62;
-      filter: saturate(0.72);
-      transform: scale(0.985);
+      opacity: 0.7;
+      filter: saturate(0.75);
     }
     .proposal-card.is-dimmed:hover {
-      opacity: 0.92;
+      opacity: 0.94;
       filter: none;
     }
     .winner-stamp {
       position: absolute;
-      bottom: 12px;
-      right: 12px;
-      width: 58px;
-      height: 58px;
+      top: -22px;
+      left: 50%;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
       border-radius: 50%;
       border: 3px double var(--terra-deep);
       color: var(--terra-deep);
-      background: rgba(255, 250, 240, 0.94);
+      background: rgba(255, 250, 240, 0.99);
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-card);
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 900;
       letter-spacing: 0.08em;
-      transform: rotate(-14deg) scale(1);
-      box-shadow: 0 8px 18px -8px rgba(147, 63, 50, 0.38);
+      transform: rotate(-8deg);
+      box-shadow: 0 8px 18px -6px rgba(147, 63, 50, 0.42);
       pointer-events: none;
       animation: stampSlam 0.45s cubic-bezier(0.18, 1.35, 0.35, 1) both;
-      z-index: 4;
+      z-index: 6;
     }
     @keyframes stampSlam {
-      0% { opacity: 0; transform: rotate(-28deg) scale(2.15); }
-      60% { opacity: 1; transform: rotate(-12deg) scale(0.94); }
-      100% { opacity: 1; transform: rotate(-14deg) scale(1); }
+      0% { opacity: 0; transform: rotate(-22deg) scale(2.0); }
+      60% { opacity: 1; transform: rotate(-6deg) scale(0.95); }
+      100% { opacity: 1; transform: rotate(-8deg) scale(1); }
     }
 
     .edition-foot {
@@ -2361,6 +2629,8 @@
     .proposal-card.is-winner {
       border: 2px solid var(--gold);
       background: linear-gradient(170deg, #fffdf5 0%, var(--gold-soft) 100%);
+      transform: translateY(-4px);
+      z-index: 2;
       box-shadow:
         0 4px 0 #e2c382,
         0 7px 0 #c69a49,
@@ -2375,19 +2645,18 @@
       border: 1px solid rgba(198, 139, 44, 0.36);
       pointer-events: none;
     }
-    .proposal-card.is-winner .prop-action { padding-right: 72px; }
     .proposal-card > div:first-child {
       display: flex;
       flex-direction: column;
       flex: 1;
     }
-    /* 提案內的迷你典藏靜思語卡框（同排等高・文字垂直置中） */
+    /* 提案內的迷你典藏靜思語卡框（固定最小高度，不會被下方貼紙擠扁） */
     .prop-aph-card {
       position: relative;
       margin: 10px 0 10px;
       padding: 15px 16px 12px;
-      min-height: 192px;
-      flex: 1;
+      min-height: 204px;
+      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -2718,7 +2987,16 @@
     @media print {
       body { background: #fff !important; color: #111 !important; }
       body::before, body::after, .topbar, .no-print, #toast, .modal-backdrop { display: none !important; }
-      .container { max-width: 100%; padding: 0; }
+      .container {
+        max-width: 100%;
+        width: 100% !important;
+        padding: 0;
+        background: #fff !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        min-height: 0 !important;
+      }
+      .stage-header h2, #end-winner-line { color: #111 !important; text-shadow: none !important; }
       .card, .history-item, .award-card, .lb-row { box-shadow: none !important; break-inside: avoid; }
     }
   </style>
@@ -2764,12 +3042,31 @@
 
       <div class="hero">
         <div class="hero-kicker anim-float">
-          <span>🎴</span> 100 句靜思語 × 100 題四大情境｜即時多人連線版
+          <span>🎴</span> 100 句靜思語 × 100 題四大情境｜京都茶席典藏版
         </div>
-        <h1>心靈轉折王</h1>
-        <p>
-          靜思語卡牌遊戲，用正向智慧化解生活小煩惱
-        </p>
+        <div class="hero-title-row">
+          <h1>心靈轉折王</h1>
+          <span class="hero-seal" aria-hidden="true">茶</span>
+        </div>
+        <p>靜思語卡牌遊戲・用正向智慧化解生活小煩惱</p>
+        <div class="hero-orn" aria-hidden="true"><span class="hero-orn-diamond"></span></div>
+        <div class="hero-card-fan" aria-hidden="true">
+          <div class="hero-mini-card theme-jade c1">
+            <span class="hmc-top">行踐</span>
+            <span class="hmc-mid">學點頭<br>學低頭</span>
+            <span class="hmc-seal">靜</span>
+          </div>
+          <div class="hero-mini-card theme-gold c2">
+            <span class="hmc-top">觀心</span>
+            <span class="hmc-mid">心美看<br>什麼都美</span>
+            <span class="hmc-seal">靜</span>
+          </div>
+          <div class="hero-mini-card theme-terra c3">
+            <span class="hmc-top">善解</span>
+            <span class="hmc-mid">原諒<br>是善待</span>
+            <span class="hmc-seal">靜</span>
+          </div>
+        </div>
       </div>
 
       <div id="reconnect-banner" class="reconnect-banner hidden">
@@ -3088,7 +3385,7 @@
           <button id="btn-start-game" class="btn btn-coral btn-lg btn-block" style="margin-top:14px;" onclick="startGameReq()">
             🚀 開始遊戲
           </button>
-          <p id="lobby-wait-msg" class="hidden" style="text-align:center;font-size:13px;font-weight:700;color:var(--ink-3);margin:14px 0 0;">
+          <p id="lobby-wait-msg" class="hidden runner-wait-msg" style="margin:14px 0 0;">
             ⏳ 等待房主確認人數並開始遊戲⋯⋯
           </p>
         </div>
@@ -3143,7 +3440,7 @@
           確認困境，開始秘密出招！ →
         </button>
       </div>
-      <p id="sa-wait-msg" class="hidden" style="text-align:center;margin-top:20px;font-size:14px;font-weight:700;color:var(--ink-3);">
+      <p id="sa-wait-msg" class="hidden runner-wait-msg" style="margin-top:20px;">
         ⏳ 請聆聽當事人唸出困境，等待開始出招⋯⋯
       </p>
     </section>
@@ -3241,12 +3538,12 @@
 
         <div id="trick-tray" class="trick-tray hidden"></div>
 
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-          <h2 style="margin:0;font-size:19.5px;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+        <div class="runner-step-bar">
+          <h2 class="runner-step-title">
             <span class="badge badge-amber">步驟 1</span>
             <span id="step1-title">選 1 張最觸動你的「靜思語心法卡」</span>
           </h2>
-          <span style="font-size:14px;font-weight:700;color:var(--ink-3);" class="num">
+          <span class="runner-step-prog num">
             已完成：<span id="sb-draft-prog">0 / 0</span>
           </span>
         </div>
@@ -3359,7 +3656,7 @@
 
       <div class="stage-header">
         <span class="badge badge-sage" style="font-size:13px;padding:6px 15px;">🎉 揭曉時刻</span>
-        <h2><span id="sd-host-name" style="color:var(--terra);"></span> 選出了本回合最觸動的一張！</h2>
+        <h2><span id="sd-host-name" style="color:var(--runner-coral-txt);"></span> 選出了本回合最觸動的一張！</h2>
         <div id="sd-sticker-wrap" style="margin-top:8px;"></div>
       </div>
 
@@ -3375,7 +3672,7 @@
         </div>
       </div>
 
-      <div class="proposals-grid" id="sd-reveal-grid"></div>
+      <div class="proposals-grid" id="sd-reveal-grid" style="margin-top:36px;"></div>
 
       <div class="card" style="max-width:740px;margin:0 auto 22px;">
         <h3 style="margin:0 0 14px;font-size:17.5px;font-weight:900;">📊 本回合正向得分明細</h3>
@@ -3388,7 +3685,7 @@
 
       <div style="text-align:center;">
         <button id="btn-next-round" class="btn btn-amber btn-lg" onclick="nextRoundReq()">進入下一回合 →</button>
-        <p id="sd-wait-msg" class="hidden" style="font-size:13px;font-weight:700;color:var(--ink-3);margin-top:12px;">
+        <p id="sd-wait-msg" class="hidden runner-wait-msg" style="font-size:13.5px;margin-top:12px;">
           ⏳ 等待當事人或房主進入下一回合⋯⋯
         </p>
       </div>
@@ -3399,7 +3696,7 @@
       <div class="stage-header">
         <div style="font-size:60px;" class="anim-float">🏆</div>
         <h2>遊戲圓滿結束！感謝每一位溫暖的夥伴</h2>
-        <p id="end-winner-line" style="font-size:18px;font-weight:800;color:var(--gold-deep);margin:6px 0 0;"></p>
+        <p id="end-winner-line" style="font-size:18px;font-weight:800;color:var(--runner-gold-txt);margin:6px 0 0;text-shadow:0 2px 10px rgba(0,0,0,0.45);"></p>
       </div>
 
       <div class="card" style="max-width:760px;margin:0 auto 22px;">

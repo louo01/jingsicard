@@ -364,7 +364,7 @@ const DILEMMA_MATCH_RULES = [
   { rx: /好朋友|新同學|吃醋|已讀|排擠|變故|離別|畢業|分班|羨慕|潮流|曖昧|感情|偏心|紀念日|稱讚|不熟|下雨|傘|忘記帶|毛孩|寵物|推車/, tags: ['#同理', '#感恩'], kw: ['心美看什麼都美', '計較得少', '欣賞他人', '有心，就能零距離', '幸福不是', '屋寬不如心寬', '清茶淡香', '有苦的人走不過來', '付出無所求', '帶著微笑', '面帶笑容', '增一分感恩心', '口說好話', '時時好心', '清淡生活', '歡喜心', '人間最美是溫情', '誰更愛誰', '簡單，可以淨化人生'] },
 ];
 
-function buildDilemmaScorer(dilemma) {
+function getDilemmaMatchProfile(dilemma) {
   const d = dilemma || {};
   const titleCtx = `${d.title || ''}`;
   const fullCtx = `${titleCtx} ${d.mood || ''} ${d.text || ''}`;
@@ -385,19 +385,23 @@ function buildDilemmaScorer(dilemma) {
     }
   });
   if (d.level === 'family') boostTags['#感恩'] = (boostTags['#感恩'] || 0) + 1;
+  return { isFamilyTheme, isEcoTheme, isSchoolStudent, presetTags, boostTags, boostKw };
+}
 
+function buildDilemmaScorer(dilemma) {
+  const prof = getDilemmaMatchProfile(dilemma);
   return card => {
     let s = 0;
     let mismatch = false;
-    if (!isFamilyTheme && FAMILY_ONLY_IDS.has(card.id)) mismatch = true;
-    if (isSchoolStudent && !isFamilyTheme && PARENTING_ONLY_IDS.has(card.id)) mismatch = true;
-    if (!isEcoTheme && ECO_ONLY_IDS.has(card.id)) mismatch = true;
+    if (!prof.isFamilyTheme && FAMILY_ONLY_IDS.has(card.id)) mismatch = true;
+    if (prof.isSchoolStudent && !prof.isFamilyTheme && PARENTING_ONLY_IDS.has(card.id)) mismatch = true;
+    if (!prof.isEcoTheme && ECO_ONLY_IDS.has(card.id)) mismatch = true;
 
     (card.tags || []).forEach(t => {
-      s += boostTags[t] || 0;
-      if (presetTags.has(t)) s += 1;
+      s += prof.boostTags[t] || 0;
+      if (prof.presetTags.has(t)) s += 1;
     });
-    boostKw.forEach(entry => {
+    prof.boostKw.forEach(entry => {
       const isTitle = entry.startsWith('T:');
       const kw = entry.slice(2);
       if (card.text.includes(kw)) s += isTitle ? 12 : 3;
@@ -405,6 +409,107 @@ function buildDilemmaScorer(dilemma) {
     if (mismatch) s -= 100;
     return { score: s, mismatch };
   };
+}
+
+// 評估一張提案（靜思語心法卡 × 行動做法）對目前情境的真實契合度
+function scoreProposalForDilemma(dilemma, proposal, opts) {
+  const includeSocial = opts && opts.includeSocial !== false;
+  const prof = getDilemmaMatchProfile(dilemma);
+  const cardScoreFn = buildDilemmaScorer(dilemma);
+  const card = proposal.card || { id: -1, text: '', tags: [] };
+  const cardEval = cardScoreFn(card);
+  let score = cardEval.score * 1.4;
+
+  // 1. 心法與行動標籤是否知行合一
+  const cardTags = Array.isArray(card.tags) ? card.tags : [];
+  const pTag = proposal.presetTag || '';
+  if (pTag && cardTags.indexOf(pTag) !== -1) {
+    score += 8;
+  }
+
+  // 2. 行動做法本身是否切合此情境的核心需求
+  if (pTag && prof.boostTags[pTag]) {
+    score += Math.min(prof.boostTags[pTag], 6) * 2.2;
+  }
+
+  // 3. 做法描述與情境關鍵字／情緒的額外共鳴
+  const actText = `${proposal.presetStyle || ''} ${proposal.actionText || ''}`;
+  const moodText = `${(dilemma && dilemma.mood) || ''}`;
+  if (/委屈|焦急|緊張|害怕|孤單|難過|失落|挫折/.test(moodText) && /同理|傾聽|溫柔|安慰|深呼吸|體貼|陪伴/.test(actText)) {
+    score += 4;
+  }
+  if (/生氣|憤怒|火大|煩|吵|爭執|衝突/.test(moodText) && /冷靜|深呼吸|平和|轉念|寬心|不責怪|給彼此|低頭/.test(actText)) {
+    score += 4;
+  }
+  if (/猶豫|誠實|作弊|說謊|犯錯|道歉|弄壞/.test(moodText) && /誠實|道歉|承擔|負責|主動說明|補救|改過/.test(actText)) {
+    score += 4;
+  }
+
+  // 4. 若明顯抽到毫不相干的靜思語（例如校園題用育兒句），重扣分避免亂選
+  if (cardEval.mismatch) {
+    score -= 60;
+  }
+
+  // 5. 同桌夥伴的真實共鳴／加溫作為溫和參考，不蓋過內容契合度
+  if (includeSocial) {
+    const wCount = Array.isArray(proposal.warmths) ? proposal.warmths.length : 0;
+    const bCount = Array.isArray(proposal.bets) ? proposal.bets.length : 0;
+    score += Math.min(wCount, 3) * 1.5 + Math.min(bCount, 2) * 0.8;
+  }
+
+  // 僅留極小隨機擾動作為同分破平手，不會讓差提案贏過好提案
+  return score + Math.random() * 1.2;
+}
+
+function pickBestProposal(dilemma, proposals, opts) {
+  if (!proposals || !proposals.length) return null;
+  let best = null;
+  let bestScore = -Infinity;
+  for (let i = 0; i < proposals.length; i++) {
+    const sc = scoreProposalForDilemma(dilemma, proposals[i], opts);
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = proposals[i];
+    }
+  }
+  return best || proposals[0];
+}
+
+function pickBestBotDraft(dilemma, hand) {
+  const presets = (dilemma && Array.isArray(dilemma.presets)) ? dilemma.presets : [];
+  if (!hand || !hand.length || !presets.length) return null;
+  const candidates = [];
+  for (let i = 0; i < hand.length; i++) {
+    for (let j = 0; j < presets.length; j++) {
+      const pr = presets[j];
+      const sc = scoreProposalForDilemma(dilemma, {
+        card: hand[i],
+        presetTag: pr.tag,
+        presetStyle: pr.style,
+        actionText: pr.text,
+      }, { includeSocial: false });
+      candidates.push({ card: hand[i], presetIndex: j, score: sc });
+    }
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  const topPool = candidates.slice(0, Math.min(2, candidates.length));
+  return topPool[Math.floor(Math.random() * topPool.length)];
+}
+
+function pickThoughtfulSticker(proposal) {
+  const pTag = (proposal && proposal.presetTag) || '';
+  const styleText = `${(proposal && proposal.presetStyle) || ''} ${(proposal && proposal.actionText) || ''}`;
+  let targetId = 'wise';
+  if (pTag === '#同理' || pTag === '#包容' || /同理|傾聽|體貼|陪伴|寬心|理解/.test(styleText)) {
+    targetId = 'understood';
+  } else if (pTag === '#行動' || pTag === '#毅力' || pTag === '#誠實' || /行動|分工|補救|道歉|嘗試|負責|鍛鍊|立刻/.test(styleText)) {
+    targetId = 'actionable';
+  } else if (pTag === '#轉念' || pTag === '#感恩' || /轉念|放寬|安慰|放鬆|感恩|欣賞|緩和/.test(styleText)) {
+    targetId = 'comforted';
+  } else if (proposal && proposal.synergyMatch) {
+    targetId = 'wise';
+  }
+  return REACTION_STICKERS.find(s => s.id === targetId) || REACTION_STICKERS[0];
 }
 
 function drawAphorism(room, excludeIds) {
@@ -865,9 +970,10 @@ function scheduleBotSubmissions(room) {
     const delay = 1400 + i * 900 + Math.floor(Math.random() * 700);
     const t = setTimeout(() => {
       if (room.phase !== 'stage-b' || bot.submitted) return;
-      // AI 自然隨機挑選心法卡與做法（若持有信心加倍／餘韻留存則有機會暗中使用）
-      const chosenCard = bot.hand[Math.floor(Math.random() * bot.hand.length)];
-      const chosenPresetIdx = Math.floor(Math.random() * room.currentDilemma.presets.length);
+      // AI 仔細思考目前情境與手牌，挑選最契合的心法卡與行動做法
+      const bestDraft = pickBestBotDraft(room.currentDilemma, bot.hand);
+      const chosenCard = bestDraft ? bestDraft.card : bot.hand[0];
+      const chosenPresetIdx = bestDraft ? bestDraft.presetIndex : 0;
       const submitTrick = (room.settings.tricksEnabled && Math.random() < 0.45)
         ? (bot.tricks || []).find(t => t.id === 'double' || t.id === 'keep')
         : null;
@@ -892,31 +998,25 @@ function scheduleBotSupportsAndChoice(room) {
     const delay = 1600 + i * 800 + Math.floor(Math.random() * 700);
     const t = setTimeout(() => {
       if (room.phase !== 'stage-c') return;
-      // 真心加溫：隨機選出覺得溫暖的提案
-      const target = others[Math.floor(Math.random() * others.length)];
-      if (!bot.roundWarmthUsed && Math.random() < 0.78) {
+      // 真心加溫：評估哪張提案最切合情境且溫暖有力
+      const target = pickBestProposal(room.currentDilemma, others, { includeSocial: false });
+      if (target && !bot.roundWarmthUsed && Math.random() < 0.85) {
         applySupport(room, bot, { proposalId: target.id, type: 'warmth', action: 'apply' });
       }
-      // 貼心共鳴（非當事人且還有券）
-      if (bot.id !== host.id && !bot.roundBetUsed && bot.betCharges > 0 && Math.random() < 0.45) {
-        const betTarget = others[Math.floor(Math.random() * others.length)];
-        applySupport(room, bot, { proposalId: betTarget.id, type: 'bet', action: 'apply' });
+      // 貼心共鳴（非當事人且還有券）：押在內容最契合的提案
+      if (target && bot.id !== host.id && !bot.roundBetUsed && bot.betCharges > 0 && Math.random() < 0.55) {
+        applySupport(room, bot, { proposalId: target.id, type: 'bet', action: 'apply' });
       }
     }, delay);
     room.botTimers.push(t);
   });
 
-  // 如果當事人是 AI 機器人，留出 12 秒讓玩家閱讀並加碼共鳴／加溫後再選出提案
+  // 如果當事人是 AI 機器人，留出 12 秒讓玩家閱讀並加碼共鳴／加溫後，認真評估並選出最契合情境的提案
   if (host.isBot) {
     const t = setTimeout(() => {
       if (room.phase !== 'stage-c' || !room.proposals.length) return;
-      const weighted = [];
-      room.proposals.forEach(pr => {
-        const w = 1 + pr.warmths.length;
-        for (let k = 0; k < w; k++) weighted.push(pr);
-      });
-      const picked = weighted[Math.floor(Math.random() * weighted.length)];
-      const sticker = REACTION_STICKERS[Math.floor(Math.random() * REACTION_STICKERS.length)];
+      const picked = pickBestProposal(room.currentDilemma, room.proposals, { includeSocial: true });
+      const sticker = pickThoughtfulSticker(picked);
       chooseWinningProposal(room, picked.id, sticker.id);
     }, 12000);
     room.botTimers.push(t);

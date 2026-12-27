@@ -151,7 +151,7 @@
     { rx: /好朋友|新同學|吃醋|已讀|排擠|變故|離別|畢業|分班|羨慕|潮流|曖昧|感情|偏心|紀念日|稱讚|不熟|下雨|傘|忘記帶|毛孩|寵物|推車/, tags: ['#同理', '#感恩'], kw: ['心美看什麼都美', '計較得少', '欣賞他人', '有心，就能零距離', '幸福不是', '屋寬不如心寬', '清茶淡香', '有苦的人走不過來', '付出無所求', '帶著微笑', '面帶笑容', '增一分感恩心', '口說好話', '時時好心', '清淡生活', '歡喜心', '人間最美是溫情', '誰更愛誰', '簡單，可以淨化人生'] },
   ];
 
-  function buildDilemmaScorer(dilemma) {
+  function getDilemmaMatchProfile(dilemma) {
     const d = dilemma || {};
     const titleCtx = `${d.title || ''}`;
     const fullCtx = `${titleCtx} ${d.mood || ''} ${d.text || ''}`;
@@ -172,19 +172,23 @@
       }
     });
     if (d.level === 'family') boostTags['#感恩'] = (boostTags['#感恩'] || 0) + 1;
+    return { isFamilyTheme, isEcoTheme, isSchoolStudent, presetTags, boostTags, boostKw };
+  }
 
+  function buildDilemmaScorer(dilemma) {
+    const prof = getDilemmaMatchProfile(dilemma);
     return card => {
       let s = 0;
       let mismatch = false;
-      if (!isFamilyTheme && FAMILY_ONLY_IDS.has(card.id)) mismatch = true;
-      if (isSchoolStudent && !isFamilyTheme && PARENTING_ONLY_IDS.has(card.id)) mismatch = true;
-      if (!isEcoTheme && ECO_ONLY_IDS.has(card.id)) mismatch = true;
+      if (!prof.isFamilyTheme && FAMILY_ONLY_IDS.has(card.id)) mismatch = true;
+      if (prof.isSchoolStudent && !prof.isFamilyTheme && PARENTING_ONLY_IDS.has(card.id)) mismatch = true;
+      if (!prof.isEcoTheme && ECO_ONLY_IDS.has(card.id)) mismatch = true;
 
       (card.tags || []).forEach(t => {
-        s += boostTags[t] || 0;
-        if (presetTags.has(t)) s += 1;
+        s += prof.boostTags[t] || 0;
+        if (prof.presetTags.has(t)) s += 1;
       });
-      boostKw.forEach(entry => {
+      prof.boostKw.forEach(entry => {
         const isTitle = entry.startsWith('T:');
         const kw = entry.slice(2);
         if (card.text.includes(kw)) s += isTitle ? 12 : 3;
@@ -192,6 +196,98 @@
       if (mismatch) s -= 100;
       return { score: s, mismatch };
     };
+  }
+
+  // 評估一張提案（靜思語心法卡 × 行動做法）對目前情境的真實契合度
+  function scoreProposalForDilemma(dilemma, proposal, opts) {
+    const includeSocial = opts && opts.includeSocial !== false;
+    const prof = getDilemmaMatchProfile(dilemma);
+    const cardScoreFn = buildDilemmaScorer(dilemma);
+    const card = proposal.card || { id: -1, text: '', tags: [] };
+    const cardEval = cardScoreFn(card);
+    let score = cardEval.score * 1.4;
+
+    const cardTags = Array.isArray(card.tags) ? card.tags : [];
+    const pTag = proposal.presetTag || '';
+    if (pTag && cardTags.indexOf(pTag) !== -1) {
+      score += 8;
+    }
+    if (pTag && prof.boostTags[pTag]) {
+      score += Math.min(prof.boostTags[pTag], 6) * 2.2;
+    }
+
+    const actText = `${proposal.presetStyle || ''} ${proposal.actionText || ''}`;
+    const moodText = `${(dilemma && dilemma.mood) || ''}`;
+    if (/委屈|焦急|緊張|害怕|孤單|難過|失落|挫折/.test(moodText) && /同理|傾聽|溫柔|安慰|深呼吸|體貼|陪伴/.test(actText)) {
+      score += 4;
+    }
+    if (/生氣|憤怒|火大|煩|吵|爭執|衝突/.test(moodText) && /冷靜|深呼吸|平和|轉念|寬心|不責怪|給彼此|低頭/.test(actText)) {
+      score += 4;
+    }
+    if (/猶豫|誠實|作弊|說謊|犯錯|道歉|弄壞/.test(moodText) && /誠實|道歉|承擔|負責|主動說明|補救|改過/.test(actText)) {
+      score += 4;
+    }
+    if (cardEval.mismatch) {
+      score -= 60;
+    }
+    if (includeSocial) {
+      const wCount = Array.isArray(proposal.warmths) ? proposal.warmths.length : 0;
+      const bCount = Array.isArray(proposal.bets) ? proposal.bets.length : 0;
+      score += Math.min(wCount, 3) * 1.5 + Math.min(bCount, 2) * 0.8;
+    }
+    return score + Math.random() * 1.2;
+  }
+
+  function pickBestProposal(dilemma, proposals, opts) {
+    if (!proposals || !proposals.length) return null;
+    let best = null;
+    let bestScore = -Infinity;
+    for (let i = 0; i < proposals.length; i++) {
+      const sc = scoreProposalForDilemma(dilemma, proposals[i], opts);
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = proposals[i];
+      }
+    }
+    return best || proposals[0];
+  }
+
+  function pickBestBotDraft(dilemma, hand) {
+    const presets = (dilemma && Array.isArray(dilemma.presets)) ? dilemma.presets : [];
+    if (!hand || !hand.length || !presets.length) return null;
+    const candidates = [];
+    for (let i = 0; i < hand.length; i++) {
+      for (let j = 0; j < presets.length; j++) {
+        const pr = presets[j];
+        const sc = scoreProposalForDilemma(dilemma, {
+          card: hand[i],
+          presetTag: pr.tag,
+          presetStyle: pr.style,
+          actionText: pr.text,
+        }, { includeSocial: false });
+        candidates.push({ card: hand[i], presetIndex: j, score: sc });
+      }
+    }
+    candidates.sort((a, b) => b.score - a.score);
+    const topPool = candidates.slice(0, Math.min(2, candidates.length));
+    return topPool[Math.floor(Math.random() * topPool.length)];
+  }
+
+  function pickThoughtfulSticker(proposal) {
+    const stickers = getData().REACTION_STICKERS || [];
+    const pTag = (proposal && proposal.presetTag) || '';
+    const styleText = `${(proposal && proposal.presetStyle) || ''} ${(proposal && proposal.actionText) || ''}`;
+    let targetId = 'wise';
+    if (pTag === '#同理' || pTag === '#包容' || /同理|傾聽|體貼|陪伴|寬心|理解/.test(styleText)) {
+      targetId = 'understood';
+    } else if (pTag === '#行動' || pTag === '#毅力' || pTag === '#誠實' || /行動|分工|補救|道歉|嘗試|負責|鍛鍊|立刻/.test(styleText)) {
+      targetId = 'actionable';
+    } else if (pTag === '#轉念' || pTag === '#感恩' || /轉念|放寬|安慰|放鬆|感恩|欣賞|緩和/.test(styleText)) {
+      targetId = 'comforted';
+    } else if (proposal && proposal.synergyMatch) {
+      targetId = 'wise';
+    }
+    return stickers.find(s => s.id === targetId) || stickers[0];
   }
 
   function drawAphorism(room, excludeIds) {
@@ -1068,8 +1164,9 @@
                 const h = currentHost(r);
                 const bot = r.players.find(p => p.isBot && p.id !== h.id && !p.submitted);
                 if (!bot) return { ok: true, skipWrite: true };
-                const botCard = bot.hand[Math.floor(Math.random() * bot.hand.length)];
-                const botPresetIdx = Math.floor(Math.random() * r.currentDilemma.presets.length);
+                const bestDraft = pickBestBotDraft(r.currentDilemma, bot.hand);
+                const botCard = bestDraft ? bestDraft.card : bot.hand[0];
+                const botPresetIdx = bestDraft ? bestDraft.presetIndex : 0;
                 const submitTrick = (r.settings.tricksEnabled && Math.random() < 0.45)
                   ? (bot.tricks || []).find(t => t.id === 'double' || t.id === 'keep')
                   : null;
@@ -1100,10 +1197,12 @@
                 if (!bot) return { ok: true, skipWrite: true };
                 const others = r.proposals.filter(pr => pr.authorId !== bot.id);
                 if (!others.length) return { ok: true, skipWrite: true };
-                const target = others[Math.floor(Math.random() * others.length)];
-                applySupport(r, bot, { proposalId: target.id, type: 'warmth', action: 'apply' });
-                if (bot.id !== h.id && !bot.roundBetUsed && bot.betCharges > 0 && Math.random() < 0.45) {
-                  applySupport(r, bot, { proposalId: target.id, type: 'bet', action: 'apply' });
+                const target = pickBestProposal(r.currentDilemma, others, { includeSocial: false });
+                if (target) {
+                  applySupport(r, bot, { proposalId: target.id, type: 'warmth', action: 'apply' });
+                  if (bot.id !== h.id && !bot.roundBetUsed && bot.betCharges > 0 && Math.random() < 0.55) {
+                    applySupport(r, bot, { proposalId: target.id, type: 'bet', action: 'apply' });
+                  }
                 }
                 return { ok: true };
               });
@@ -1117,14 +1216,8 @@
             try {
               await mutateRoom(sb, code, r => {
                 if (r.phase !== 'stage-c' || !currentHost(r).isBot || !r.proposals.length) return { ok: true, skipWrite: true };
-                const weighted = [];
-                r.proposals.forEach(pr => {
-                  const w = 1 + pr.warmths.length;
-                  for (let k = 0; k < w; k++) weighted.push(pr);
-                });
-                const picked = weighted[Math.floor(Math.random() * weighted.length)];
-                const stickers = getData().REACTION_STICKERS;
-                const st = stickers[Math.floor(Math.random() * stickers.length)];
+                const picked = pickBestProposal(r.currentDilemma, r.proposals, { includeSocial: true });
+                const st = pickThoughtfulSticker(picked);
                 return chooseWinner(r, picked.id, st.id);
               });
             } catch (_e) {}

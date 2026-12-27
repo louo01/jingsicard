@@ -2376,11 +2376,21 @@
       pointer-events: none;
     }
     .proposal-card.is-winner .prop-action { padding-right: 72px; }
-    /* 提案內的迷你典藏靜思語卡框 */
+    .proposal-card > div:first-child {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    /* 提案內的迷你典藏靜思語卡框（同排等高・文字垂直置中） */
     .prop-aph-card {
       position: relative;
       margin: 10px 0 10px;
       padding: 15px 16px 12px;
+      min-height: 192px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       border-radius: 13px;
       border: 1px solid var(--card-border, #d5b273);
       background:
@@ -2414,15 +2424,20 @@
     .prop-quote {
       position: relative;
       z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       font-family: var(--font);
-      font-size: clamp(18px, 1.9vw, 20.5px);
+      font-size: clamp(17.5px, 1.85vw, 20px);
       font-weight: 800;
       line-height: 1.58;
       letter-spacing: 0.015em;
-      margin: 6px 0 10px;
+      margin: 4px 0 8px;
       color: #1f1914;
       text-align: center;
-      padding: 2px 4px;
+      padding: 4px 4px;
     }
     .prop-aph-foot {
       position: relative;
@@ -2440,6 +2455,9 @@
       border-left: 3.5px solid var(--jade);
       border-radius: 12px;
       padding: 12px 14px;
+      min-height: 82px;
+      display: flex;
+      align-items: center;
       font-size: clamp(15px, 1.65vw, 16.5px);
       font-weight: 600;
       line-height: 1.6;
@@ -3694,30 +3712,57 @@
     function formatAphHtml(raw) {
       const s = String(raw || '').trim();
       if (!s) return '';
-      const parts = [];
+      // 先依分號「；」切成大句（不拆斷「」內）
+      const semiGroups = [];
       let cur = '', depth = 0;
       for (let i = 0; i < s.length; i++) {
         const ch = s[i];
         cur += ch;
         if (ch === '「') depth++;
         else if (ch === '」' && depth > 0) depth--;
-        else if (depth === 0 && (ch === '；' || ch === '，') && i < s.length - 1) {
-          parts.push(cur);
+        else if (depth === 0 && ch === '；' && i < s.length - 1) {
+          semiGroups.push(cur);
           cur = '';
         }
       }
-      if (cur) parts.push(cur);
-      const merged = [];
-      for (let j = 0; j < parts.length; j++) {
-        const p = parts[j];
-        if (merged.length && (merged[merged.length - 1].length <= 3 || p.length <= 3)) {
-          merged[merged.length - 1] += p;
-        } else {
-          merged.push(p);
+      if (cur) semiGroups.push(cur);
+
+      const finalLines = [];
+      for (let g = 0; g < semiGroups.length; g++) {
+        const seg = semiGroups[g];
+        // 有分號且本段 <= 14 字時保持同一行，避免短句被拆成太多碎行
+        if (semiGroups.length > 1 && seg.length <= 14) {
+          finalLines.push(seg);
+          continue;
         }
+        // 其餘段落依逗號「，」自然斷行
+        const parts = [];
+        let c = '', d = 0;
+        for (let k = 0; k < seg.length; k++) {
+          const ch = seg[k];
+          c += ch;
+          if (ch === '「') d++;
+          else if (ch === '」' && d > 0) d--;
+          else if (d === 0 && ch === '，' && k < seg.length - 1) {
+            parts.push(c);
+            c = '';
+          }
+        }
+        if (c) parts.push(c);
+        const merged = [];
+        for (let m = 0; m < parts.length; m++) {
+          const p = parts[m];
+          if (merged.length && (merged[merged.length - 1].length <= 3 || p.length <= 3)) {
+            merged[merged.length - 1] += p;
+          } else {
+            merged.push(p);
+          }
+        }
+        for (let x = 0; x < merged.length; x++) finalLines.push(merged[x]);
       }
-      return merged.map((seg, idx) =>
-        `<span class="aph-clause${idx > 0 ? ' aph-clause-br' : ''}">${esc(seg)}</span>`
+
+      return finalLines.map((line, idx) =>
+        `<span class="aph-clause${idx > 0 ? ' aph-clause-br' : ''}">${esc(line)}</span>`
       ).join('');
     }
     function cardFrontHtml(card, opts) {

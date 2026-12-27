@@ -3363,6 +3363,18 @@
         <div id="sd-sticker-wrap" style="margin-top:8px;"></div>
       </div>
 
+      <div class="dilemma-mini" style="align-items:center;">
+        <div class="dilemma-mini-emoji" id="sd-emoji">😰</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;">
+            <span class="badge badge-coral">本回合情境</span>
+            <span class="badge badge-soft" id="sd-level" style="display:none;"></span>
+            <strong class="dilemma-mini-title" id="sd-title"></strong>
+          </div>
+          <div class="dilemma-mini-text" id="sd-text"></div>
+        </div>
+      </div>
+
       <div class="proposals-grid" id="sd-reveal-grid"></div>
 
       <div class="card" style="max-width:740px;margin:0 auto 22px;">
@@ -5431,6 +5443,19 @@
       document.getElementById('sd-sticker-wrap').innerHTML = s.chosenSticker
         ? `<span class="badge badge-amber" style="font-size:13.5px;padding:7px 16px;">回饋貼紙：${esc(s.chosenSticker.emoji)} ${esc(s.chosenSticker.label)}</span>`
         : '';
+
+      const d = s.currentDilemma;
+      if (d) {
+        document.getElementById('sd-emoji').textContent = d.emoji || '💭';
+        document.getElementById('sd-title').textContent = d.title || '';
+        document.getElementById('sd-text').textContent = d.text || '';
+        const lvEl = document.getElementById('sd-level');
+        if (lvEl) {
+          const meta = getScenarioMeta(d.level);
+          lvEl.textContent = `${meta.icon} ${meta.label}`;
+          lvEl.style.display = meta && meta.label ? 'inline-flex' : 'none';
+        }
+      }
 
       document.getElementById('sd-reveal-grid').innerHTML = s.proposals.map((pr, i) => `
         <div class="proposal-card anim-flip ${pr.isWinner ? 'is-winner' : 'is-dimmed'}" style="animation-delay:${i * 95}ms;">

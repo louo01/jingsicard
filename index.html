@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="preload" as="image" type="image/webp" href="icons-3d.webp" />
-  <title>心靈轉折王 靜思語卡牌遊戲</title>
+  <title>心靈轉折王｜靜思語線上桌遊</title>
   <style>
     /* =====================================================================
        設計系統：三主色（靜心松綠 / 鎏金琥珀 / 暮陶紅）＋ 暖宣紙中性色
@@ -2320,6 +2320,103 @@
       color: var(--ink-3);
       letter-spacing: 0.03em;
     }
+    .home-copyright-note {
+      margin: 26px auto 0;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: linear-gradient(170deg, rgba(255, 251, 241, 0.88) 0%, rgba(246, 234, 208, 0.88) 100%);
+      border: 1px solid rgba(164, 114, 48, 0.36);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 2px 0 rgba(164, 114, 48, 0.18),
+        0 10px 22px -12px rgba(78, 44, 14, 0.28);
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: center;
+      text-align: center;
+    }
+    .home-copyright-note::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(164, 114, 48, 0.18);
+      pointer-events: none;
+    }
+    .colophon-creator {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .colophon-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #8f5c20;
+    }
+    .colophon-name {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #361e0c;
+      line-height: 1.25;
+    }
+    .colophon-org {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6c4622;
+      letter-spacing: 0.05em;
+      margin-top: 1px;
+    }
+    .colophon-legal {
+      position: relative;
+      z-index: 1;
+      padding-top: 12px;
+      border-top: 1px solid rgba(112, 66, 24, 0.16);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.72;
+      color: #5c3e22;
+    }
+    .colophon-legal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #7c4d19;
+      background: rgba(214, 168, 92, 0.18);
+      border: 1px solid rgba(180, 128, 52, 0.3);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 6px;
+    }
+    .colophon-legal p { margin: 0; }
+    .colophon-legal p + p { margin-top: 3px; }
+    @media (min-width: 780px) {
+      .home-copyright-note {
+        grid-template-columns: 228px 1fr;
+        gap: 24px;
+        padding: 20px 28px;
+        text-align: left;
+      }
+      .colophon-creator {
+        align-items: flex-start;
+        padding-left: 4px;
+      }
+      .colophon-legal {
+        padding-top: 0;
+        padding-left: 24px;
+        border-top: 0;
+        border-left: 1px solid rgba(112, 66, 24, 0.18);
+      }
+    }
 
     .qr-box {
       display: inline-flex;
@@ -3221,7 +3318,7 @@
         <div class="hero-title-row">
           <h1>心靈轉折王</h1>
         </div>
-        <p>靜思語卡牌遊戲・用正向智慧化解生活小煩惱</p>
+        <p>靜思語線上桌遊・用正向智慧化解生活小煩惱</p>
         <div class="hero-orn" aria-hidden="true"><span class="hero-orn-diamond"></span></div>
         <div class="hero-card-fan" aria-hidden="true">
           <div class="hero-mini-card theme-jade c1">
@@ -3420,6 +3517,19 @@
           </div>
         </div>
       </div>
+
+      <footer class="home-copyright-note" aria-label="製作署名與授權聲明">
+        <div class="colophon-creator">
+          <span class="colophon-eyebrow">遊戲設計與數位製作</span>
+          <strong class="colophon-name">羅有程</strong>
+          <span class="colophon-org">屏東潮州和氣</span>
+        </div>
+        <div class="colophon-legal">
+          <span class="colophon-legal-badge">授權與著作權聲明</span>
+          <p>本作品為非官方教育互動創作。《靜思語》相關內容經靜思人文志業股份有限公司授權使用，僅限約定之非營利教育用途。</p>
+          <p>未經著作財產權人事前書面同意，不得擅自為授權範圍外之重製、改作、散布或公開傳輸，但法律另有規定者，不在此限。</p>
+        </div>
+      </footer>
     </section>
 
     <!-- ==================== 2. 房間大廳 ==================== -->
@@ -6756,7 +6866,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#8c7f72';
       ctx.font = '700 22px ' + fontFam;
-      ctx.fillText('靜思語卡牌遊戲・用正向智慧化解生活小煩惱', 540, 1272);
+      ctx.fillText('靜思語線上桌遊・用正向智慧化解生活小煩惱', 540, 1272);
 
       try {
         var url = canvas.toDataURL('image/png');
